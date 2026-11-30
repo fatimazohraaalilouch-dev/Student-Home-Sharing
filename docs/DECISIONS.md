@@ -36,7 +36,12 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 18. Écrans à créer, sans maquette : Mot de passe oublié (p2 : saisie de l'e-mail puis confirmation neutre), Galerie photos (p3), Apparence (p3, avec S4-02).
 19. Consentement Copilot présélectionné comme la maquette (« Analyse de la conversation » activée) : la décision n°6 est confirmée. Rien n'est enregistré avant « Autoriser ». La revalidation au regard de la loi 09-08 reste en S2-D2.
 20. Réglages · Consentements Copilot garde ses 3 lignes (Préférences de recherche, Annonces et favoris, Conversation sélectionnée). Le contrat actuel n'a que 2 portées (`CONVERSATION_ANALYSIS`, `AUTO_SUGGESTIONS`) et la contrainte CHECK de `copilot_consent` (V2, non modifiable) les limite à ces 2 valeurs : la 3e portée et le rattachement des 3 lignes aux portées se font en S3-C1, avec une nouvelle migration (V4) et la mise à jour de `ConsentScope`. Pas de changement de contrat en S1.
-
+### Décision
+**Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
+avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).
+Les modèles récents (3.x flash, 4) renvoient parfois 503 (forte demande) et
+`gemini-2.5-flash` est retiré pour les nouveaux comptes : le `llm_client` doit
+gérer retry et bascule. Plan B : Groq ou Mistral.
 ## Points ouverts
 - Fournisseur du LLM externe (non précisé).
 - Couleurs de badges en mode sombre (à relever sur les 5 écrans sombres).
