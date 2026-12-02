@@ -37,6 +37,13 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 19. Consentement Copilot présélectionné comme la maquette (« Analyse de la conversation » activée) : la décision n°6 est confirmée. Rien n'est enregistré avant « Autoriser ». La revalidation au regard de la loi 09-08 reste en S2-D2.
 20. Réglages · Consentements Copilot garde ses 3 lignes (Préférences de recherche, Annonces et favoris, Conversation sélectionnée). Le contrat actuel n'a que 2 portées (`CONVERSATION_ANALYSIS`, `AUTO_SUGGESTIONS`) et la contrainte CHECK de `copilot_consent` (V2, non modifiable) les limite à ces 2 valeurs : la 3e portée et le rattachement des 3 lignes aux portées se font en S3-C1, avec une nouvelle migration (V4) et la mise à jour de `ConsentScope`. Pas de changement de contrat en S1.
 
+### 2026-12-02 · S2-C1 (Zineb) : réservations côté locataire
+21. Total estimé = `monthly_price × jours / 30`, jours = `end_date − start_date`, arrondi à 2 décimales (HALF_UP), en MAD. `service_fee` reste à 0 (décision 7).
+22. Conflit de dates : à la demande, vérification contre les réservations `ACCEPTED` uniquement (mêmes bornes incluses que la contrainte d'exclusion). Plusieurs demandes `REQUESTED` peuvent se chevaucher ; le chevauchement est tranché à l'acceptation (S2-C2).
+23. Nouveau code d'erreur `BOOKING_INVALID_STATE` (409) : transition interdite (ex. annuler une réservation déjà annulée) ou séjour déjà commencé.
+24. `GET /me/bookings` : `active` = REQUESTED + ACCEPTED ; `history` = REFUSED + CANCELLED + COMPLETED.
+25. Une réservation n'est visible que par son locataire et le propriétaire de l'annonce ; tout autre utilisateur reçoit 404. On ne peut pas réserver sa propre annonce (403) ni une annonce non publiée (404).
+
 ## Points ouverts
 - Fournisseur du LLM externe (non précisé).
 - Couleurs de badges en mode sombre (à relever sur les 5 écrans sombres).

@@ -337,6 +337,7 @@ paths:
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Booking'}}}}
+        '409': {description: BOOKING_INVALID_STATE (statut non annulable ou séjour commencé), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /bookings/{id}/review:
     post:
       tags: [bookings]
@@ -456,7 +457,7 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, SERVER_ERROR]}
+        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE,CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, SERVER_ERROR]}
         message: {type: string}
         details: {type: object, additionalProperties: true, description: 'Par champ pour VALIDATION_ERROR ; retryAfterSeconds pour COPILOT_RATE_LIMIT'}
     Space: {type: string, enum: [TENANT, OWNER]}
