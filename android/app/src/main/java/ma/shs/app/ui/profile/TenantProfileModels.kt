@@ -1,7 +1,5 @@
 package ma.shs.app.ui.profile
 
-import java.text.Normalizer
-
 /** Types de logement (ListingType dans docs/openapi.yaml). « Colocation » = SHARED_ROOM (décision 8). */
 enum class ListingType(val code: String) {
     ROOM("ROOM"),
@@ -44,6 +42,9 @@ data class TenantProfileDraft(
     val importanceRating: Int = 40
 ) {
     companion object {
+        const val BUDGET_STEP = 100
+        const val DISTANCE_STEP_KM = 0.5f
+
         const val BUDGET_MIN = 500
         const val BUDGET_MAX = 3000
         const val DEFAULT_BUDGET_MAX = 2000
@@ -60,6 +61,16 @@ fun importanceLevel(value: Int): ImportanceLevel = when {
     else -> ImportanceLevel.SECONDARY
 }
 
-/** Minuscules sans accents, pour chercher « hoceima » et trouver « Hoceïma ». */
-fun String.foldForSearch(): String =
-    Normalizer.normalize(this, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
+/** Valeur du serveur ramenée sur la grille du curseur (pas de 100 MAD, bornes 500 à 3000) : un curseur refuse toute autre valeur. */
+fun snapBudget(value: Double): Int {
+    val step = TenantProfileDraft.BUDGET_STEP
+    val snapped = Math.round(value / step).toInt() * step
+    return snapped.coerceIn(TenantProfileDraft.BUDGET_MIN, TenantProfileDraft.BUDGET_MAX)
+}
+
+/** Idem pour la distance : pas de 0,5 km, bornes 0,5 à 5. */
+fun snapDistance(value: Double): Float {
+    val step = TenantProfileDraft.DISTANCE_STEP_KM
+    val snapped = Math.round(value / step).toFloat() * step
+    return snapped.coerceIn(TenantProfileDraft.DISTANCE_MIN_KM, TenantProfileDraft.DISTANCE_MAX_KM)
+}

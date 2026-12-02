@@ -51,12 +51,9 @@
     <string name="search_amenity_desk">Desk</string>
     <string name="search_amenity_air_conditioning">Air conditioning</string>
 
-    <string name="search_sample_ensah_name">ENSA Al Hoceïma</string>
-    <string name="search_sample_ensah_desc">National School of Applied Sciences\nAjdir, Al Hoceïma</string>
-    <string name="search_sample_fst_name">Faculty of Sciences and Technologies</string>
-    <string name="search_sample_fst_desc">Al Hoceïma · Abdelmalek Essaâdi University</string>
-    <string name="search_sample_campus_name">Al Hoceïma University Campus</string>
-    <string name="search_sample_campus_desc">Aït Kamara · Abdelmalek Essaâdi University</string>
-    <string name="search_sample_ispits_name">ISPITS Al Hoceïma</string>
-    <string name="search_sample_ispits_desc">Al Hoceïma · Ministry of Health</string>
+    <string name="search_error_network">No connection. Check your network and try again.</string>
+    <string name="search_error_session">Your session has expired. Please sign in again.</string>
+    <string name="search_error_validation">Some information is invalid. Go back to fix it.</string>
+    <string name="search_error_generic">We can\'t continue right now. Please try again later.</string>
+    <string name="search_retry">Try again</string>
 </resources>
