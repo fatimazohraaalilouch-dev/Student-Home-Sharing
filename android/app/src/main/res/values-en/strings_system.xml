@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cross-cutting screens: prefixes state_, perm_ and account_. An apostrophe is written \' in this format. -->
+<resources>
+    <string name="state_bar_title_connection">Connection</string>
+    <string name="state_no_internet_title">No internet connection</string>
+    <string name="state_no_internet_body">Check your Wi-Fi or mobile data. Your unsent changes stay on this device.</string>
+    <string name="state_back">Go back</string>
+    <string name="state_bar_title_server">Service unavailable</string>
+    <string name="state_server_error_title">The server is taking a break</string>
+    <string name="state_server_error_body">The service is temporarily unavailable. No new request was sent. Please try again in a few moments.</string>
+    <string name="state_back_home">Back to home</string>
+
+    <string name="state_session_expired_title">Your session has expired</string>
+    <string name="state_session_expired_body">To protect your data, please sign in again. Your favorites and bookings stay linked to your account.</string>
+    <string name="state_session_expired_login">Sign in again</string>
+    <string name="state_session_expired_explore">Explore without an account</string>
+
+    <string name="perm_bar_profile_photo">Profile photo</string>
+    <string name="perm_bar_around">Around you</string>
+    <string name="perm_headline">One permission, one specific use</string>
+    <string name="perm_deny">Don\'t allow</string>
+    <string name="perm_footer">You can change your choice in Android settings.</string>
+
+    <string name="perm_camera_hint">You can choose a photo from the gallery instead.</string>
+    <string name="perm_camera_title">Allow camera access?</string>
+    <string name="perm_camera_body">Student Home Sharing would like to use the camera to take your profile photo or photograph a document.</string>
+    <string name="perm_camera_allow">While the app is in use</string>
+
+    <string name="perm_gallery_hint">You can continue without adding a photo.</string>
+    <string name="perm_gallery_title">Choose photos to share</string>
+    <string name="perm_gallery_body">Only allow the photos you select. The rest of your gallery stays private.</string>
+    <string name="perm_gallery_allow">Select photos</string>
+
+    <string name="perm_location_hint">You can enter a neighborhood or campus manually.</string>
+    <string name="perm_location_title">Allow your location?</string>
+    <string name="perm_location_body">Use your location to show nearby homes. Your exact address is not published.</string>
+    <string name="perm_location_allow">Allow while using the app</string>
+    <string name="perm_location_once">Only this time</string>
+
+    <string name="account_bar_my_account">My account</string>
+    <string name="account_logout_title">Log out?</string>
+    <string name="account_logout_body">You will need to sign in again to access your messages, favorites and bookings. Your data stays saved.</string>
+    <string name="account_logout_confirm">Log out</string>
+    <string name="account_logout_stay">Stay logged in</string>
+
+    <string name="account_bar_delete">Delete my account</string>
+    <string name="account_delete_heading">Before you go</string>
+    <string name="account_delete_warning_title">This action is irreversible</string>
+    <string name="account_delete_warning_body">Your profile, favorites and preferences will be deleted. Some data linked to bookings or disputes may be kept under legal obligations.</string>
+    <string name="account_delete_bookings_notice">Complete or cancel your ongoing bookings before deleting your account.</string>
+    <string name="account_delete_password_label">Confirm your password</string>
+    <string name="account_delete_password_required">Enter your password to confirm.</string>
+    <string name="account_delete_consent">By confirming, I request the permanent deletion of my account.</string>
+    <string name="account_delete_confirm">Delete permanently</string>
+    <string name="account_delete_keep">Keep my account</string>
+
+    <string name="account_deleted_bar">Account deleted</string>
+    <string name="account_deleted_title">Your account has been deleted</string>
+    <string name="account_deleted_body">You have been logged out. Data subject to a legal obligation is kept only for that purpose.</string>
+</resources>

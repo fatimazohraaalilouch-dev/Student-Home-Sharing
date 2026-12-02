@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="state_bar_title_connection">الاتصال</string>
+    <string name="state_no_internet_title">لا يوجد اتصال بالإنترنت</string>
+    <string name="state_no_internet_body">تحقق من اتصال الواي فاي أو من بيانات الهاتف. تبقى تعديلاتك غير المرسلة على هذا الجهاز.</string>
+    <string name="state_back">رجوع</string>
+    <string name="state_bar_title_server">الخدمة غير متاحة</string>
+    <string name="state_server_error_title">الخادم في استراحة قصيرة</string>
+    <string name="state_server_error_body">الخدمة غير متاحة مؤقتاً. لم يتم إرسال أي طلب جديد. حاول مجدداً بعد لحظات.</string>
+    <string name="state_back_home">العودة إلى الصفحة الرئيسية</string>
+
+    <string name="state_session_expired_title">انتهت جلستك</string>
+    <string name="state_session_expired_body">لحماية بياناتك، يرجى تسجيل الدخول مجدداً. تبقى مفضلاتك وحجوزاتك مرتبطة بحسابك.</string>
+    <string name="state_session_expired_login">تسجيل الدخول مجدداً</string>
+    <string name="state_session_expired_explore">استكشف بدون حساب</string>
+
+    <string name="perm_bar_profile_photo">الصورة الشخصية</string>
+    <string name="perm_bar_around">من حولك</string>
+    <string name="perm_headline">إذن واحد، استخدام واحد محدد</string>
+    <string name="perm_deny">عدم السماح</string>
+    <string name="perm_footer">يمكنك تغيير اختيارك من إعدادات أندرويد.</string>
+
+    <string name="perm_camera_hint">يمكنك اختيار صورة من المعرض بدلاً من ذلك.</string>
+    <string name="perm_camera_title">السماح بالوصول إلى الكاميرا؟</string>
+    <string name="perm_camera_body">يرغب تطبيق Student Home Sharing في استخدام الكاميرا لالتقاط صورتك الشخصية أو تصوير وثيقة.</string>
+    <string name="perm_camera_allow">أثناء استخدام التطبيق</string>
+
+    <string name="perm_gallery_hint">يمكنك المتابعة دون إضافة صورة.</string>
+    <string name="perm_gallery_title">اختر الصور التي تريد مشاركتها</string>
+    <string name="perm_gallery_body">اسمح فقط بالصور التي تختارها. يبقى باقي معرض صورك خاصاً.</string>
+    <string name="perm_gallery_allow">اختيار الصور</string>
+
+    <string name="perm_location_hint">يمكنك إدخال حي أو حرم جامعي يدوياً.</string>
+    <string name="perm_location_title">السماح بالوصول إلى موقعك؟</string>
+    <string name="perm_location_body">استخدم موقعك لعرض السكنات القريبة. لا يتم نشر عنوانك الدقيق.</string>
+    <string name="perm_location_allow">السماح أثناء استخدام التطبيق</string>
+    <string name="perm_location_once">هذه المرة فقط</string>
+
+    <string name="account_bar_my_account">حسابي</string>
+    <string name="account_logout_title">تسجيل الخروج؟</string>
+    <string name="account_logout_body">ستحتاج إلى تسجيل الدخول مجدداً للوصول إلى رسائلك ومفضلاتك وحجوزاتك. تبقى بياناتك محفوظة.</string>
+    <string name="account_logout_confirm">تسجيل الخروج</string>
+    <string name="account_logout_stay">البقاء متصلاً</string>
+
+    <string name="account_bar_delete">حذف حسابي</string>
+    <string name="account_delete_heading">قبل أن تغادر</string>
+    <string name="account_delete_warning_title">هذا الإجراء لا رجعة فيه</string>
+</resources>
