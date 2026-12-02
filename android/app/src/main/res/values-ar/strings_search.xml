@@ -51,12 +51,9 @@
     <string name="search_amenity_desk">مكتب</string>
     <string name="search_amenity_air_conditioning">تكييف</string>
 
-    <string name="search_sample_ensah_name">المدرسة الوطنية للعلوم التطبيقية بالحسيمة</string>
-    <string name="search_sample_ensah_desc">أجدير، الحسيمة</string>
-    <string name="search_sample_fst_name">كلية العلوم والتقنيات</string>
-    <string name="search_sample_fst_desc">الحسيمة · جامعة عبد المالك السعدي</string>
-    <string name="search_sample_campus_name">الحرم الجامعي بالحسيمة</string>
-    <string name="search_sample_campus_desc">آيت قمرة · جامعة عبد المالك السعدي</string>
-    <string name="search_sample_ispits_name">المعهد العالي للمهن التمريضية وتقنيات الصحة بالحسيمة</string>
-    <string name="search_sample_ispits_desc">الحسيمة · وزارة الصحة</string>
+    <string name="search_error_network">لا يوجد اتصال بالإنترنت. تحقق من الشبكة وأعد المحاولة.</string>
+    <string name="search_error_session">انتهت جلستك. سجّل الدخول من جديد.</string>
+    <string name="search_error_validation">بعض المعلومات غير صالحة. ارجع لتصحيحها.</string>
+    <string name="search_error_generic">تعذّر المتابعة حاليًا. أعد المحاولة لاحقًا.</string>
+    <string name="search_retry">إعادة المحاولة</string>
 </resources>

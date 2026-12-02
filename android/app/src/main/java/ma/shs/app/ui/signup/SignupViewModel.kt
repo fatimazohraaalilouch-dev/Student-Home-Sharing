@@ -1,14 +1,24 @@
 package ma.shs.app.ui.signup
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import ma.shs.app.common.BaseViewModel
+import ma.shs.app.data.UserRepository
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 
 /**
  * État commun des écrans Inscription, Rôle et Langue (partagé par le graphe nav_signup).
- * Aucun appel réseau dans S1-10 : l'envoi (POST /auth/register, PUT /me, etc.) est branché en S1-13.
+ * Seule la langue part au serveur (PATCH /me, S1-13). L'envoi du formulaire (POST /auth/register) relève de S1-12.
  */
-class SignupViewModel : BaseViewModel() {
+class SignupViewModel(
+    private val users: UserRepository,
+    private val context: CoroutineContext = EmptyCoroutineContext
+) : BaseViewModel() {
 
     private val _errors = MutableStateFlow(RegisterErrors())
     val errors: StateFlow<RegisterErrors> = _errors
@@ -38,4 +48,26 @@ class SignupViewModel : BaseViewModel() {
     fun selectLanguage(language: AppLanguage) {
         _language.value = language
     }
+
+    /**
+     * Enregistre la langue choisie côté serveur. Sans effet bloquant : la langue est déjà appliquée à l'app,
+     * et un échec (hors-ligne, session absente) ne doit pas empêcher de continuer l'inscription.
+     */
+    fun saveLanguage() {
+        val code = _language.value.code
+        viewModelScope.launch(context) {
+            try {
+                users.saveLanguage(code)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // Volontairement ignoré (voir ci-dessus).
+            }
+        }
+    }
+}
+
+class SignupViewModelFactory(private val users: UserRepository) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T = SignupViewModel(users) as T
 }

@@ -1,11 +1,21 @@
 package ma.shs.app.ui.signup
 
+import kotlinx.coroutines.Dispatchers
+import ma.shs.app.data.UserRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+private class FakeUsers(private val failure: Throwable? = null) : UserRepository {
+    val languages = mutableListOf<String>()
+    override suspend fun saveLanguage(code: String) {
+        languages += code
+        failure?.let { throw it }
+    }
+}
 
 class SignupTest {
 
@@ -58,7 +68,7 @@ class SignupTest {
 
     @Test
     fun viewModel_formulaireInvalide_gardeLesErreursEtPasDeFormulaire() {
-        val vm = SignupViewModel()
+        val vm = SignupViewModel(FakeUsers())
         assertFalse(vm.submit(form(email = "x")))
         assertTrue(vm.errors.value.email)
         assertNull(vm.validForm)
@@ -66,7 +76,7 @@ class SignupTest {
 
     @Test
     fun viewModel_formulaireValide_effaceLesErreursEtGardeLeFormulaire() {
-        val vm = SignupViewModel()
+        val vm = SignupViewModel(FakeUsers())
         vm.submit(form(email = "x"))
         assertTrue(vm.submit(form()))
         assertFalse(vm.errors.value.hasAny)
@@ -75,17 +85,34 @@ class SignupTest {
 
     @Test
     fun viewModel_valeursParDefaut_etudiantEtFrancais() {
-        val vm = SignupViewModel()
+        val vm = SignupViewModel(FakeUsers())
         assertEquals(AccountSpace.TENANT, vm.space.value)
         assertEquals(AppLanguage.FR, vm.language.value)
     }
 
     @Test
     fun viewModel_choixDuRoleEtDeLaLangue() {
-        val vm = SignupViewModel()
+        val vm = SignupViewModel(FakeUsers())
         vm.selectSpace(AccountSpace.OWNER)
         vm.selectLanguage(AppLanguage.AR)
         assertEquals(AccountSpace.OWNER, vm.space.value)
         assertEquals("ar", vm.language.value.code)
+    }
+
+    @Test
+    fun saveLanguage_envoieLeCodeChoisiAuServeur() {
+        val users = FakeUsers()
+        val vm = SignupViewModel(users, Dispatchers.Unconfined)
+        vm.selectLanguage(AppLanguage.AR)
+        vm.saveLanguage()
+        assertEquals(listOf("ar"), users.languages)
+    }
+
+    @Test
+    fun saveLanguage_unEchecReseauNeLeveAucuneException() {
+        val users = FakeUsers(java.io.IOException("hors ligne"))
+        val vm = SignupViewModel(users, Dispatchers.Unconfined)
+        vm.saveLanguage()
+        assertEquals(listOf("fr"), users.languages)
     }
 }

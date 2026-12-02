@@ -8,13 +8,16 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import ma.shs.app.R
+import ma.shs.app.ui.common.repositories
 import ma.shs.app.databinding.FragmentLanguageBinding
 import ma.shs.app.ui.common.applySelected
 import ma.shs.app.ui.common.collectWhenStarted
 
 class LanguageFragment : Fragment(R.layout.fragment_language) {
 
-    private val viewModel: SignupViewModel by navGraphViewModels(R.id.nav_signup)
+    private val viewModel: SignupViewModel by navGraphViewModels(R.id.nav_signup) {
+        SignupViewModelFactory(requireContext().repositories().userRepository())
+    }
     private var _binding: FragmentLanguageBinding? = null
     private val binding get() = _binding!!
 
@@ -25,7 +28,6 @@ class LanguageFragment : Fragment(R.layout.fragment_language) {
         binding.cardFr.setOnClickListener { viewModel.selectLanguage(AppLanguage.FR) }
         binding.cardAr.setOnClickListener { viewModel.selectLanguage(AppLanguage.AR) }
         binding.cardEn.setOnClickListener { viewModel.selectLanguage(AppLanguage.EN) }
-        // TODO(S1-13) : envoyer la langue avec PATCH /me.
         binding.btnContinue.setOnClickListener { continueFlow() }
 
         collectWhenStarted(viewModel.language) { render(it) }
@@ -39,6 +41,8 @@ class LanguageFragment : Fragment(R.layout.fragment_language) {
             R.id.action_language_to_tenant_profile
         }
         findNavController().navigate(action)
+        // PATCH /me (preferredLanguage) : le ViewModel appartient au graphe, il survit à la recréation de l'activité.
+        viewModel.saveLanguage()
         // Après la navigation : le changement de langue recrée l'activité, qui restaure alors l'écran suivant.
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(viewModel.language.value.code))
     }

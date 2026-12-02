@@ -59,12 +59,9 @@
     <string name="search_amenity_air_conditioning">Climatisation</string>
 
     <!-- Établissements d'exemple (écran Profil 1, en attendant GET /establishments en S1-13) -->
-    <string name="search_sample_ensah_name">ENSA Al Hoceïma</string>
-    <string name="search_sample_ensah_desc">École Nationale des Sciences Appliquées\nAjdir, Al Hoceïma</string>
-    <string name="search_sample_fst_name">Faculté des Sciences et Techniques</string>
-    <string name="search_sample_fst_desc">Al Hoceïma · Université Abdelmalek Essaâdi</string>
-    <string name="search_sample_campus_name">Campus universitaire d\'Al Hoceïma</string>
-    <string name="search_sample_campus_desc">Aït Kamara · Université Abdelmalek Essaâdi</string>
-    <string name="search_sample_ispits_name">ISPITS Al Hoceïma</string>
-    <string name="search_sample_ispits_desc">Al Hoceïma · Ministère de la Santé</string>
+    <string name="search_error_network">Pas de connexion. Vérifiez votre réseau et réessayez.</string>
+    <string name="search_error_session">Votre session a expiré. Reconnectez-vous.</string>
+    <string name="search_error_validation">Certaines informations sont invalides. Revenez en arrière pour les corriger.</string>
+    <string name="search_error_generic">Impossible de continuer pour le moment. Réessayez plus tard.</string>
+    <string name="search_retry">Réessayer</string>
 </resources>
