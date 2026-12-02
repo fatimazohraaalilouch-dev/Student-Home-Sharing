@@ -44,6 +44,12 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 24. `GET /me/bookings` : `active` = REQUESTED + ACCEPTED ; `history` = REFUSED + CANCELLED + COMPLETED.
 25. Une réservation n'est visible que par son locataire et le propriétaire de l'annonce ; tout autre utilisateur reçoit 404. On ne peut pas réserver sa propre annonce (403) ni une annonce non publiée (404).
 
+### Décision
+**Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
+avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).
+Les modèles récents (3.x flash, 4) renvoient parfois 503 (forte demande) et
+`gemini-2.5-flash` est retiré pour les nouveaux comptes : le `llm_client` doit
+gérer retry et bascule. Plan B : Groq ou Mistral.
 ## Points ouverts
 - Fournisseur du LLM externe (non précisé).
 - Couleurs de badges en mode sombre (à relever sur les 5 écrans sombres).
