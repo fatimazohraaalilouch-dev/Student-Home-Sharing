@@ -19,6 +19,8 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.dao.DataIntegrityViolationException;
+
 /** Cycle de vie des réservations côté locataire : demande, conflit de dates, lecture. */
 @Service
 public class BookingService {
@@ -180,6 +182,90 @@ public class BookingService {
         return read(bookingId);
     }
 
+        /** GET /me/booking-requests : demandes reçues sur mes annonces, les REQUESTED d'abord. */
+    public List<BookingDto> listRequests(UUID ownerId) {
+        return jdbc.query(
+                SELECT_BOOKING + "WHERE l.owner_id = :owner "
+                        + "ORDER BY (b.status = 'REQUESTED') DESC, b.created_at DESC",
+                Map.of("owner", ownerId), MAPPER);
+    }
+
+    /** POST /bookings/{id}/accept : vérification du chevauchement et acceptation dans une seule transaction. */
+    @Transactional
+    public BookingDto accept(UUID ownerId, UUID bookingId) {
+        OwnerRow row = lockForOwner(ownerId, bookingId);
+        if (!row.status().canTransitionTo(BookingStatus.ACCEPTED)) {
+            throw invalidState("Cette demande ne peut plus être acceptée");
+        }
+
+        Integer conflicts = jdbc.queryForObject(
+                "SELECT count(*) FROM booking WHERE listing_id = :listing AND status = 'ACCEPTED' "
+                + "AND daterange(start_date, end_date, '[]') "
+                + "&& daterange(CAST(:start AS date), CAST(:end AS date), '[]')",
+                new MapSqlParameterSource()
+                        .addValue("listing", row.listingId())
+                        .addValue("start", row.startDate())
+                        .addValue("end", row.endDate()),
+                Integer.class);
+        if (conflicts != null && conflicts > 0) {
+            throw datesConflict();
+        }
+
+        try {
+            jdbc.update("UPDATE booking SET status = 'ACCEPTED', updated_at = now() WHERE id = :id",
+                    Map.of("id", bookingId));
+        } catch (DataIntegrityViolationException e) {
+            // Une autre acceptation qui chevauche vient de passer : la contrainte d'exclusion tranche.
+            throw datesConflict();
+        }
+        return read(bookingId);
+    }
+
+    /** POST /bookings/{id}/refuse : refus par le propriétaire. */
+    @Transactional
+    public BookingDto refuse(UUID ownerId, UUID bookingId) {
+        OwnerRow row = lockForOwner(ownerId, bookingId);
+        if (!row.status().canTransitionTo(BookingStatus.REFUSED)) {
+            throw invalidState("Cette demande ne peut plus être refusée");
+        }
+        jdbc.update("UPDATE booking SET status = 'REFUSED', updated_at = now() WHERE id = :id",
+                Map.of("id", bookingId));
+        return read(bookingId);
+    }
+
+    /** Passe à COMPLETED les réservations ACCEPTED dont la date de départ est atteinte ; renvoie leur nombre. */
+    @Transactional
+    public int completeEnded(LocalDate today) {
+        return jdbc.update(
+                "UPDATE booking SET status = 'COMPLETED', updated_at = now() "
+                + "WHERE status = 'ACCEPTED' AND end_date <= :today",
+                Map.of("today", today));
+    }
+    
+    /** Verrouille la réservation si elle porte sur une annonce du propriétaire ; sinon elle « n'existe pas ». */
+    private OwnerRow lockForOwner(UUID ownerId, UUID bookingId) {
+        List<OwnerRow> rows = jdbc.query(
+                "SELECT b.status, b.listing_id, b.start_date, b.end_date "
+                + "FROM booking b JOIN listing l ON l.id = b.listing_id "
+                + "WHERE b.id = :id AND l.owner_id = :owner FOR UPDATE OF b",
+                new MapSqlParameterSource().addValue("id", bookingId).addValue("owner", ownerId),
+                (rs, i) -> new OwnerRow(
+                        BookingStatus.valueOf(rs.getString("status")),
+                        rs.getObject("listing_id", UUID.class),
+                        rs.getObject("start_date", LocalDate.class),
+                        rs.getObject("end_date", LocalDate.class)));
+        if (rows.isEmpty()) {
+            throw ApiException.notFound("Réservation introuvable");
+        }
+        return rows.get(0);
+    }
+
+    private static ApiException datesConflict() {
+        return new ApiException(HttpStatus.CONFLICT, "BOOKING_DATES_CONFLICT",
+                "Ces dates chevauchent une réservation déjà acceptée");
+    }
+
+
     private static ApiException invalidState(String message) {
         return new ApiException(HttpStatus.CONFLICT, "BOOKING_INVALID_STATE", message);
     }
@@ -220,5 +306,8 @@ public class BookingService {
     }
     
     private record CancelRow(UUID tenantId, BookingStatus status, LocalDate startDate) {
+    }
+
+    private record OwnerRow(BookingStatus status, UUID listingId, LocalDate startDate, LocalDate endDate) {
     }
 }
