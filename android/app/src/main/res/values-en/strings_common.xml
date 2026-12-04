@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Common texts: prefixes common_ and error_. Note: an apostrophe is written \' in this format. -->
+<resources>
+    <string name="common_retry">Try again</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_empty">Nothing to show for now.</string>
+
+    <string name="error_network">No internet connection. Check your network and try again.</string>
+    <string name="error_session_expired">Your session has expired. Please sign in again.</string>
+    <string name="error_invalid_credentials">Incorrect email or password.</string>
+    <string name="error_validation">Some information is invalid. Check the fields.</string>
+    <string name="error_forbidden">You don\'t have access to this action.</string>
+    <string name="error_not_found">Content not found.</string>
+    <string name="error_booking_dates_conflict">These dates are no longer available. Choose other dates.</string>
+    <string name="error_consent_required">Your permission is required to use this feature.</string>
+    <string name="error_proof_required">A supporting document is required to submit this listing.</string>
+    <string name="error_copilot_rate_limit">Copilot limit reached. Try again in %1$d seconds.</string>
+    <string name="error_copilot_rate_limit_generic">Copilot limit reached. Try again later.</string>
+    <string name="error_server">A server error occurred. Try again later.</string>
+    <string name="error_unknown">An unexpected error occurred.</string>
+</resources>

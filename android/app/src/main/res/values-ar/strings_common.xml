@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_retry">إعادة المحاولة</string>
+    <string name="common_loading">جارٍ التحميل…</string>
+    <string name="common_empty">لا يوجد شيء لعرضه حالياً.</string>
+
+    <string name="error_network">لا يوجد اتصال بالإنترنت. تحقق من شبكتك وحاول مجدداً.</string>
+    <string name="error_session_expired">انتهت جلستك. يرجى تسجيل الدخول مجدداً.</string>
+    <string name="error_invalid_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة.</string>
+    <string name="error_validation">بعض المعلومات غير صالحة. تحقق من الحقول.</string>
+    <string name="error_forbidden">ليست لديك صلاحية لهذا الإجراء.</string>
+    <string name="error_not_found">المحتوى غير موجود.</string>
+    <string name="error_booking_dates_conflict">هذه التواريخ لم تعد متاحة. اختر تواريخ أخرى.</string>
+    <string name="error_consent_required">إذنك مطلوب لاستخدام هذه الميزة.</string>
+    <string name="error_proof_required">يلزم تقديم وثيقة إثبات لإرسال هذا الإعلان.</string>
+    <string name="error_copilot_rate_limit">تم بلوغ حد Copilot. حاول مجدداً بعد %1$d ثانية.</string>
+    <string name="error_copilot_rate_limit_generic">تم بلوغ حد Copilot. حاول مجدداً لاحقاً.</string>
+    <string name="error_server">حدث خطأ في الخادم. حاول مجدداً لاحقاً.</string>
+    <string name="error_unknown">حدث خطأ غير متوقع.</string>
+</resources>
