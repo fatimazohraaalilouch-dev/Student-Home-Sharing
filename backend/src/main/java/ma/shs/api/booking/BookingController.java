@@ -49,5 +49,19 @@ public class BookingController {
         return service.cancel(CurrentUser.id(auth), bookingId);
     }
 
+        @GetMapping("/me/booking-requests")
+    public List<BookingDto> listRequests(Authentication auth) {
+        return service.listRequests(CurrentUser.id(auth));
+    }
+
+    @PostMapping("/bookings/{id}/accept")
+    public BookingDto accept(Authentication auth, @PathVariable("id") UUID bookingId) {
+        return service.accept(CurrentUser.id(auth), bookingId);
+    }
+
+    @PostMapping("/bookings/{id}/refuse")
+    public BookingDto refuse(Authentication auth, @PathVariable("id") UUID bookingId) {
+        return service.refuse(CurrentUser.id(auth), bookingId);
+    }
 
 }

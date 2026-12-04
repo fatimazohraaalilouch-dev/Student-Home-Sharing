@@ -287,7 +287,7 @@ paths:
   /me/booking-requests:
     get:
       tags: [owner]
-      summary: Demandes reçues
+      summary: Demandes reçues sur mes annonces (REQUESTED d'abord, puis les plus récentes)
       responses:
         '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Booking'}}}}}
   /bookings/{id}/accept:
@@ -297,7 +297,8 @@ paths:
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Booking'}}}}
-        '409': {$ref: '#/components/responses/DatesConflict'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: BOOKING_DATES_CONFLICT (chevauchement avec une réservation acceptée) ou BOOKING_INVALID_STATE (demande déjà traitée), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /bookings/{id}/refuse:
     post:
       tags: [owner]
@@ -305,6 +306,8 @@ paths:
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Booking'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: BOOKING_INVALID_STATE (demande déjà traitée), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /listings/{id}/bookings:
     post:
       tags: [bookings]

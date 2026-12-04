@@ -44,6 +44,14 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 24. `GET /me/bookings` : `active` = REQUESTED + ACCEPTED ; `history` = REFUSED + CANCELLED + COMPLETED.
 25. Une réservation n'est visible que par son locataire et le propriétaire de l'annonce ; tout autre utilisateur reçoit 404. On ne peut pas réserver sa propre annonce (403) ni une annonce non publiée (404).
 
+
+### 2026-12-02 · S2-C2 (Zineb) : demandes côté propriétaire et job « Terminée »
+26. `GET /me/booking-requests` : toutes les demandes reçues sur mes annonces, tous statuts confondus, les `REQUESTED` d'abord puis les plus récentes.
+27. Accepter et refuser : réservé au propriétaire de l'annonce (tout autre utilisateur, locataire compris, reçoit 404) et uniquement depuis `REQUESTED`, sinon 409 `BOOKING_INVALID_STATE`.
+28. Accepter : vérification du chevauchement avec les `ACCEPTED` puis mise à jour dans une seule transaction, ligne verrouillée. Si la contrainte d'exclusion refuse malgré tout (acceptation simultanée), la réponse est la même : 409 `BOOKING_DATES_CONFLICT`. Les autres demandes `REQUESTED` qui chevauchent ne sont pas refusées automatiquement.
+29. Job « Terminée » : chaque jour à 00:10 UTC, les `ACCEPTED` dont `end_date` est atteinte passent à `COMPLETED` (la comparaison `<=` rattrape les jours manqués). Les demandes jamais traitées restent `REQUESTED`, car la machine d'états interdit `REQUESTED` → `COMPLETED`.
+
+
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
 avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).
