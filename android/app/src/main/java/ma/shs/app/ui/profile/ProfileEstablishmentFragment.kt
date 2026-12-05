@@ -7,22 +7,26 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.hilt.navigation.fragment.hiltNavGraphViewModels
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
+import dagger.hilt.android.AndroidEntryPoint
 import ma.shs.app.R
+import ma.shs.app.common.UiState
+import ma.shs.app.common.toText
 import ma.shs.app.databinding.FragmentProfileEstablishmentBinding
 import ma.shs.app.ui.common.collectWhenStarted
 
 /** Profil locataire 1/3 : choix de l'établissement. */
+@AndroidEntryPoint
 class ProfileEstablishmentFragment : Fragment(R.layout.fragment_profile_establishment) {
 
-    private val viewModel: TenantProfileViewModel by navGraphViewModels(R.id.nav_tenant_profile)
+    private val viewModel: TenantProfileViewModel by hiltNavGraphViewModels(R.id.nav_tenant_profile)
     private var _binding: FragmentProfileEstablishmentBinding? = null
     private val binding get() = _binding!!
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentProfileEstablishmentBinding.bind(view)
-        viewModel.setCatalog(SampleEstablishments.all(requireContext()))
+        viewModel.loadEstablishments()
 
         binding.tvStep.text = getString(R.string.search_profile_step, 1, 3)
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
@@ -35,6 +39,9 @@ class ProfileEstablishmentFragment : Fragment(R.layout.fragment_profile_establis
             }
         }
 
+        collectWhenStarted(viewModel.loadState) { state ->
+            if (state is UiState.Error) binding.tilSearch.error = state.error.toText(requireContext())
+        }
         collectWhenStarted(viewModel.results) { renderResults(it, viewModel.draft.value.establishment) }
         collectWhenStarted(viewModel.draft) { renderResults(viewModel.results.value, it.establishment) }
     }

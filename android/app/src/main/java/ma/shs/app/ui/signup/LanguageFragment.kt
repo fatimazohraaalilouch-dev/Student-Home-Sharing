@@ -25,7 +25,7 @@ class LanguageFragment : Fragment(R.layout.fragment_language) {
         binding.cardFr.setOnClickListener { viewModel.selectLanguage(AppLanguage.FR) }
         binding.cardAr.setOnClickListener { viewModel.selectLanguage(AppLanguage.AR) }
         binding.cardEn.setOnClickListener { viewModel.selectLanguage(AppLanguage.EN) }
-        // TODO(S1-13) : envoyer la langue avec PATCH /me.
+        // La langue choisie est appliquée ici, puis envoyée au serveur (PATCH /me) avec le profil, à la fin de l'étape 3.
         binding.btnContinue.setOnClickListener { continueFlow() }
 
         collectWhenStarted(viewModel.language) { render(it) }

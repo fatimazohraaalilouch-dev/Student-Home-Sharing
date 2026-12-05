@@ -3,18 +3,20 @@ package ma.shs.app.ui.profile
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
+import androidx.hilt.navigation.fragment.hiltNavGraphViewModels
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import dagger.hilt.android.AndroidEntryPoint
 import ma.shs.app.R
 import ma.shs.app.databinding.FragmentProfilePreferencesBinding
 import java.text.NumberFormat
 
 /** Profil locataire 2/3 : budget, distance, types de logement, équipements. */
+@AndroidEntryPoint
 class ProfilePreferencesFragment : Fragment(R.layout.fragment_profile_preferences) {
 
-    private val viewModel: TenantProfileViewModel by navGraphViewModels(R.id.nav_tenant_profile)
+    private val viewModel: TenantProfileViewModel by hiltNavGraphViewModels(R.id.nav_tenant_profile)
     private var _binding: FragmentProfilePreferencesBinding? = null
     private val binding get() = _binding!!
 
