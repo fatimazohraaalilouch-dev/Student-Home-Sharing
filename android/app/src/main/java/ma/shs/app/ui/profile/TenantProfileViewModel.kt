@@ -1,14 +1,25 @@
 package ma.shs.app.ui.profile
 
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import ma.shs.app.common.BaseViewModel
+import ma.shs.app.common.ErrorMapper
+import ma.shs.app.common.UiState
+import ma.shs.app.data.tenant.TenantProfileRepository
+import javax.inject.Inject
 
 /**
  * État des 3 écrans du profil locataire (partagé par le graphe nav_tenant_profile).
- * Aucun appel réseau dans S1-10 : GET /establishments et PUT /me/tenant-profile sont branchés en S1-13.
+ * S1-13 : GET /establishments et PUT /me/tenant-profile (+ PATCH /me pour la langue) via [TenantProfileRepository].
  */
-class TenantProfileViewModel : BaseViewModel() {
+@HiltViewModel
+class TenantProfileViewModel @Inject constructor(
+    private val repository: TenantProfileRepository
+) : BaseViewModel() {
 
     private val _draft = MutableStateFlow(TenantProfileDraft())
     val draft: StateFlow<TenantProfileDraft> = _draft
@@ -19,9 +30,24 @@ class TenantProfileViewModel : BaseViewModel() {
     private val _results = MutableStateFlow<List<EstablishmentUi>>(emptyList())
     val results: StateFlow<List<EstablishmentUi>> = _results
 
+    /** État du chargement de la liste des établissements (GET /establishments). */
+    private val _loadState = stateHolder<List<EstablishmentUi>>()
+    val loadState: StateFlow<UiState<List<EstablishmentUi>>> = _loadState
+
+    /** État de l'envoi du profil ; null = rien en cours. */
+    private val _saveState = MutableStateFlow<UiState<Unit>?>(null)
+    val saveState: StateFlow<UiState<Unit>?> = _saveState
+
+    /** Charge les établissements depuis l'API, puis les range dans le catalogue de recherche. */
+    fun loadEstablishments() {
+        load(_loadState, isEmpty = { it.isEmpty() }) {
+            repository.establishments().also { setCatalog(it) }
+        }
+    }
+
     /**
-     * Fournit la liste des établissements. Rappelée à chaque affichage de l'écran : après un changement de langue
-     * le ViewModel survit, mais les textes doivent être ceux de la nouvelle langue (l'établissement choisi est retrouvé par son id).
+     * Fournit la liste des établissements. Après un changement de langue le ViewModel survit :
+     * l'établissement choisi est retrouvé par son id.
      */
     fun setCatalog(list: List<EstablishmentUi>) {
         catalog = list
@@ -79,5 +105,26 @@ class TenantProfileViewModel : BaseViewModel() {
             Criterion.AMENITIES -> d.copy(importanceAmenities = v)
             Criterion.RATING -> d.copy(importanceRating = v)
         }
+    }
+
+    /** Envoie la langue (PATCH /me) puis le profil (PUT /me/tenant-profile). Ignoré si un envoi est déjà en cours. */
+    fun save(language: String) {
+        if (_saveState.value is UiState.Loading) return
+        viewModelScope.launch {
+            _saveState.value = UiState.Loading
+            _saveState.value = try {
+                repository.save(_draft.value, language)
+                UiState.Content(Unit)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                UiState.Error(ErrorMapper.map(e))
+            }
+        }
+    }
+
+    /** À appeler une fois le résultat traité (navigation ou message), pour ne pas le rejouer. */
+    fun saveConsumed() {
+        _saveState.value = null
     }
 }
