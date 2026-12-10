@@ -14,6 +14,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Named
 import javax.inject.Singleton
+import ma.shs.app.data.MeApi
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -43,4 +44,7 @@ object NetworkModule {
     fun retrofit(client: OkHttpClient): Retrofit =
         Retrofit.Builder().baseUrl(BuildConfig.API_BASE_URL).client(client)
             .addConverterFactory(GsonConverterFactory.create()).build()
+
+    @Provides @Singleton
+    fun meApi(retrofit: Retrofit): MeApi = retrofit.create(MeApi::class.java)
 }
