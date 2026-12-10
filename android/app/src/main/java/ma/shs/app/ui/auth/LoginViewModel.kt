@@ -14,10 +14,9 @@ import ma.shs.app.common.ApiErrorCode
 import ma.shs.app.common.AppError
 import ma.shs.app.common.BaseViewModel
 import ma.shs.app.common.ErrorMapper
-import ma.shs.app.data.AuthApi
 import ma.shs.app.data.LoginRequest
-import ma.shs.app.data.TokenStore
 import javax.inject.Inject
+import ma.shs.app.data.AuthRepository
 
 /** Bandeau affiché au-dessus du formulaire. */
 enum class LoginBanner { NONE, SESSION_EXPIRED, INVALID_CREDENTIALS, OTHER_ERROR }
@@ -40,8 +39,7 @@ sealed interface LoginEvent {
 /** Connexion : POST /auth/login (docs/openapi.yaml), jetons gardés dans TokenStore. */
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val authApi: AuthApi,
-    private val tokens: TokenStore
+    private val auth: AuthRepository
 ) : BaseViewModel() {
 
     private val _state = MutableStateFlow(LoginUiState())
@@ -79,9 +77,7 @@ class LoginViewModel @Inject constructor(
         }
         viewModelScope.launch {
             try {
-                val result = authApi.login(LoginRequest(email.trim(), password))
-                tokens.accessToken = result.accessToken
-                tokens.refreshToken = result.refreshToken
+                auth.login(email, password)
                 _state.update { it.copy(loading = false, banner = LoginBanner.NONE, error = null) }
                 _events.send(LoginEvent.LoggedIn)
             } catch (e: CancellationException) {
