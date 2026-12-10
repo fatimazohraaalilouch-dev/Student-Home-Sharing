@@ -7,7 +7,7 @@ import org.junit.Test
 class LoginValidatorTest {
 
     @Test
-    fun `identifiants corrects : aucune erreur`() {
+    fun `identifiants corrects aucune erreur`() {
         assertFalse(LoginValidator.validate("salma@exemple.ma", "motdepasse").hasAny)
     }
 

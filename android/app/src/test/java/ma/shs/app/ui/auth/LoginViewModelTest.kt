@@ -46,7 +46,7 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `e-mail invalide : pas d'appel réseau`() {
+    fun `e-mail invalide pas d'appel réseau`() {
         vm.submit("pas-un-email", "secret")
 
         assertEquals(true, vm.state.value.emailError)
@@ -54,7 +54,7 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `connexion réussie : jetons enregistrés et événement envoyé`() = runTest {
+    fun `connexion réussie jetons enregistrés et événement envoyé`() = runTest {
         coEvery { api.login(LoginRequest("salma@exemple.ma", "secret")) } returns AuthTokens("acc", "ref")
 
         vm.submit(" salma@exemple.ma ", "secret")
@@ -66,7 +66,7 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `401 : bandeau identifiants invalides`() {
+    fun `401 bandeau identifiants invalides`() {
         val body = "{}".toResponseBody("application/json".toMediaType())
         coEvery { api.login(any()) } throws HttpException(Response.error<Any>(401, body))
 
@@ -77,7 +77,7 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `pas de réseau : bandeau d'erreur générique`() {
+    fun `pas de réseau bandeau d'erreur générique`() {
         coEvery { api.login(any()) } throws IOException("hors ligne")
 
         vm.submit("salma@exemple.ma", "secret")
@@ -87,7 +87,7 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `session expirée : variante de reconnexion`() {
+    fun `session expirée variante de reconnexion`() {
         vm.start(sessionExpired = true)
 
         assertEquals(LoginBanner.SESSION_EXPIRED, vm.state.value.banner)
