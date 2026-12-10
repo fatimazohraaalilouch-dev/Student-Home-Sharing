@@ -191,12 +191,12 @@ paths:
       tags: [tenant]
       summary: Ajouter un favori
       parameters: [{name: listingId, in: path, required: true, schema: {type: string, format: uuid}}]
-      responses: {'204': {description: Ajouté}}
+      responses: {'204': {description: Ajouté (idempotent)}, '404': {$ref: '#/components/responses/NotFound'}}
     delete:
       tags: [tenant]
       summary: Retirer un favori
       parameters: [{name: listingId, in: path, required: true, schema: {type: string, format: uuid}}]
-      responses: {'204': {description: Retiré}}
+      responses: {'204': {description: Retiré (idempotent)}}
   /me/listings:
     get:
       tags: [owner]

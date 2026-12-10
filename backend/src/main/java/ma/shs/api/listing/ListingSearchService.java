@@ -3,7 +3,6 @@ package ma.shs.api.listing;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import ma.shs.api.common.ApiException;
@@ -20,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ListingSearchService {
 
-    static final int PROVISIONAL_COMPATIBILITY = 80;
     private static final int MAX_SIZE = 100;
     private static final Set<String> TYPES = Set.of("ROOM", "STUDIO", "APARTMENT", "SHARED_ROOM");
     private static final Set<String> AMENITIES =
@@ -28,15 +26,17 @@ public class ListingSearchService {
     private static final Set<String> SORTS = Set.of("COMPATIBILITY", "PRICE", "DISTANCE");
 
     private final NamedParameterJdbcTemplate jdbc;
+    private final ListingCards cards;
 
-    public ListingSearchService(NamedParameterJdbcTemplate jdbc) {
+    public ListingSearchService(NamedParameterJdbcTemplate jdbc, ListingCards cards) {
         this.jdbc = jdbc;
+        this.cards = cards;
     }
 
     @Transactional(readOnly = true)
     public SearchResultDto search(UUID userId, ListingSearchCriteria c) {
         validate(c);
-        double[] ref = establishmentPoint(userId);
+        double[] ref = cards.establishmentPoint(userId);
         boolean needsRef = c.maxDistanceKm() != null || "DISTANCE".equals(c.sort());
         if (needsRef && ref == null) {
             throw ApiException.validation(c.maxDistanceKm() != null ? "maxDistanceKm" : "sort",
@@ -80,7 +80,7 @@ public class ListingSearchService {
             p.addValue("refLat", ref[1]);
         }
         if (c.maxDistanceKm() != null) {
-            where.add("ST_DWithin(l.location, " + REF_POINT + ", :maxMeters)");
+            where.add("ST_DWithin(l.location, " + ListingCards.REF_POINT + ", :maxMeters)");
             p.addValue("maxMeters", c.maxDistanceKm().multiply(BigDecimal.valueOf(1000)).doubleValue());
         }
         if (c.bbox() != null) {
@@ -93,62 +93,24 @@ public class ListingSearchService {
 
         Long total = jdbc.queryForObject("SELECT count(*) FROM listing l WHERE " + whereSql, p, Long.class);
 
-        String distanceExpr = ref == null
-                ? "NULL::numeric"
-                : "round((ST_Distance(l.location, " + REF_POINT + ") / 1000.0)::numeric, 2)";
         String orderBy = switch (c.sort()) {
             case "PRICE" -> "l.price_monthly ASC, l.id";
-            case "DISTANCE" -> "ST_Distance(l.location, " + REF_POINT + ") ASC NULLS LAST, l.id";
+            case "DISTANCE" -> "ST_Distance(l.location, " + ListingCards.REF_POINT + ") ASC NULLS LAST, l.id";
             // Score provisoire identique pour tous : les plus récentes d'abord.
             default -> "l.published_at DESC NULLS LAST, l.id";
         };
         p.addValue("limit", c.size());
         p.addValue("offset", (long) c.page() * c.size());
         int firstRank = c.page() * c.size() + 1;
-        int[] counter = {0};
 
         List<ListingCardDto> items = jdbc.query(
-                "SELECT l.id, l.title, l.type, l.price_monthly, l.city, l.status, l.rating_avg, "
-                        + "l.review_count, " + distanceExpr + " AS distance_km, "
-                        + "(SELECT ph.url FROM listing_photo ph WHERE ph.listing_id = l.id "
-                        + "ORDER BY ph.is_cover DESC, ph.position LIMIT 1) AS cover_url, "
-                        + "(SELECT op.status FROM owner_proof op WHERE op.listing_id = l.id "
-                        + "ORDER BY op.submitted_at DESC LIMIT 1) AS proof_status, "
-                        + "(SELECT ts.level FROM trust_score ts WHERE ts.listing_id = l.id "
-                        + "ORDER BY ts.computed_at DESC LIMIT 1) AS risk_level "
-                        + "FROM listing l WHERE " + whereSql
+                "SELECT " + ListingCards.CARD_COLUMNS + ", " + ListingCards.distanceExpr(ref != null)
+                        + ", " + ListingCards.EXTRA_COLUMNS
+                        + " FROM listing l WHERE " + whereSql
                         + " ORDER BY " + orderBy + " LIMIT :limit OFFSET :offset",
                 p,
-                (rs, i) -> new ListingCardDto(
-                        rs.getObject("id", UUID.class),
-                        rs.getString("title"),
-                        rs.getString("type"),
-                        rs.getBigDecimal("price_monthly"),
-                        rs.getString("city"),
-                        rs.getBigDecimal("distance_km"),
-                        rs.getString("cover_url"),
-                        rs.getString("status"),
-                        rs.getString("proof_status"),
-                        rs.getString("risk_level"),
-                        PROVISIONAL_COMPATIBILITY,
-                        firstRank + counter[0]++,
-                        rs.getBigDecimal("rating_avg"),
-                        rs.getInt("review_count")));
+                (rs, i) -> cards.card(rs, firstRank + i));
         return new SearchResultDto(items, c.page(), c.size(), total == null ? 0 : total, null);
-    }
-
-    private static final String REF_POINT =
-            "ST_SetSRID(ST_MakePoint(:refLng, :refLat), 4326)::geography";
-
-    /** Position de l'établissement du profil de recherche (longitude, latitude), ou null. */
-    private double[] establishmentPoint(UUID userId) {
-        List<double[]> rows = jdbc.query(
-                "SELECT ST_X(e.location::geometry) AS lng, ST_Y(e.location::geometry) AS lat "
-                        + "FROM tenant_profile tp JOIN establishment e ON e.id = tp.establishment_id "
-                        + "WHERE tp.user_id = :id",
-                Map.of("id", userId),
-                (rs, i) -> new double[] {rs.getDouble("lng"), rs.getDouble("lat")});
-        return rows.isEmpty() ? null : rows.get(0);
     }
 
     private static void validate(ListingSearchCriteria c) {
