@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mes réservations -->
+    <string name="booking_mine_title">My bookings</string>
+    <string name="booking_mine_tab_current">Current · %1$d</string>
+    <string name="booking_mine_tab_history">History</string>
+    <string name="booking_mine_waiting_owner">Waiting for %1$s\'s reply</string>
+    <string name="booking_mine_stay_confirmed">Your stay is confirmed</string>
+    <string name="booking_action_view_tracking">View progress</string>
+    <string name="booking_action_view_details">View details</string>
+    <string name="booking_action_cancel_request">Cancel request</string>
+
+    <!-- Statuts et formats communs -->
+    <string name="booking_status_requested">Requested</string>
+    <string name="booking_status_accepted">Accepted</string>
+    <string name="booking_price_per_month">%1$s MAD / month</string>
+    <string name="booking_dates_range">%1$s → %2$s</string>
+
+    <!-- Demander une réservation -->
+    <string name="booking_request_title">Request a booking</string>
+    <string name="booking_request_choose_dates">Choose your dates</string>
+    <string name="booking_request_arrival">Arrival</string>
+    <string name="booking_request_departure">Departure</string>
+    <string name="booking_request_calendar_hint">Arrival and departure days are included.</string>
+    <string name="booking_request_message_label">Message to the owner · optional</string>
+    <string name="booking_request_message_default">Hello %1$s, I\'m a student at ENSA and I\'d like to book this room.</string>
+    <string name="booking_request_submit">Send request</string>
+
+    <!-- Conflit de dates -->
+    <string name="booking_conflict_title">These dates are no longer available</string>
+    <string name="booking_conflict_body">Another booking has been confirmed. Your request was not sent.</string>
+    <string name="booking_conflict_action">Choose other dates</string>
+
+    <!-- Récapitulatif du prix -->
+    <string name="booking_price_summary_title">Price summary</string>
+    <string name="booking_price_rent">Rent · %1$d mo</string>
+    <string name="booking_price_service_fee">Service fee</string>
+    <string name="booking_price_total">Estimated total</string>
+    <string name="booking_price_amount">%1$s MAD</string>
+    <string name="booking_price_no_payment">No payment at this stage. The owner must accept your request.</string>
+
+    <!-- Demande envoyée -->
+    <string name="booking_sent_title">Request sent</string>
+    <string name="booking_sent_heading">Your request is on its way</string>
+    <string name="booking_sent_body">%1$s can now accept or decline. No stay is confirmed yet.</string>
+    <string name="booking_sent_dates_label">Your dates</string>
+    <string name="booking_sent_status">Status: Requested · Waiting for the owner</string>
+    <string name="booking_sent_view_bookings">View my bookings</string>
+    <string name="booking_sent_open_chat">Open the conversation</string>
+
+    <!-- Suivi de la réservation -->
+    <string name="booking_tracking_title">Booking progress</string>
+    <string name="booking_tracking_reference">Booking %1$s</string>
+    <string name="booking_tracking_status_requested">Requested · Waiting for a reply</string>
+    <string name="booking_tracking_summary">%1$d mo · Estimated total: %2$s MAD</string>
+    <string name="booking_tracking_steps_title">Your request, step by step</string>
+    <string name="booking_step_sent">Request sent</string>
+    <string name="booking_step_owner">Owner\'s reply</string>
+    <string name="booking_step_owner_pending">Waiting for acceptance</string>
+    <string name="booking_step_stay">Stay</string>
+    <string name="booking_step_stay_pending">Coming up after confirmation</string>
+    <string name="booking_step_done">Stay completed</string>
+    <string name="booking_step_done_pending">You can then leave a review</string>
+    <string name="booking_tracking_contact">Contact %1$s</string>
+    <string name="booking_tracking_review">Leave a review</string>
+    <string name="booking_tracking_review_note">A verified review is only possible after a completed stay.</string>
+
+    <!-- Annulation -->
+    <string name="booking_cancel_title">Cancel this request?</string>
+    <string name="booking_cancel_body">%1$s will be notified. No payment was made and no fees will apply.</string>
+    <string name="booking_cancel_confirm">Yes, cancel the request</string>
+    <string name="booking_cancel_keep">Keep my request</string>
+
+    <!-- Calendrier -->
+    <string name="booking_weekday_1">M</string>
+    <string name="booking_weekday_2">T</string>
+    <string name="booking_weekday_3">W</string>
+    <string name="booking_weekday_4">T</string>
+    <string name="booking_weekday_5">F</string>
+    <string name="booking_weekday_6">S</string>
+    <string name="booking_weekday_7">S</string>
+    <string name="booking_calendar_prev">Previous month</string>
+    <string name="booking_calendar_next">Next month</string>
+</resources>

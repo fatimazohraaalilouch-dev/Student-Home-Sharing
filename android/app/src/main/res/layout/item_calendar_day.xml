@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Case du calendrier. États posés par le code : selected = arrivée/départ ; enabled=false = hors mois ou indisponible. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv_day"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/booking_calendar_cell"
+    android:layout_margin="@dimen/booking_calendar_gap"
+    android:background="@drawable/bg_calendar_day"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:textAppearance="@style/TextAppearance.Shs.Body"
+    android:textColor="@color/calendar_day_text" />

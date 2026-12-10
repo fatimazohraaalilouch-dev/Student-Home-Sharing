@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot booking (S2-C3) : tailles propres aux écrans de réservation. -->
+<resources>
+    <dimen name="booking_cover_size">72dp</dimen>
+    <dimen name="booking_check_icon">24dp</dimen>
+    <dimen name="booking_timeline_dot">12dp</dimen>
+    <dimen name="booking_calendar_cell">40dp</dimen>
+    <dimen name="booking_calendar_gap">2dp</dimen>
+    <dimen name="radius_calendar_day">8dp</dimen>
+</resources>

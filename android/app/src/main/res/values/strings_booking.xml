@@ -1,4 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lot booking : préfixe booking_ -->
+<!-- Lot booking : préfixe booking_. Attention : une apostrophe s'écrit \' dans ce format. Textes relevés sur les maquettes S2-C3. -->
 <resources>
+    <string name="booking_cover_description">Photo du logement</string>
+    <string name="booking_amount_mad">%1$s MAD</string>
+    <string name="booking_per_month">%1$s MAD / mois</string>
+    <string name="booking_place">%1$s · %2$s</string>
+    <string name="booking_dates_range">%1$s → %2$s</string>
+    <plurals name="booking_duration_months">
+        <item quantity="one">%d mois</item>
+        <item quantity="other">%d mois</item>
+    </plurals>
+
+    <!-- Statuts (BookingStatus) -->
+    <string name="booking_status_requested">Demandée</string>
+    <string name="booking_status_accepted">Acceptée</string>
+    <string name="booking_status_refused">Refusée</string>
+    <string name="booking_status_cancelled">Annulée</string>
+    <string name="booking_status_completed">Terminée</string>
+
+    <!-- Actions -->
+    <string name="booking_action_follow">Voir le suivi</string>
+    <string name="booking_action_details">Voir les détails</string>
+    <string name="booking_action_cancel">Annuler la demande</string>
+    <string name="booking_action_review">Laisser un avis</string>
+    <string name="booking_action_contact">Contacter %1$s</string>
+
+    <!-- Demande (et état « Conflit de dates ») -->
+    <string name="booking_request_title">Demander une réservation</string>
+    <string name="booking_request_dates_title">Choisissez vos dates</string>
+    <string name="booking_request_start_label">Arrivée</string>
+    <string name="booking_request_end_label">Départ</string>
+    <string name="booking_request_date_hint">Choisir une date</string>
+    <string name="booking_calendar_prev">Mois précédent</string>
+    <string name="booking_calendar_next">Mois suivant</string>
+    <string name="booking_calendar_caption">Arrivée et départ inclus dans la sélection.</string>
+    <string name="booking_weekday_1">L</string>
+    <string name="booking_weekday_2">M</string>
+    <string name="booking_weekday_3">M</string>
+    <string name="booking_weekday_4">J</string>
+    <string name="booking_weekday_5">V</string>
+    <string name="booking_weekday_6">S</string>
+    <string name="booking_weekday_7">D</string>
+    <string name="booking_conflict_title">Ces dates ne sont plus disponibles</string>
+    <string name="booking_conflict_body">Une autre réservation a été confirmée. Votre demande n\'a pas été envoyée.</string>
+    <string name="booking_conflict_action">Choisir d\'autres dates</string>
+    <string name="booking_request_message_label">Message au propriétaire · facultatif</string>
+    <string name="booking_request_message_hint">Bonjour %1$s, je suis étudiant(e) et je souhaite réserver ce logement.</string>
+    <string name="booking_summary_title">Récapitulatif du prix</string>
+    <string name="booking_summary_rent">Loyer · %1$s</string>
+    <string name="booking_summary_service_fee">Frais de service</string>
+    <string name="booking_summary_total">Total estimé</string>
+    <string name="booking_summary_note">Aucun paiement à cette étape. Le propriétaire doit accepter votre demande.</string>
+    <string name="booking_request_send">Envoyer la demande</string>
+    <string name="booking_error_dates_required">Choisissez vos dates d\'arrivée et de départ.</string>
+    <string name="booking_error_dates_order">La date de départ doit être après la date d\'arrivée.</string>
+
+    <!-- Demande envoyée -->
+    <string name="booking_sent_title">Demande envoyée</string>
+    <string name="booking_sent_heading">Votre demande est partie</string>
+    <string name="booking_sent_body">%1$s peut maintenant accepter ou refuser. Aucun séjour n\'est confirmé pour le moment.</string>
+    <string name="booking_sent_dates_label">Vos dates</string>
+    <string name="booking_sent_status">Statut : Demandée · En attente du propriétaire</string>
+    <string name="booking_sent_my_bookings">Voir mes réservations</string>
+    <string name="booking_sent_open_chat">Ouvrir la conversation</string>
+
+    <!-- Détail et suivi -->
+    <string name="booking_detail_title">Suivi de la réservation</string>
+    <string name="booking_detail_reference">Réservation %1$s</string>
+    <string name="booking_detail_status">%1$s · %2$s</string>
+    <string name="booking_detail_summary">%1$s · Total estimé : %2$s</string>
+    <string name="booking_detail_steps_title">Votre demande, étape par étape</string>
+    <string name="booking_step_sent">Demande envoyée</string>
+    <string name="booking_step_owner">Réponse du propriétaire</string>
+    <string name="booking_step_owner_pending">En attente d\'acceptation</string>
+    <string name="booking_step_stay">Séjour</string>
+    <string name="booking_step_stay_pending">À venir après confirmation</string>
+    <string name="booking_step_done">Séjour terminé</string>
+    <string name="booking_step_done_pending">L\'avis devient alors disponible</string>
+    <string name="booking_reply_pending">En attente de réponse</string>
+    <string name="booking_review_hint">Un avis vérifié est possible uniquement après un séjour terminé.</string>
+
+    <!-- Confirmer l'annulation (boîte de dialogue) -->
+    <string name="booking_cancel_title">Annuler cette demande ?</string>
+    <string name="booking_cancel_body">%1$s sera informé. Aucun paiement n\'a été effectué et aucun frais ne sera appliqué.</string>
+    <string name="booking_cancel_confirm">Oui, annuler la demande</string>
+    <string name="booking_cancel_keep">Garder ma demande</string>
+    <string name="booking_cancel_error_state">Cette réservation ne peut plus être annulée.</string>
+
+    <!-- Mes réservations (depuis Profil) -->
+    <string name="booking_my_title">Mes réservations</string>
+    <string name="booking_filter_active">En cours · %1$d</string>
+    <string name="booking_filter_history">Historique</string>
+    <string name="booking_card_requested">En attente de réponse de %1$s</string>
+    <string name="booking_card_accepted">Votre séjour est confirmé</string>
+    <string name="booking_empty_active">Aucune réservation en cours</string>
+    <string name="booking_empty_active_hint">Vos demandes envoyées apparaîtront ici.</string>
+    <string name="booking_empty_history">Aucune réservation passée</string>
+    <string name="booking_empty_cta">Explorer les logements</string>
 </resources>

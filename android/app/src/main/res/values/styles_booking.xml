@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bouton principal qui devient gris quand il est désactivé (maquette « Demande » : Envoyer la demande grisé) -->
+    <style name="Widget.Shs.Button.Primary.Stateful">
+        <item name="backgroundTint">@color/shs_button_primary_bg</item>
+        <item name="android:textColor">@color/shs_button_primary_text</item>
+        <item name="iconTint">@color/shs_button_primary_text</item>
+    </style>
+    <!-- Photo du logement : coins arrondis 12 dp -->
+    <style name="ShapeAppearance.Shs.Cover" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_field</item>
+    </style>
+</resources>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="booking_cover_description">Photo of the property</string>
+    <string name="booking_amount_mad">%1$s MAD</string>
+    <string name="booking_per_month">%1$s MAD / month</string>
+    <string name="booking_place">%1$s · %2$s</string>
+    <string name="booking_dates_range">%1$s → %2$s</string>
+    <plurals name="booking_duration_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+
+    <string name="booking_status_requested">Requested</string>
+    <string name="booking_status_accepted">Accepted</string>
+    <string name="booking_status_refused">Declined</string>
+    <string name="booking_status_cancelled">Cancelled</string>
+    <string name="booking_status_completed">Completed</string>
+
+    <string name="booking_action_follow">View tracking</string>
+    <string name="booking_action_details">View details</string>
+    <string name="booking_action_cancel">Cancel request</string>
+    <string name="booking_action_review">Leave a review</string>
+    <string name="booking_action_contact">Contact %1$s</string>
+
+    <string name="booking_request_title">Request a booking</string>
+    <string name="booking_request_dates_title">Choose your dates</string>
+    <string name="booking_request_start_label">Check-in</string>
+    <string name="booking_request_end_label">Check-out</string>
+    <string name="booking_request_date_hint">Choose a date</string>
+    <string name="booking_calendar_prev">Previous month</string>
+    <string name="booking_calendar_next">Next month</string>
+    <string name="booking_calendar_caption">Check-in and check-out days are included in the selection.</string>
+    <string name="booking_weekday_1">M</string>
+    <string name="booking_weekday_2">T</string>
+    <string name="booking_weekday_3">W</string>
+    <string name="booking_weekday_4">T</string>
+    <string name="booking_weekday_5">F</string>
+    <string name="booking_weekday_6">S</string>
+    <string name="booking_weekday_7">S</string>
+    <string name="booking_conflict_title">These dates are no longer available</string>
+    <string name="booking_conflict_body">Another booking has been confirmed. Your request was not sent.</string>
+    <string name="booking_conflict_action">Choose other dates</string>
+    <string name="booking_request_message_label">Message to the owner · optional</string>
+    <string name="booking_request_message_hint">Hello %1$s, I\'m a student and I\'d like to book this property.</string>
+    <string name="booking_summary_title">Price summary</string>
+    <string name="booking_summary_rent">Rent · %1$s</string>
+    <string name="booking_summary_service_fee">Service fee</string>
+    <string name="booking_summary_total">Estimated total</string>
+    <string name="booking_summary_note">No payment at this stage. The owner must accept your request.</string>
+    <string name="booking_request_send">Send request</string>
+    <string name="booking_error_dates_required">Choose your check-in and check-out dates.</string>
+    <string name="booking_error_dates_order">The check-out date must be after the check-in date.</string>
+
+    <string name="booking_sent_title">Request sent</string>
+    <string name="booking_sent_heading">Your request is on its way</string>
+    <string name="booking_sent_body">%1$s can now accept or decline. No stay is confirmed yet.</string>
+    <string name="booking_sent_dates_label">Your dates</string>
+    <string name="booking_sent_status">Status: Requested · Waiting for the owner</string>
+    <string name="booking_sent_my_bookings">View my bookings</string>
+    <string name="booking_sent_open_chat">Open the conversation</string>
+
+    <string name="booking_detail_title">Booking tracking</string>
+    <string name="booking_detail_reference">Booking %1$s</string>
+    <string name="booking_detail_status">%1$s · %2$s</string>
+    <string name="booking_detail_summary">%1$s · Estimated total: %2$s</string>
+    <string name="booking_detail_steps_title">Your request, step by step</string>
+    <string name="booking_step_sent">Request sent</string>
+    <string name="booking_step_owner">Owner\'s reply</string>
+    <string name="booking_step_owner_pending">Waiting for acceptance</string>
+    <string name="booking_step_stay">Stay</string>
+    <string name="booking_step_stay_pending">Upcoming once confirmed</string>
+    <string name="booking_step_done">Stay finished</string>
+    <string name="booking_step_done_pending">The review becomes available then</string>
+    <string name="booking_reply_pending">Waiting for a reply</string>
+    <string name="booking_review_hint">A verified review is only possible after a finished stay.</string>
+
+    <string name="booking_cancel_title">Cancel this request?</string>
+    <string name="booking_cancel_body">%1$s will be informed. No payment has been made and no fee will be charged.</string>
+    <string name="booking_cancel_confirm">Yes, cancel the request</string>
+    <string name="booking_cancel_keep">Keep my request</string>
+    <string name="booking_cancel_error_state">This booking can no longer be cancelled.</string>
+
+    <string name="booking_my_title">My bookings</string>
+    <string name="booking_filter_active">Ongoing · %1$d</string>
+    <string name="booking_filter_history">History</string>
+    <string name="booking_card_requested">Waiting for a reply from %1$s</string>
+    <string name="booking_card_accepted">Your stay is confirmed</string>
+    <string name="booking_empty_active">No ongoing bookings</string>
+    <string name="booking_empty_active_hint">The requests you send will appear here.</string>
+    <string name="booking_empty_history">No past bookings</string>
+    <string name="booking_empty_cta">Explore properties</string>
+</resources>
