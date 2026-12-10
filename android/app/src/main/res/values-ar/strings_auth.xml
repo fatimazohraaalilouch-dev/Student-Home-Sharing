@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_logo_description">شعار Student Home Sharing</string>
+
+    <string name="auth_splash_location">الحسيمة، المغرب</string>
+    <string name="auth_splash_tagline">سكن. وبداية جديدة.\nحياتك الطلابية هنا.</string>
+    <string name="auth_splash_footer">صُمم للطلبة والمالكين</string>
+
+    <string name="auth_onb_skip">تخطّي</string>
+    <string name="auth_onb_next">المتابعة</string>
+    <string name="auth_onb_start">هيا نبدأ</string>
+    <string name="auth_onb_have_account">لدي حساب بالفعل</string>
+    <string name="auth_onb_page_of">الشاشة %1$d من %2$d</string>
+
+    <string name="auth_onb1_eyebrow">بدايتك الجديدة</string>
+    <string name="auth_onb1_title">قريباً من الدروس.\nقريباً من الحياة.</string>
+    <string name="auth_onb1_body">غرفة أو سكن مشترك: اعثر على مكانك في الحسيمة بما يناسب ميزانيتك وحرمك الجامعي.</string>
+    <string name="auth_onb1_card_title">حيّ يشبهك</string>
+    <string name="auth_onb1_card_sub">الحسيمة · كل ما تحتاجه قريب</string>
+
+    <string name="auth_onb2_eyebrow">مؤشرات تساعدك على الاختيار</string>
+    <string name="auth_onb2_title">إعلانات\nأكثر شفافية.</string>
+    <string name="auth_onb2_body">يتم التحقق من الإذن بالكراء. هذا التحقق لا يضمن حالة السكن ولا سلامتك.</string>
+    <string name="auth_onb2_badge">تم التحقق تلقائياً</string>
+    <string name="auth_onb2_card_sub">الإذن بالكراء · وثائق متسقة</string>
+
+    <string name="auth_onb3_eyebrow">رفيقك Copilot</string>
+    <string name="auth_onb3_title">قليل من المساعدة.\nواختيارات أفضل.</string>
+    <string name="auth_onb3_body">قارن الإيجارات، وانتبه لما يجب التحقق منه، وحضّر زياراتك. Copilot ينصح وأنت تقرر.</string>
+    <string name="auth_onb3_card_sub">قبل الحجز، اسأل عمّا تشمله التكاليف.</string>
+
+    <string name="auth_login_tag">تسجيل الدخول</string>
+    <string name="auth_login_tag_expired">إعادة تسجيل الدخول</string>
+    <string name="auth_login_title">سعداء\nبعودتك.</string>
+    <string name="auth_login_title_expired">مرحباً\nبعودتك.</string>
+    <string name="auth_login_subtitle">استرجع مفضلاتك ومحادثاتك.</string>
+    <string name="auth_login_subtitle_expired">سجّل الدخول من جديد للمتابعة.</string>
+    <string name="auth_login_email_label">البريد الإلكتروني</string>
+    <string name="auth_login_email_hint">name@example.ma</string>
+    <string name="auth_login_password_label">كلمة المرور</string>
+    <string name="auth_login_password_hint">كلمة المرور الخاصة بك</string>
+    <string name="auth_login_password_hint_expired">أدخل كلمة المرور</string>
+    <string name="auth_login_forgot">نسيت كلمة المرور؟</string>
+    <string name="auth_login_submit">تسجيل الدخول</string>
+    <string name="auth_login_submit_retry">إعادة المحاولة</string>
+    <string name="auth_login_submit_expired">إعادة تسجيل الدخول</string>
+    <string name="auth_login_loading">جارٍ تسجيل الدخول…</string>
+    <string name="auth_login_note">حساب واحد لمساحتك كطالب وكمالك.</string>
+    <string name="auth_login_new_here">جديد على Student Home Sharing؟</string>
+    <string name="auth_login_create">إنشاء حساب</string>
+    <string name="auth_login_error_title">تعذّر تسجيل الدخول</string>
+    <string name="auth_login_error_invalid">البريد الإلكتروني أو كلمة المرور غير صحيحة. تحقق من بياناتك وأعد المحاولة.</string>
+    <string name="auth_login_expired_title">انتهت جلستك</string>
+    <string name="auth_login_expired_body">لحماية حسابك، سجّل الدخول من جديد. مفضلاتك محفوظة.</string>
+    <string name="auth_login_error_email">أدخل بريداً إلكترونياً صالحاً.</string>
+    <string name="auth_login_error_password">أدخل كلمة المرور.</string>
+</resources>

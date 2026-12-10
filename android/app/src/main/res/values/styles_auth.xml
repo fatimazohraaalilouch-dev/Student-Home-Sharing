@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot auth (S1-09). L'espacement des lettres est annulé en arabe (values-ar/styles_auth.xml). -->
+<resources>
+    <style name="TextAppearance.Shs.Eyebrow" parent="TextAppearance.Shs.Label">
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="ShapeAppearance.Shs.LogoSmall" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_card</item>
+    </style>
+
+    <style name="ShapeAppearance.Shs.LogoLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/auth_radius_hero</item>
+    </style>
+</resources>

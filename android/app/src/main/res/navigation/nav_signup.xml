@@ -14,6 +14,11 @@
         <action
             android:id="@+id/action_register_to_role"
             app:destination="@id/signupRole" />
+        <action
+            android:id="@+id/action_register_to_login"
+            app:destination="@id/authLogin"
+            app:popUpTo="@id/nav_signup"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment

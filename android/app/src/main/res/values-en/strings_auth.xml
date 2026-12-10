@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_logo_description">Student Home Sharing logo</string>
+
+    <string name="auth_splash_location">Al Hoceima, Morocco</string>
+    <string name="auth_splash_tagline">A home. A fresh start.\nYour student life, right here.</string>
+    <string name="auth_splash_footer">Made for students and homeowners</string>
+
+    <string name="auth_onb_skip">Skip</string>
+    <string name="auth_onb_next">Continue</string>
+    <string name="auth_onb_start">Get started</string>
+    <string name="auth_onb_have_account">I already have an account</string>
+    <string name="auth_onb_page_of">Screen %1$d of %2$d</string>
+
+    <string name="auth_onb1_eyebrow">Your fresh start</string>
+    <string name="auth_onb1_title">Close to class.\nClose to life.</string>
+    <string name="auth_onb1_body">Room or shared flat: find your place in Al Hoceima, to fit your budget and your campus.</string>
+    <string name="auth_onb1_card_title">A neighborhood that feels like you</string>
+    <string name="auth_onb1_card_sub">Al Hoceima · everyday life within reach</string>
+
+    <string name="auth_onb2_eyebrow">Clues to help you choose</string>
+    <string name="auth_onb2_title">More transparent\nlistings.</string>
+    <string name="auth_onb2_body">The permission to rent is checked. This check does not guarantee the condition of the home or your safety.</string>
+    <string name="auth_onb2_badge">Automatically verified</string>
+    <string name="auth_onb2_card_sub">Permission to rent · consistent documents</string>
+
+    <string name="auth_onb3_eyebrow">Your Copilot ally</string>
+    <string name="auth_onb3_title">A little help.\nBetter choices.</string>
+    <string name="auth_onb3_body">Compare rents, spot what to check and prepare your visits. Copilot advises, you decide.</string>
+    <string name="auth_onb3_card_sub">Before you book, ask what is included in the charges.</string>
+
+    <string name="auth_login_tag">Log in</string>
+    <string name="auth_login_tag_expired">Log back in</string>
+    <string name="auth_login_title">Good to\nsee you again.</string>
+    <string name="auth_login_title_expired">Welcome\nback.</string>
+    <string name="auth_login_subtitle">Find your favorites and your conversations.</string>
+    <string name="auth_login_subtitle_expired">Log in again to continue.</string>
+    <string name="auth_login_email_label">Email address</string>
+    <string name="auth_login_email_hint">you@example.ma</string>
+    <string name="auth_login_password_label">Password</string>
+    <string name="auth_login_password_hint">Your password</string>
+    <string name="auth_login_password_hint_expired">Enter your password</string>
+    <string name="auth_login_forgot">Forgot password?</string>
+    <string name="auth_login_submit">Log in</string>
+    <string name="auth_login_submit_retry">Try again</string>
+    <string name="auth_login_submit_expired">Log back in</string>
+    <string name="auth_login_loading">Logging in…</string>
+    <string name="auth_login_note">One account, your student and owner spaces.</string>
+    <string name="auth_login_new_here">New to Student Home Sharing?</string>
+    <string name="auth_login_create">Create an account</string>
+    <string name="auth_login_error_title">Unable to log in</string>
+    <string name="auth_login_error_invalid">Incorrect email or password. Check your details and try again.</string>
+    <string name="auth_login_expired_title">Your session has expired</string>
+    <string name="auth_login_expired_body">To protect your account, please log in again. Your favorites are kept.</string>
+    <string name="auth_login_error_email">Enter a valid email address.</string>
+    <string name="auth_login_error_password">Enter your password.</string>
+</resources>

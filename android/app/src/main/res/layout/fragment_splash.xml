@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash (maquette « Splash · Student Home Sharing ») -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/shs_background"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_margin"
+    android:paddingTop="@dimen/space_32"
+    android:paddingEnd="@dimen/screen_margin"
+    android:paddingBottom="@dimen/space_32">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="@dimen/icon_small"
+            android:layout_height="@dimen/icon_small"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_pin"
+            app:tint="@color/shs_teal" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_8"
+            android:text="@string/auth_splash_location"
+            android:textAppearance="@style/TextAppearance.Shs.Eyebrow"
+            android:textColor="@color/shs_teal" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <FrameLayout
+        android:layout_width="@dimen/auth_splash_container"
+        android:layout_height="@dimen/auth_splash_container"
+        android:background="@drawable/bg_auth_logo_container">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:layout_width="@dimen/auth_splash_logo"
+            android:layout_height="@dimen/auth_splash_logo"
+            android:layout_gravity="center"
+            android:contentDescription="@string/auth_logo_description"
+            android:scaleType="centerCrop"
+            android:src="@drawable/img_logo"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Shs.LogoLarge" />
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_32"
+        android:gravity="center"
+        android:text="@string/auth_splash_title"
+        android:textAppearance="@style/TextAppearance.Shs.ScreenTitle" />
+
+    <View
+        android:layout_width="@dimen/auth_accent_width"
+        android:layout_height="@dimen/auth_accent_height"
+        android:layout_marginTop="@dimen/space_16"
+        android:background="@drawable/bg_auth_accent_bar"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:gravity="center"
+        android:text="@string/auth_splash_tagline"
+        android:textAppearance="@style/TextAppearance.Shs.Body"
+        android:textColor="@color/shs_on_surface_variant" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:layout_width="@dimen/auth_splash_progress_width"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/common_loading"
+        android:indeterminate="true"
+        app:indicatorColor="@color/shs_teal"
+        app:trackColor="@color/shs_outline"
+        app:trackCornerRadius="@dimen/radius_pill"
+        app:trackThickness="@dimen/step_bar_height" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_16"
+        android:gravity="center"
+        android:text="@string/auth_splash_footer"
+        android:textAppearance="@style/TextAppearance.Shs.Eyebrow"
+        android:textColor="@color/shs_on_surface_variant" />
+</LinearLayout>

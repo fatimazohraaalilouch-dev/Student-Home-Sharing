@@ -21,8 +21,7 @@ class RegisterFragment : Fragment(R.layout.fragment_register) {
         _binding = FragmentRegisterBinding.bind(view)
 
         binding.btnBack.setOnClickListener { findNavController().navigateUp() }
-        // TODO(S1-09) : naviguer vers Connexion quand cet écran existera (lot auth, issue S1-09).
-        binding.btnLogin.setOnClickListener { }
+        binding.btnLogin.setOnClickListener { findNavController().navigate(R.id.action_register_to_login) }
         binding.btnSubmit.setOnClickListener { submit() }
 
         binding.etName.doAfterTextChanged { binding.tilName.error = null }
