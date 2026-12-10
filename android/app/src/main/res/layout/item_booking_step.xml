@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Étape de « Votre demande, étape par étape ». Le code pose : le fond du point (bg_timeline_dot_active / _inactive), la couleur du titre (teal si étape atteinte) et les textes. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/space_8"
+    android:paddingBottom="@dimen/space_8">
+
+    <View
+        android:id="@+id/v_step_dot"
+        android:layout_width="@dimen/booking_timeline_dot"
+        android:layout_height="@dimen/booking_timeline_dot"
+        android:layout_marginTop="@dimen/space_4"
+        android:background="@drawable/bg_timeline_dot_inactive" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_12"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_step_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textColor="@color/shs_on_surface_variant"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_step_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Shs.Label"
+            android:textColor="@color/shs_on_surface_variant" />
+    </LinearLayout>
+</LinearLayout>

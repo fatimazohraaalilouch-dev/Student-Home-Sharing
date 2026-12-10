@@ -1,12 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lot réservation : Demande, Conflit de dates, Demande envoyée, Mes réservations, Détail et suivi, Annulation, Avis (docs/05-navigation.mmd) -->
+<!-- Lot réservation (docs/05-navigation.mmd, vérifié sur les maquettes S2-C3).
+     « Conflit de dates » n'est pas une destination : c'est un état de l'écran Demande (maquette).
+     « Confirmer l'annulation » est une boîte de dialogue au-dessus de Mes réservations.
+     Les classes ma.shs.app.ui.booking.* sont à créer ; l'avis (Rédaction, Avis publié) reste hors S2-C3. -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_booking"
-    app:startDestination="@id/bookingPlaceholder">
+    app:startDestination="@id/myBookingsFragment">
+
+    <!-- Depuis Détail annonce > Réserver (lot B) -->
     <fragment
-        android:id="@+id/bookingPlaceholder"
-        android:name="ma.shs.app.ui.PlaceholderFragment"
-        tools:layout="@layout/fragment_placeholder" />
+        android:id="@+id/bookingRequestFragment"
+        android:name="ma.shs.app.ui.booking.BookingRequestFragment"
+        tools:layout="@layout/fragment_booking_request">
+        <argument android:name="listingId" app:argType="string" />
+        <action
+            android:id="@+id/action_request_to_sent"
+            app:destination="@id/bookingSentFragment"
+            app:popUpTo="@id/bookingRequestFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/bookingSentFragment"
+        android:name="ma.shs.app.ui.booking.BookingSentFragment"
+        tools:layout="@layout/fragment_booking_sent">
+        <argument android:name="bookingId" app:argType="string" />
+        <action
+            android:id="@+id/action_sent_to_my_bookings"
+            app:destination="@id/myBookingsFragment" />
+    </fragment>
+
+    <!-- Ouvert depuis Profil > Mes réservations (décision 5) : lien profond pour que le lot B n'ait pas à connaître ce graphe -->
+    <fragment
+        android:id="@+id/myBookingsFragment"
+        android:name="ma.shs.app.ui.booking.MyBookingsFragment"
+        tools:layout="@layout/fragment_my_bookings">
+        <deepLink app:uri="shs://bookings" />
+        <action
+            android:id="@+id/action_my_bookings_to_detail"
+            app:destination="@id/bookingDetailFragment" />
+        <action
+            android:id="@+id/action_my_bookings_to_cancel"
+            app:destination="@id/bookingCancelDialog" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/bookingDetailFragment"
+        android:name="ma.shs.app.ui.booking.BookingDetailFragment"
+        tools:layout="@layout/fragment_booking_detail">
+        <argument android:name="bookingId" app:argType="string" />
+        <action
+            android:id="@+id/action_detail_to_cancel"
+            app:destination="@id/bookingCancelDialog" />
+    </fragment>
+
+    <!-- « Oui » comme « Garder » ramènent à Mes réservations (le code ferme le dialogue ; « Oui » recharge la liste) -->
+    <dialog
+        android:id="@+id/bookingCancelDialog"
+        android:name="ma.shs.app.ui.booking.BookingCancelDialogFragment"
+        tools:layout="@layout/dialog_booking_cancel">
+        <argument android:name="bookingId" app:argType="string" />
+    </dialog>
 </navigation>

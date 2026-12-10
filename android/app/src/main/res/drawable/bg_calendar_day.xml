@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jour du calendrier : sélectionné (arrivée/départ) = teal ; disponible = teal clair ; hors mois ou indisponible = sans fond -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/shs_teal" />
+            <corners android:radius="@dimen/radius_calendar_day" />
+        </shape>
+    </item>
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/shs_badge_done_bg" />
+            <corners android:radius="@dimen/radius_calendar_day" />
+        </shape>
+    </item>
+</selector>
