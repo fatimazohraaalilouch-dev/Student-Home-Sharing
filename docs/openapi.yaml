@@ -138,6 +138,7 @@ paths:
         - {name: size, in: query, schema: {type: integer, default: 20}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/SearchResult'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
   /listings/{id}:
     get:
       tags: [tenant]
