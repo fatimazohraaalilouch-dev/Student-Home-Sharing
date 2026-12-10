@@ -1,4 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lot auth : préfixe auth_ -->
 <resources>
+    <string name="auth_logo_description">Logo Student Home Sharing</string>
+
+    <!-- Splash -->
+    <string name="auth_splash_location">Al Hoceïma, Maroc</string>
+    <string name="auth_splash_title" translatable="false">Student\nHome Sharing</string>
+    <string name="auth_splash_tagline">Un logement. Un nouveau départ.\nVotre vie étudiante, ici.</string>
+    <string name="auth_splash_footer">Pensé pour les étudiants et les propriétaires</string>
+
+    <!-- Découverte (commun) -->
+    <string name="auth_onb_brand" translatable="false">SHS</string>
+    <string name="auth_onb_skip">Passer</string>
+    <string name="auth_onb_next">Continuer</string>
+    <string name="auth_onb_start">C’est parti</string>
+    <string name="auth_onb_have_account">J’ai déjà un compte</string>
+    <string name="auth_onb_page_of">Écran %1$d sur %2$d</string>
+
+    <!-- Découverte 1 -->
+    <string name="auth_onb1_eyebrow">Votre nouveau départ</string>
+    <string name="auth_onb1_title">Près des cours.\nPrès de la vie.</string>
+    <string name="auth_onb1_body">Chambre ou colocation : trouvez votre place à Al Hoceïma, selon votre budget et votre campus.</string>
+    <string name="auth_onb1_card_title">Un quartier qui vous ressemble</string>
+    <string name="auth_onb1_card_sub">Al Hoceïma · à deux pas du quotidien</string>
+
+    <!-- Découverte 2 -->
+    <string name="auth_onb2_eyebrow">Des repères pour choisir</string>
+    <string name="auth_onb2_title">Des annonces\nplus transparentes.</string>
+    <string name="auth_onb2_body">L’autorisation de louer est contrôlée. Ce contrôle ne garantit ni l’état du logement ni votre sécurité.</string>
+    <string name="auth_onb2_badge">Vérifié automatiquement</string>
+    <string name="auth_onb2_card_sub">Autorisation de louer · documents cohérents</string>
+
+    <!-- Découverte 3 -->
+    <string name="auth_onb3_eyebrow">Votre allié Copilot</string>
+    <string name="auth_onb3_title">Un peu d’aide.\nDe meilleurs choix.</string>
+    <string name="auth_onb3_body">Comparez les loyers, repérez les points à vérifier et préparez vos visites. Copilot conseille, vous décidez.</string>
+    <string name="auth_onb3_card_title" translatable="false">Copilot</string>
+    <string name="auth_onb3_card_sub">Avant de réserver, demandez ce qui est inclus dans les charges.</string>
+
+    <!-- Connexion -->
+    <string name="auth_login_tag">Connexion</string>
+    <string name="auth_login_tag_expired">Reconnexion</string>
+    <string name="auth_login_title">Heureux de\nvous retrouver.</string>
+    <string name="auth_login_title_expired">De retour\nchez vous.</string>
+    <string name="auth_login_subtitle">Retrouvez vos favoris et vos échanges.</string>
+    <string name="auth_login_subtitle_expired">Reconnectez-vous pour continuer.</string>
+    <string name="auth_login_email_label">Adresse e-mail</string>
+    <string name="auth_login_email_hint">vous@exemple.ma</string>
+    <string name="auth_login_password_label">Mot de passe</string>
+    <string name="auth_login_password_hint">Votre mot de passe</string>
+    <string name="auth_login_password_hint_expired">Saisissez votre mot de passe</string>
+    <string name="auth_login_forgot">Mot de passe oublié ?</string>
+    <string name="auth_login_submit">Se connecter</string>
+    <string name="auth_login_submit_retry">Réessayer</string>
+    <string name="auth_login_submit_expired">Me reconnecter</string>
+    <string name="auth_login_loading">Connexion en cours…</string>
+    <string name="auth_login_note">Un compte, vos espaces étudiant et propriétaire.</string>
+    <string name="auth_login_new_here">Nouveau sur Student Home Sharing ?</string>
+    <string name="auth_login_create">Créer un compte</string>
+    <string name="auth_login_error_title">Connexion impossible</string>
+    <string name="auth_login_error_invalid">E-mail ou mot de passe incorrect. Vérifiez vos identifiants et réessayez.</string>
+    <string name="auth_login_expired_title">Votre session a expiré</string>
+    <string name="auth_login_expired_body">Pour protéger votre compte, reconnectez-vous. Vos favoris sont conservés.</string>
+    <string name="auth_login_error_email">Saisissez une adresse e-mail valide.</string>
+    <string name="auth_login_error_password">Saisissez votre mot de passe.</string>
 </resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot auth (S1-09) : Connexion et ses trois modes (par défaut, identifiants invalides, session expirée).
+     Les trois modes sont le MÊME écran (maquettes « Connexion · … ») : seul le contenu change, voir LoginMode.
+     Point d'entrée depuis les autres graphes : navigate(R.id.nav_login) ou l'action globale action_global_to_login.
+     Mode « session expirée » : navigate(R.id.nav_login, bundleOf("sessionExpired" to true)). -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_login"
+    app:startDestination="@id/authLogin">
+
+    <fragment
+        android:id="@+id/authLogin"
+        android:name="ma.shs.app.ui.auth.LoginFragment"
+        tools:layout="@layout/fragment_login">
+        <argument
+            android:name="sessionExpired"
+            android:defaultValue="false"
+            app:argType="boolean" />
+        <!-- « Créer un compte » : on remplace Connexion par Inscription pour ne pas empiler les deux écrans. -->
+        <action
+            android:id="@+id/action_login_to_signup"
+            app:destination="@id/nav_signup"
+            app:popUpTo="@id/nav_login"
+            app:popUpToInclusive="true" />
+    </fragment>
+</navigation>

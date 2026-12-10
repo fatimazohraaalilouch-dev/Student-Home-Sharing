@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot auth (S1-09) : alias de couleurs existantes, pour que le mode sombre suive. -->
+<resources>
+    <color name="shs_logo_container">@color/shs_badge_done_bg</color>
+</resources>
