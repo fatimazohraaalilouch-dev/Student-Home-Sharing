@@ -59,4 +59,73 @@
     <string name="search_sample_campus_desc">Aït Kamara · Abdelmalek Essaâdi University</string>
     <string name="search_sample_ispits_name">ISPITS Al Hoceïma</string>
     <string name="search_sample_ispits_desc">Al Hoceïma · Ministry of Health</string>
+
+    <!-- Barre de navigation locataire -->
+    <string name="search_nav_explore">Explore</string>
+    <string name="search_nav_favorites">Favourites</string>
+    <string name="search_nav_copilot">Copilot</string>
+    <string name="search_nav_messages">Messages</string>
+    <string name="search_nav_profile">Profile</string>
+
+    <!-- S2-B3 : Explorer, Filtres, Résultats, Chargement, Aucun résultat -->
+    <string name="search_explore_greeting">Hello 👋</string>
+    <string name="search_explore_subtitle">Your next home, close to your campus.</string>
+    <string name="search_explore_copilot_tag">Copilot · your tailored search</string>
+    <string name="search_explore_copilot_title">Describe your ideal home…</string>
+    <string name="search_explore_copilot_example">“A quiet room near campus, with Wi-Fi”</string>
+    <string name="search_explore_recommended">Recommended for you</string>
+    <string name="search_explore_footer">Ranked by your criteria · Edit in Profile</string>
+    <string name="search_chip_filters">Filters</string>
+    <string name="search_chip_filters_count">Filters · %1$d</string>
+    <string name="search_chip_list">List</string>
+    <string name="search_chip_budget">≤ %1$s MAD</string>
+    <string name="search_chip_distance">≤ %1$s km</string>
+    <string name="search_chip_furnished">Furnished</string>
+    <string name="search_sort_compatibility">Compatibility</string>
+    <string name="search_sort_price">Price</string>
+    <string name="search_sort_distance">Distance</string>
+    <string name="search_results_title">Your homes, ranked</string>
+    <string name="search_results_note">Compatibility reflects your preferences, not risk.</string>
+    <string name="search_listing_price">%1$s MAD</string>
+    <string name="search_listing_per_month">/ month</string>
+    <string name="search_listing_location">%1$s · %2$s km from campus</string>
+    <string name="search_listing_rank">#%1$d · %2$d %% compatible</string>
+    <string name="search_listing_verified">Automatically verified</string>
+    <string name="search_risk_low">Low risk</string>
+    <string name="search_risk_medium">Medium risk</string>
+    <string name="search_risk_high">High risk</string>
+    <string name="search_listing_favorite_add">Add to favourites</string>
+    <string name="search_listing_favorite_remove">Remove from favourites</string>
+    <string name="search_loading_title">Searching</string>
+    <string name="search_loading_subtitle">We are looking for the best homes for you…</string>
+    <string name="search_loading_note">Comparing budget, distance and amenities.</string>
+    <string name="search_empty_title">No homes found</string>
+    <string name="search_empty_card_title">A little more flexibility?</string>
+    <string name="search_empty_body_1">No home matches all your criteria around your campus.</string>
+    <string name="search_empty_body_2">Try a higher budget or a wider search radius.</string>
+    <string name="search_empty_edit">Edit my filters</string>
+    <string name="search_empty_widen">Widen to %1$s km</string>
+    <string name="search_empty_copilot_title">Copilot can help</string>
+    <string name="search_empty_copilot_body">Describe what is essential to find a good compromise.</string>
+    <string name="search_filters_title">Your criteria</string>
+    <string name="search_filters_close">Close</string>
+    <string name="search_filters_reset">Reset filters</string>
+    <string name="search_filters_budget">Monthly budget · %1$s – %2$s MAD</string>
+    <string name="search_filters_distance">Distance from campus · %1$s km maximum</string>
+    <string name="search_filters_types">Home type</string>
+    <string name="search_filters_amenities">Must-have amenities</string>
+    <string name="search_filters_furnished">Furnished home</string>
+    <string name="search_filters_available">Available from</string>
+    <string name="search_filters_available_clear">Clear the date</string>
+    <string name="search_filters_sort">Sort by</string>
+    <string name="search_filters_note">Required criteria filter the results.\nPriorities adjust their ranking.</string>
+    <string name="search_filters_apply_none">No homes to show</string>
+    <plurals name="search_results_count">
+        <item quantity="one">%1$d result around your campus</item>
+        <item quantity="other">%1$d results around your campus</item>
+    </plurals>
+    <plurals name="search_filters_apply">
+        <item quantity="one">Show the home</item>
+        <item quantity="other">Show %1$d homes</item>
+    </plurals>
 </resources>

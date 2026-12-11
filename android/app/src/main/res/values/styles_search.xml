@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Prix de la carte d'annonce -->
+    <style name="TextAppearance.Shs.Price" parent="TextAppearance.Shs.ScreenTitle">
+        <item name="android:textSize">@dimen/text_price</item>
+        <item name="android:lineHeight">@dimen/text_price_line</item>
+        <item name="android:textColor">@color/shs_teal_accent</item>
+    </style>
+    <!-- Pastille de l'onglet actif de la barre locataire -->
+    <style name="Widget.Shs.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/shs_badge_done_bg</item>
+    </style>
+</resources>
