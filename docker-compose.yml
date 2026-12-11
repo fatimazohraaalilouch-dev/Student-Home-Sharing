@@ -1,9 +1,4 @@
 services:
-  backend:          
-    environment:
-      SHS_LLM_API_KEY: ${SHS_LLM_API_KEY}
-      SHS_LLM_MODEL: ${SHS_LLM_MODEL:-gemini-3.5-flash-lite}
-      SHS_LLM_FALLBACK_MODEL: ${SHS_LLM_FALLBACK_MODEL:-gemini-flash-lite-latest}
   db:
     image: postgis/postgis:16-3.4
     environment:
@@ -20,6 +15,11 @@ services:
   intelligence:
     build: ./intelligence
     ports: ["8000:8000"]
+    environment:
+      # Facultatives : le service simulé ne les lit pas encore (Copilot réel : S3-C2, MockLlmClient sans clé)
+      SHS_LLM_API_KEY: ${SHS_LLM_API_KEY:-}
+      SHS_LLM_MODEL: ${SHS_LLM_MODEL:-gemini-3.5-flash-lite}
+      SHS_LLM_FALLBACK_MODEL: ${SHS_LLM_FALLBACK_MODEL:-gemini-flash-lite-latest}
   api:
     build: ./backend
     depends_on:
