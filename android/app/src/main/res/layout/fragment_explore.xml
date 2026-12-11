@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explorer · Accueil (maquette « Tenant · Explorer · Accueil »). Le bouton Carte arrive avec S3-B3. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/shs_background"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/space_16">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/search_explore_greeting"
+            android:textAppearance="@style/TextAppearance.Shs.ScreenTitle" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:text="@string/search_explore_subtitle"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textColor="@color/shs_on_surface_variant" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_copilot"
+            style="@style/Widget.Shs.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/shs_copilot_start"
+            app:strokeWidth="@dimen/stroke_copilot">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_16">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/search_explore_copilot_tag"
+                    android:textAppearance="@style/TextAppearance.Shs.Label"
+                    android:textColor="@color/shs_copilot_start" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:text="@string/search_explore_copilot_title"
+                    android:textAppearance="@style/TextAppearance.Shs.Body"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4"
+                    android:text="@string/search_explore_copilot_example"
+                    android:textAppearance="@style/TextAppearance.Shs.Body"
+                    android:textColor="@color/shs_on_surface_variant"
+                    android:textSize="@dimen/text_label" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            app:chipSpacingHorizontal="@dimen/space_8" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:layout_marginBottom="@dimen/space_12"
+            android:text="@string/search_explore_recommended"
+            android:textAppearance="@style/TextAppearance.Shs.SectionTitle" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_recommended"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/search_explore_footer"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textColor="@color/shs_on_surface_variant"
+            android:textSize="@dimen/text_label" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

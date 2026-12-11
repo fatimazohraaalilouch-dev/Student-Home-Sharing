@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barre de l'espace locataire : chaque id = destination (ou graphe) de navigation -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/exploreFragment" android:icon="@drawable/ic_nav_explore" android:title="@string/search_nav_explore" />
+    <item android:id="@+id/favoritesFragment" android:icon="@drawable/ic_nav_favorite" android:title="@string/search_nav_favorites" />
+    <item android:id="@+id/nav_copilot" android:icon="@drawable/ic_nav_copilot" android:title="@string/search_nav_copilot" />
+    <item android:id="@+id/nav_messaging" android:icon="@drawable/ic_nav_messages" android:title="@string/search_nav_messages" />
+    <item android:id="@+id/profileHomeFragment" android:icon="@drawable/ic_nav_profile" android:title="@string/search_nav_profile" />
+</menu>

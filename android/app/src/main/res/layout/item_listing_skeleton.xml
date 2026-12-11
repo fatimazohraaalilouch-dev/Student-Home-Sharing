@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carte grise du chargement (maquette « Résultats · Chargement ») -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.Shs.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_16">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/space_12">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/listing_photo_height"
+            android:background="@drawable/bg_skeleton_block" />
+
+        <View
+            android:layout_width="@dimen/skeleton_line_short"
+            android:layout_height="@dimen/skeleton_line_height"
+            android:layout_marginTop="@dimen/space_12"
+            android:background="@drawable/bg_skeleton_block" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/skeleton_line_height"
+            android:layout_marginTop="@dimen/space_8"
+            android:background="@drawable/bg_skeleton_block" />
+
+        <View
+            android:layout_width="@dimen/skeleton_line_short"
+            android:layout_height="@dimen/skeleton_line_height"
+            android:layout_marginTop="@dimen/space_8"
+            android:background="@drawable/bg_skeleton_block" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

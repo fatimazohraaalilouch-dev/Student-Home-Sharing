@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Badges en mode sombre. Valeurs estimées d'après « Sombre · Résultats » (non échantillonnées) : TODO S4-02. -->
+<resources>
+    <color name="shs_badge_ok_bg">#1F3A38</color>
+    <color name="shs_badge_ok_text">#83DDCB</color>
+    <color name="shs_badge_warn_bg">#3A2F14</color>
+    <color name="shs_badge_warn_text">#F5C451</color>
+    <color name="shs_badge_danger_bg">#3D2226</color>
+    <color name="shs_badge_danger_text">#F28B82</color>
+    <color name="shs_badge_neutral_bg">#273A40</color>
+    <color name="shs_badge_neutral_text">#D3DCDE</color>
+    <color name="shs_badge_done_bg">#17403D</color>
+    <color name="shs_badge_done_text">#83DDCB</color>
+</resources>

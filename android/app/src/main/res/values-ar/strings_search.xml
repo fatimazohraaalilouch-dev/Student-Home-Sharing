@@ -59,4 +59,81 @@
     <string name="search_sample_campus_desc">آيت قمرة · جامعة عبد المالك السعدي</string>
     <string name="search_sample_ispits_name">المعهد العالي للمهن التمريضية وتقنيات الصحة بالحسيمة</string>
     <string name="search_sample_ispits_desc">الحسيمة · وزارة الصحة</string>
+
+    <!-- Barre de navigation locataire -->
+    <string name="search_nav_explore">استكشاف</string>
+    <string name="search_nav_favorites">المفضلة</string>
+    <string name="search_nav_copilot">Copilot</string>
+    <string name="search_nav_messages">الرسائل</string>
+    <string name="search_nav_profile">الملف الشخصي</string>
+
+    <!-- S2-B3 : Explorer, Filtres, Résultats, Chargement, Aucun résultat -->
+    <string name="search_explore_greeting">مرحباً 👋</string>
+    <string name="search_explore_subtitle">سكنك القادم، قرب حرمك الجامعي.</string>
+    <string name="search_explore_copilot_tag">Copilot · بحثك على مقاسك</string>
+    <string name="search_explore_copilot_title">صف سكنك المثالي…</string>
+    <string name="search_explore_copilot_example">«غرفة هادئة قرب الحرم الجامعي مع واي فاي»</string>
+    <string name="search_explore_recommended">موصى بها لك</string>
+    <string name="search_explore_footer">الترتيب حسب معاييرك · عدّل من الملف الشخصي</string>
+    <string name="search_chip_filters">الفلاتر</string>
+    <string name="search_chip_filters_count">الفلاتر · %1$d</string>
+    <string name="search_chip_list">قائمة</string>
+    <string name="search_chip_budget">≤ %1$s درهم</string>
+    <string name="search_chip_distance">≤ %1$s كم</string>
+    <string name="search_chip_furnished">مفروش</string>
+    <string name="search_sort_compatibility">التوافق</string>
+    <string name="search_sort_price">السعر</string>
+    <string name="search_sort_distance">المسافة</string>
+    <string name="search_results_title">سكناتك، مرتبة</string>
+    <string name="search_results_note">التوافق يعكس تفضيلاتك وليس المخاطر.</string>
+    <string name="search_listing_price">%1$s درهم</string>
+    <string name="search_listing_per_month">/ شهر</string>
+    <string name="search_listing_location">%1$s · %2$s كم من الحرم الجامعي</string>
+    <string name="search_listing_rank">#%1$d · متوافق %2$d٪</string>
+    <string name="search_listing_verified">تم التحقق تلقائياً</string>
+    <string name="search_risk_low">مخاطر منخفضة</string>
+    <string name="search_risk_medium">مخاطر متوسطة</string>
+    <string name="search_risk_high">مخاطر مرتفعة</string>
+    <string name="search_listing_favorite_add">أضف إلى المفضلة</string>
+    <string name="search_listing_favorite_remove">أزل من المفضلة</string>
+    <string name="search_loading_title">جارٍ البحث</string>
+    <string name="search_loading_subtitle">نبحث لك عن أفضل السكنات…</string>
+    <string name="search_loading_note">مقارنة الميزانية والمسافة والتجهيزات.</string>
+    <string name="search_empty_title">لم يتم العثور على سكن</string>
+    <string name="search_empty_card_title">قليل من المرونة؟</string>
+    <string name="search_empty_body_1">لا يوجد سكن يطابق جميع معاييرك حول حرمك الجامعي.</string>
+    <string name="search_empty_body_2">جرّب ميزانية أعلى أو نطاق بحث أوسع.</string>
+    <string name="search_empty_edit">تعديل الفلاتر</string>
+    <string name="search_empty_widen">توسيع إلى %1$s كم</string>
+    <string name="search_empty_copilot_title">Copilot يمكنه مساعدتك</string>
+    <string name="search_empty_copilot_body">صف ما هو أساسي للوصول إلى حل وسط مناسب.</string>
+    <string name="search_filters_title">معاييرك</string>
+    <string name="search_filters_close">إغلاق</string>
+    <string name="search_filters_reset">إعادة ضبط الفلاتر</string>
+    <string name="search_filters_budget">الميزانية الشهرية · %1$s – %2$s درهم</string>
+    <string name="search_filters_distance">المسافة من الحرم الجامعي · %1$s كم كحد أقصى</string>
+    <string name="search_filters_types">نوع السكن</string>
+    <string name="search_filters_amenities">التجهيزات الضرورية</string>
+    <string name="search_filters_furnished">سكن مفروش</string>
+    <string name="search_filters_available">متاح ابتداءً من</string>
+    <string name="search_filters_available_clear">مسح التاريخ</string>
+    <string name="search_filters_sort">ترتيب حسب</string>
+    <string name="search_filters_note">المعايير الإلزامية تصفّي النتائج.\nالأولويات تعدّل ترتيبها.</string>
+    <string name="search_filters_apply_none">لا سكنات للعرض</string>
+    <plurals name="search_results_count">
+        <item quantity="zero">لا نتائج حول حرمك الجامعي</item>
+        <item quantity="one">نتيجة واحدة حول حرمك الجامعي</item>
+        <item quantity="two">نتيجتان حول حرمك الجامعي</item>
+        <item quantity="few">%1$d نتائج حول حرمك الجامعي</item>
+        <item quantity="many">%1$d نتيجة حول حرمك الجامعي</item>
+        <item quantity="other">%1$d نتيجة حول حرمك الجامعي</item>
+    </plurals>
+    <plurals name="search_filters_apply">
+        <item quantity="zero">لا سكنات للعرض</item>
+        <item quantity="one">عرض السكن</item>
+        <item quantity="two">عرض السكنين</item>
+        <item quantity="few">عرض %1$d سكنات</item>
+        <item quantity="many">عرض %1$d سكناً</item>
+        <item quantity="other">عرض %1$d سكن</item>
+    </plurals>
 </resources>

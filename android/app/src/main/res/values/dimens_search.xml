@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="listing_photo_height">136dp</dimen>
+    <dimen name="stroke_card">1dp</dimen>
+    <dimen name="stroke_copilot">2dp</dimen>
+    <dimen name="text_price">24sp</dimen>
+    <dimen name="text_price_line">30sp</dimen>
+    <dimen name="skeleton_line_height">14dp</dimen>
+    <dimen name="skeleton_line_short">120dp</dimen>
+    <dimen name="skeleton_radius">8dp</dimen>
+</resources>

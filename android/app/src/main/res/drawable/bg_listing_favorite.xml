@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="@dimen/space_4"
+    android:insetTop="@dimen/space_4"
+    android:insetRight="@dimen/space_4"
+    android:insetBottom="@dimen/space_4">
+    <shape android:shape="oval">
+        <solid android:color="@color/shs_surface" />
+    </shape>
+</inset>
