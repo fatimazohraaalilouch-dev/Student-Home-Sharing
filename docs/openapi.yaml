@@ -242,33 +242,60 @@ paths:
   /me/listings/{id}/submit:
     post:
       tags: [owner]
-      summary: Soumettre après le récapitulatif
+      summary: Soumettre après le récapitulatif (DRAFT, ON_HOLD ou SUSPENDED vers UNDER_REVIEW ; champs requis vérifiés)
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: Statut UNDER_REVIEW, content: {application/json: {schema: {$ref: '#/components/schemas/ListingDetail'}}}}
-        '422': {description: PROOF_REQUIRED ou annonce incomplète, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: INVALID_STATE (annonce déjà en contrôle ou publiée), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '422': {description: VALIDATION_ERROR avec details par champ manquant (annonce incomplète), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /me/listings/{id}/photos:
     post:
       tags: [owner]
-      summary: Ajouter une photo
+      summary: Ajouter une photo (JPEG ou PNG, 5 Mo maximum, 10 photos maximum ; la première est la couverture)
       parameters: [{$ref: '#/components/parameters/Id'}]
       requestBody: {required: true, content: {multipart/form-data: {schema: {type: object, required: [file], properties: {file: {type: string, format: binary}}}}}}
       responses:
-        '201': {description: Photo ajoutée, content: {application/json: {schema: {$ref: '#/components/schemas/Photo'}}}}
+        '201': {description: Photo ajoutée (url relative à la racine de l'API, voir /media), content: {application/json: {schema: {$ref: '#/components/schemas/Photo'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: INVALID_STATE (annonce en cours de contrôle), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     delete:
       tags: [owner]
-      summary: Supprimer une photo
+      summary: Supprimer une photo (la suivante devient couverture ; une annonce publiée garde au moins une photo)
       parameters:
         - {$ref: '#/components/parameters/Id'}
         - {name: photoId, in: query, required: true, schema: {type: string, format: uuid}}
-      responses: {'204': {description: Supprimée}}
+      responses:
+        '204': {description: Supprimée}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: INVALID_STATE (annonce en contrôle, ou dernière photo d'une annonce publiée), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /me/listings/{id}/photos/order:
     put:
       tags: [owner]
-      summary: Réordonner les photos (la première est la couverture)
+      summary: Réordonner les photos (la première est la couverture ; la liste doit contenir exactement les photos de l'annonce)
       parameters: [{$ref: '#/components/parameters/Id'}]
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [photoIds], properties: {photoIds: {type: array, items: {type: string, format: uuid}}}}}}}
-      responses: {'204': {description: OK}}
+      responses:
+        '204': {description: OK}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: INVALID_STATE (annonce en cours de contrôle), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /media/listings/{listingId}/{filename}:
+    get:
+      tags: [owner]
+      security: []
+      summary: Fichier d'une photo (public, nom aléatoire non devinable)
+      parameters:
+        - {name: listingId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: filename, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Image JPEG ou PNG, content: {image/jpeg: {schema: {type: string, format: binary}}, image/png: {schema: {type: string, format: binary}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
   /me/listings/{id}/proof:
     post:
       tags: [owner]
