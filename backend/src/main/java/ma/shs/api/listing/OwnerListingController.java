@@ -52,4 +52,9 @@ public class OwnerListingController {
     public void delete(Authentication auth, @PathVariable("id") UUID id) {
         service.delete(CurrentUser.id(auth), id);
     }
+    
+    @PostMapping("/me/listings/{id}/submit")
+    public OwnerListingDto submit(Authentication auth, @PathVariable("id") UUID id) {
+        return service.submit(CurrentUser.id(auth), id);
+    }
 }

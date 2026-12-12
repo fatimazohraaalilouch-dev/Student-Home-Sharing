@@ -58,6 +58,14 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 33. Suppression : DRAFT ou PUBLISHED seulement (docs/06). Une annonce ayant un historique de réservations ne peut pas être supprimée (409 `INVALID_STATE`) : `booking.listing_id` n'a pas de cascade et V2 n'a pas de suppression logique. À valider : sinon, migration V10 `deleted_at`.
 34. PATCH partiel : un champ absent ou null reste inchangé (on ne peut pas vider un champ) ; `amenities`, si présent, remplace toute la liste.
 
+### 2026-12-12 · S2-A2 (Asmae) : photos et soumission
+35. Photos : JPEG ou PNG seulement, 5 Mo maximum, 10 photos par annonce. Le type est reconnu par les premiers octets du fichier et par un décodage réel de l'image (jamais par le nom ni le Content-Type envoyés) ; le fichier est stocké sous un nom aléatoire généré par le serveur. Un fichier exécutable est donc refusé (400 VALIDATION_ERROR).
+36. La première photo est la couverture (position 0). Elle est unique, garantie par un index unique partiel (migration V10). Ajout : en fin de liste ; suppression de la couverture : la suivante prend le relais ; ordre : `PUT .../photos/order` doit contenir exactement les photos de l'annonce.
+37. Les photos sont stockées sur un volume Docker (`SHS_MEDIA_DIR`) et servies par `GET /media/listings/{id}/{fichier}`, route publique (noms aléatoires non devinables, comme une URL de CDN). `listing_photo.url` contient le chemin relatif `/media/...`. À valider : sinon, route authentifiée et intercepteur Coil côté Android (S2-A4).
+38. Modification de photos : permise comme PATCH (sauf UNDER_REVIEW, 409 INVALID_STATE). Une annonce PUBLISHED ne peut pas supprimer sa dernière photo (409).
+39. `phash` = dHash 64 bits (grille 9x8 en niveaux de gris, comparaison horizontale), 16 caractères hexadécimaux, calculé à l'ajout, pour la détection de doublons de S3-A3.
+40. `POST /me/listings/{id}/submit` : depuis DRAFT, ON_HOLD ou SUSPENDED vers UNDER_REVIEW ; sinon 409 INVALID_STATE. Champs requis : title, description, type, priceMonthly, availableFrom, addressText, city, position (latitude/longitude) et au moins 1 photo ; sinon 422 VALIDATION_ERROR avec `details` par champ. `PROOF_REQUIRED` n'est pas contrôlé ici (le justificatif est déposé après la soumission, docs/11) : S3-A2. Liste des champs requis à comparer au Récapitulatif de la maquette.
+
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
 avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).

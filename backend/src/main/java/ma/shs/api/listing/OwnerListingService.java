@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.*;
+import java.util.LinkedHashMap;
 import ma.shs.api.common.ApiException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -30,10 +32,12 @@ public class OwnerListingService {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final ListingCards cards;
+    private final MediaStorage storage;
 
-    public OwnerListingService(NamedParameterJdbcTemplate jdbc, ListingCards cards) {
+    public OwnerListingService(NamedParameterJdbcTemplate jdbc, ListingCards cards, MediaStorage storage) {
         this.jdbc = jdbc;
         this.cards = cards;
+        this.storage = storage;
     }
 
     /** GET /me/listings : toutes mes annonces, toutes étapes confondues, la plus récente d'abord. */
@@ -104,12 +108,15 @@ public class OwnerListingService {
             throw new ApiException(HttpStatus.CONFLICT, "LISTING_HAS_UPCOMING_BOOKING",
                     "Une réservation acceptée est à venir : suppression impossible");
         }
+        List<String> urls = jdbc.queryForList("SELECT url FROM listing_photo WHERE listing_id = :id",
+                Map.of("id", listingId), String.class);
         try {
             jdbc.update("DELETE FROM listing WHERE id = :id", Map.of("id", listingId));
         } catch (DataIntegrityViolationException e) {
             // booking.listing_id n'a pas de ON DELETE CASCADE : un historique de réservations bloque.
             throw invalidState("Cette annonce a un historique de réservations : suppression impossible");
         }
+        urls.forEach(storage::delete);
     }
 
     /**
@@ -135,14 +142,77 @@ public class OwnerListingService {
     }
 
     // ---------- interne ----------
+    /**
+     * POST /me/listings/{id}/submit : DRAFT, ON_HOLD ou SUSPENDED vers UNDER_REVIEW (docs/06).
+     * Annonce incomplète : 422 VALIDATION_ERROR, details = {champ: "requis"}. Le justificatif
+     * est déposé après la soumission (docs/11) : PROOF_REQUIRED n'est pas contrôlé ici.
+     */
+    @Transactional
+    public OwnerListingDto submit(UUID ownerId, UUID listingId) {
+        Row row = findOwned(ownerId, listingId, true);
+        if (!row.status().canTransitionTo(ListingStatus.UNDER_REVIEW)) {
+            throw invalidState("Cette annonce ne peut pas être soumise dans son état actuel");
+        }
+        Map<String, Object> missing = missingFields(listingId);
+        if (!missing.isEmpty()) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION_ERROR",
+                    "Annonce incomplète", missing);
+        }
+        changeStatus(listingId, ListingStatus.UNDER_REVIEW);
+        return read(listingId);
+    }
 
-    private record Row(UUID ownerId, ListingStatus status) {
+    private Map<String, Object> missingFields(UUID listingId) {
+        return jdbc.queryForObject(
+                "SELECT l.title, l.description, l.type, l.price_monthly, l.available_from, "
+                        + "l.address_text, l.city, (l.location IS NOT NULL) AS has_location, "
+                        + "(SELECT count(*) FROM listing_photo p WHERE p.listing_id = l.id) AS photos "
+                        + "FROM listing l WHERE l.id = :id",
+                Map.of("id", listingId),
+                (rs, i) -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    if (isBlank(rs.getString("title"))) {
+                        m.put("title", "requis");
+                    }
+                    if (isBlank(rs.getString("description"))) {
+                        m.put("description", "requis");
+                    }
+                    if (rs.getString("type") == null) {
+                        m.put("type", "requis");
+                    }
+                    if (rs.getBigDecimal("price_monthly") == null) {
+                        m.put("priceMonthly", "requis");
+                    }
+                    if (rs.getObject("available_from") == null) {
+                        m.put("availableFrom", "requis");
+                    }
+                    if (isBlank(rs.getString("address_text"))) {
+                        m.put("addressText", "requis");
+                    }
+                    if (isBlank(rs.getString("city"))) {
+                        m.put("city", "requis");
+                    }
+                    if (!rs.getBoolean("has_location")) {
+                        m.put("location", "requis");
+                    }
+                    if (rs.getInt("photos") == 0) {
+                        m.put("photos", "au moins une photo");
+                    }
+                    return m;
+                });
+    }
+
+    private static boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+
+    record Row(UUID ownerId, ListingStatus status) {
     }
 
     private record Assignments(List<String> sets, MapSqlParameterSource params) {
     }
 
-    private Row findOwned(UUID ownerId, UUID listingId, boolean lock) {
+    Row findOwned(UUID ownerId, UUID listingId, boolean lock) {
         List<Row> rows = jdbc.query(
                 "SELECT owner_id, status FROM listing WHERE id = :id" + (lock ? " FOR UPDATE" : ""),
                 Map.of("id", listingId),

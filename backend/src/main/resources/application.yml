@@ -12,6 +12,11 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      # Marge au-dessus des 5 Mo autorisés : c'est le service qui répond proprement (400 VALIDATION_ERROR).
+      max-file-size: 10MB
+      max-request-size: 11MB
 management:
   endpoints:
     web:
@@ -20,6 +25,8 @@ management:
 shs:
   intelligence-url: ${SHS_INTELLIGENCE_URL:http://localhost:8000}
   jwt-secret: ${SHS_JWT_SECRET:}
+  # Dossier des photos : volume Docker en conteneur, dossier temporaire par défaut (tests, poste de dev).
+  media-dir: ${SHS_MEDIA_DIR:${java.io.tmpdir}/shs-media}
 
 app:
   jwt:

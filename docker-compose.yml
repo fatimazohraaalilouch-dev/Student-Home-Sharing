@@ -31,8 +31,12 @@ services:
       SPRING_DATASOURCE_PASSWORD: shs_dev
       SHS_INTELLIGENCE_URL: http://intelligence:8000
       SHS_JWT_SECRET: ${SHS_JWT_SECRET}
+      # Photos des annonces (S2-A2) : volume persistant
+      SHS_MEDIA_DIR: /data/media
       # Développement : charge aussi le jeu d'annonces de démonstration (db/seed, S2-B1)
       SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
+    volumes: [mediadata:/data/media]
     ports: ["8080:8080"]
 volumes:
   dbdata:
+  mediadata:
