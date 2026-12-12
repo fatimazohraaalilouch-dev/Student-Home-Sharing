@@ -209,6 +209,7 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ListingDraft'}}}}
       responses:
         '201': {description: Brouillon créé, content: {application/json: {schema: {$ref: '#/components/schemas/ListingDetail'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
   /me/listings/{id}:
     get:
       tags: [owner]
@@ -217,6 +218,7 @@ paths:
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ListingDetail'}}}}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
     patch:
       tags: [owner]
       summary: Modifier (enregistrement par étape ; re-contrôle des champs sensibles sans quitter Publiée, suspension si risque élevé)
@@ -224,14 +226,19 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ListingDraft'}}}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ListingDetail'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
         '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: INVALID_STATE (annonce en cours de contrôle), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     delete:
       tags: [owner]
       summary: Supprimer (refusé s'il existe une réservation acceptée à venir)
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '204': {description: Supprimée}
-        '409': {description: Réservation acceptée à venir, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: LISTING_HAS_UPCOMING_BOOKING (réservation acceptée à venir) ou INVALID_STATE (état non supprimable ou historique de réservations), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /me/listings/{id}/submit:
     post:
       tags: [owner]
@@ -461,7 +468,7 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE,CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, SERVER_ERROR]}
+        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE, INVALID_STATE, LISTING_HAS_UPCOMING_BOOKING, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, SERVER_ERROR]}
         message: {type: string}
         details: {type: object, additionalProperties: true, description: 'Par champ pour VALIDATION_ERROR ; retryAfterSeconds pour COPILOT_RATE_LIMIT'}
     Space: {type: string, enum: [TENANT, OWNER]}
