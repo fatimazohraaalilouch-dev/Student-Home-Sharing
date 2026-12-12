@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="publish_title">Publier une annonce</string>
+    <string name="publish_recap_title">Récapitulatif</string>
+    <string name="publish_step_of">ÉTAPE %1$d SUR %2$d</string>
+    <string name="publish_step_info">Informations</string>
+    <string name="publish_step_price">Prix</string>
+    <string name="publish_step_details">Détails</string>
+    <string name="publish_step_location">Localisation</string>
+    <string name="publish_step_photos">Photos</string>
+    <string name="publish_draft_note">Brouillon enregistré · Quitter et reprendre plus tard</string>
+
+    <string name="publish_info_heading">Parlons du logement</string>
+    <string name="publish_info_subtitle">Des informations précises aident les étudiants à se projeter.</string>
+    <string name="publish_label_title">Titre de l’annonce</string>
+    <string name="publish_label_description">Description</string>
+    <string name="publish_label_type">Type de logement</string>
+    <string name="publish_info_required">Tous les champs de cette étape sont requis.</string>
+    <string name="publish_next_price">Continuer · Prix</string>
+
+    <string name="publish_price_heading">Un prix transparent</string>
+    <string name="publish_price_subtitle">Indiquez les montants en dirhams marocains.</string>
+    <string name="publish_label_rent">Loyer mensuel</string>
+    <string name="publish_suffix_rent">MAD / mois</string>
+    <string name="publish_label_charges">Charges incluses</string>
+    <string name="publish_charges_sub">Eau, électricité et accès Wifi</string>
+    <string name="publish_label_deposit">Dépôt de garantie</string>
+    <string name="publish_suffix_mad">MAD</string>
+    <string name="publish_label_available">Disponible à partir du</string>
+    <string name="publish_price_tip_title">À préciser dès maintenant</string>
+    <string name="publish_price_tip_body">Le dépôt correspond à un mois de loyer. Ces montants apparaîtront dans votre annonce.</string>
+    <string name="publish_next_details">Continuer · Détails</string>
+
+    <string name="publish_details_heading">Le confort au quotidien</string>
+    <string name="publish_details_subtitle">Décrivez la chambre et les équipements partagés.</string>
+    <string name="publish_label_surface">Surface</string>
+    <string name="publish_suffix_m2">m²</string>
+    <string name="publish_label_bedrooms">Chambres</string>
+    <string name="publish_label_furnished">Logement meublé</string>
+    <string name="publish_furnished_sub">Lit, bureau et rangement inclus</string>
+    <string name="publish_label_amenities">Équipements disponibles</string>
+    <string name="publish_amenities_note">Sélectionnez uniquement les équipements accessibles aux occupants.</string>
+    <string name="publish_details_tip_title">Chambre en colocation</string>
+    <string name="publish_details_tip_body">La surface indiquée concerne la chambre. La cuisine et le salon sont partagés.</string>
+    <string name="publish_next_location">Continuer · Localisation</string>
+
+    <string name="publish_loc_heading">Situez votre logement</string>
+    <string name="publish_label_address">Adresse du logement</string>
+    <string name="publish_label_city">Ville</string>
+    <string name="publish_suffix_country">Maroc</string>
+    <string name="publish_map_hint">Déplacez la carte pour placer le repère sur l’entrée du logement.</string>
+    <string name="publish_zoom_in">Zoom avant</string>
+    <string name="publish_zoom_out">Zoom arrière</string>
+    <string name="publish_next_photos">Continuer · Photos</string>
+
+    <string name="publish_photos_heading">Montrez le vrai logement</string>
+    <string name="publish_photos_count">%1$d ajoutées · jusqu’à %2$d photos</string>
+    <string name="publish_photos_camera">Caméra</string>
+    <string name="publish_photos_gallery">Galerie</string>
+    <string name="publish_photos_add">Ajouter</string>
+    <string name="publish_photos_cover">Couverture</string>
+    <string name="publish_photos_hint">Maintenez une photo pour la déplacer. La première photo devient la couverture de l’annonce.</string>
+    <string name="publish_photo_remove">Supprimer la photo</string>
+    <string name="publish_photo_invalid">Seules les photos JPEG et PNG sont acceptées.</string>
+    <string name="publish_photo_too_big">Cette photo dépasse 5 Mo.</string>
+    <string name="publish_photo_max">Maximum 10 photos par annonce.</string>
+    <string name="publish_camera_denied">Autorisez la caméra pour prendre une photo.</string>
+    <string name="publish_next_recap">Voir le récapitulatif</string>
+
+    <string name="publish_status_draft">Brouillon</string>
+    <string name="publish_recap_price">%1$s MAD / mois</string>
+    <string name="publish_recap_photos">%1$d photos · La première est la couverture</string>
+    <string name="publish_recap_housing">Le logement</string>
+    <string name="publish_recap_edit">Modifier</string>
+    <string name="publish_recap_type_line">%1$s · %2$s m² · %3$s chambre(s) · %4$s</string>
+    <string name="publish_furnished_yes">Meublée</string>
+    <string name="publish_furnished_no">Non meublée</string>
+    <string name="publish_recap_money_line">%1$s · Dépôt : %2$s MAD</string>
+    <string name="publish_charges_included">Charges incluses</string>
+    <string name="publish_charges_excluded">Charges non incluses</string>
+    <string name="publish_recap_available">Disponible le %1$s</string>
+    <string name="publish_recap_no_ac">Climatisation : non</string>
+    <string name="publish_recap_address">%1$s, %2$s, Maroc</string>
+    <string name="publish_recap_distance">à %1$s km du campus</string>
+    <string name="publish_recap_notice_title">Votre autorisation sera contrôlée</string>
+    <string name="publish_recap_notice_body">Ajoutez votre justificatif avant publication. Ce contrôle porte sur la cohérence du document.</string>
+    <string name="publish_submit">Soumettre pour vérification</string>
+    <string name="publish_submit_note">Étape suivante : preuve d’autorisation</string>
+    <string name="publish_error_generic">Une erreur est survenue. Réessayez.</string>
+    <string name="publish_error_incomplete">Annonce incomplète : revenez compléter les champs requis.</string>
+</resources>

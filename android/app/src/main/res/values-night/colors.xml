@@ -9,4 +9,5 @@
     <color name="shs_outline">#35515B</color>
     <color name="shs_disabled_container">#273A40</color>
     <color name="shs_teal_accent">#83DDCB</color>
+    <color name="shs_teal_container">#113B3A</color>
 </resources>

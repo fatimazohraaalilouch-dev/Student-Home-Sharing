@@ -32,4 +32,7 @@
     <color name="shs_badge_neutral_text">#667580</color>
     <color name="shs_badge_done_bg">#E5F3EF</color>
     <color name="shs_badge_done_text">#0F766E</color>
+
+    <!-- Fond des encarts d'information (teal très clair) -->
+    <color name="shs_teal_container">#E6F4F1</color>
 </resources>

@@ -26,4 +26,6 @@
     <dimen name="text_body_line">21sp</dimen>
     <dimen name="text_label">12sp</dimen>
     <dimen name="text_label_line">18sp</dimen>
+    <dimen name="publish_map_height">200dp</dimen>
+    <dimen name="publish_thumb_height">80dp</dimen>
 </resources>
