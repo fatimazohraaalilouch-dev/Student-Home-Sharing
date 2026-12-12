@@ -1,12 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lot owner : Mes annonces, Publication 1-6, Justificatif, Gestion, Demandes, Profil propriétaire -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_owner"
     app:startDestination="@id/ownerPlaceholder">
-    <fragment
-        android:id="@+id/ownerPlaceholder"
-        android:name="ma.shs.app.ui.PlaceholderFragment"
+    <fragment android:id="@+id/ownerPlaceholder" android:name="ma.shs.app.ui.PlaceholderFragment"
         tools:layout="@layout/fragment_placeholder" />
+
+    <!-- Point d'entrée pour « Publier » (Mes annonces, S2-A4) -->
+    <action android:id="@+id/action_global_publish" app:destination="@id/nav_owner_publish" />
+
+    <navigation android:id="@+id/nav_owner_publish" app:startDestination="@id/publishInfoFragment">
+        <fragment android:id="@+id/publishInfoFragment" android:name="ma.shs.app.ui.owner.publish.PublishInfoFragment"
+            tools:layout="@layout/fragment_publish_info">
+            <action android:id="@+id/action_publish_info_to_price" app:destination="@id/publishPriceFragment" />
+        </fragment>
+        <fragment android:id="@+id/publishPriceFragment" android:name="ma.shs.app.ui.owner.publish.PublishPriceFragment"
+            tools:layout="@layout/fragment_publish_price">
+            <action android:id="@+id/action_publish_price_to_details" app:destination="@id/publishDetailsFragment" />
+        </fragment>
+        <fragment android:id="@+id/publishDetailsFragment" android:name="ma.shs.app.ui.owner.publish.PublishDetailsFragment"
+            tools:layout="@layout/fragment_publish_details">
+            <action android:id="@+id/action_publish_details_to_location" app:destination="@id/publishLocationFragment" />
+        </fragment>
+        <fragment android:id="@+id/publishLocationFragment" android:name="ma.shs.app.ui.owner.publish.PublishLocationFragment"
+            tools:layout="@layout/fragment_publish_location">
+            <action android:id="@+id/action_publish_location_to_photos" app:destination="@id/publishPhotosFragment" />
+        </fragment>
+        <fragment android:id="@+id/publishPhotosFragment" android:name="ma.shs.app.ui.owner.publish.PublishPhotosFragment"
+            tools:layout="@layout/fragment_publish_photos">
+            <action android:id="@+id/action_publish_photos_to_recap" app:destination="@id/publishRecapFragment" />
+            <action android:id="@+id/action_publish_photos_to_perm_camera" app:destination="@id/publishPermCamera" />
+        </fragment>
+        <fragment android:id="@+id/publishRecapFragment" android:name="ma.shs.app.ui.owner.publish.PublishRecapFragment"
+            tools:layout="@layout/fragment_publish_recap">
+            <!-- TODO S2-A4 : remplacer ownerPlaceholder par « Preuve d'autorisation » -->
+            <action android:id="@+id/action_publish_recap_to_proof" app:destination="@id/ownerPlaceholder"
+                app:popUpTo="@id/nav_owner_publish" app:popUpToInclusive="true" />
+        </fragment>
+        <!-- Même classe que nav_common, déclarée ici pour que la navigation la trouve depuis ce graphe -->
+        <fragment android:id="@+id/publishPermCamera" android:name="ma.shs.app.ui.system.CameraPermissionFragment"
+            tools:layout="@layout/fragment_perm_camera" />
+    </navigation>
 </navigation>
