@@ -66,6 +66,9 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 39. `phash` = dHash 64 bits (grille 9x8 en niveaux de gris, comparaison horizontale), 16 caractères hexadécimaux, calculé à l'ajout, pour la détection de doublons de S3-A3.
 40. `POST /me/listings/{id}/submit` : depuis DRAFT, ON_HOLD ou SUSPENDED vers UNDER_REVIEW ; sinon 409 INVALID_STATE. Champs requis : title, description, type, priceMonthly, availableFrom, addressText, city, position (latitude/longitude) et au moins 1 photo ; sinon 422 VALIDATION_ERROR avec `details` par champ. `PROOF_REQUIRED` n'est pas contrôlé ici (le justificatif est déposé après la soumission, docs/11) : S3-A2. Liste des champs requis à comparer au Récapitulatif de la maquette.
 
+### 2026-12-12 · S2-A3 (Asmae) : publication côté Android
+41. Le brouillon vit côté API : `POST /me/listings` à « Continuer · Prix », puis `PATCH` à chaque étape avec `draftStep` = étape suivante. Les photos s'envoient une par une dès le choix (`POST .../photos`), la couverture est la première ; le glisser-déposer envoie `PUT .../photos/order` au relâchement. « Soumettre pour vérification » appelle `POST /me/listings/{id}/submit`. Position : centre de la carte OpenStreetMap, par défaut Al Hoceïma.
+
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
 avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).
