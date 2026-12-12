@@ -51,6 +51,12 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 28. Accepter : vérification du chevauchement avec les `ACCEPTED` puis mise à jour dans une seule transaction, ligne verrouillée. Si la contrainte d'exclusion refuse malgré tout (acceptation simultanée), la réponse est la même : 409 `BOOKING_DATES_CONFLICT`. Les autres demandes `REQUESTED` qui chevauchent ne sont pas refusées automatiquement.
 29. Job « Terminée » : chaque jour à 00:10 UTC, les `ACCEPTED` dont `end_date` est atteinte passent à `COMPLETED` (la comparaison `<=` rattrape les jours manqués). Les demandes jamais traitées restent `REQUESTED`, car la machine d'états interdit `REQUESTED` → `COMPLETED`.
 
+### 2026-12-11 · S2-A1 (Asmae) : annonces côté propriétaire
+30. Nouveaux codes d'erreur (409) : `INVALID_STATE` (modification, suppression ou transition d'annonce interdite) et `LISTING_HAS_UPCOMING_BOOKING` (suppression refusée : réservation `ACCEPTED` dont `end_date` n'est pas passée).
+31. Annonce d'un autre propriétaire : 403 `FORBIDDEN` (demandé par l'issue), contrairement aux réservations (404). Identifiant inconnu : 404.
+32. `PATCH /me/listings/{id}` : permis en DRAFT, PUBLISHED, ON_HOLD, SUSPENDED ; refusé en UNDER_REVIEW (409). Il ne change jamais le statut (le corps n'a pas de champ `status`) : une annonce PUBLISHED reste PUBLISHED. Les transitions passent par `OwnerListingService.changeStatus` (soumission S2-A2, publication S3-A2, suspension S3-A3).
+33. Suppression : DRAFT ou PUBLISHED seulement (docs/06). Une annonce ayant un historique de réservations ne peut pas être supprimée (409 `INVALID_STATE`) : `booking.listing_id` n'a pas de cascade et V2 n'a pas de suppression logique. À valider : sinon, migration V10 `deleted_at`.
+34. PATCH partiel : un champ absent ou null reste inchangé (on ne peut pas vider un champ) ; `amenities`, si présent, remplace toute la liste.
 
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
