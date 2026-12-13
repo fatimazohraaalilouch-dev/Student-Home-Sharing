@@ -20,6 +20,12 @@ class ErrorMapperTest {
         assertEquals(ApiErrorCode.BOOKING_DATES_CONFLICT, e.code)
         assertEquals(409, e.httpStatus)
     }
+    @Test
+    fun etatInvalide_409() {
+        val e = ErrorMapper.map(http(409, """{"code":"BOOKING_INVALID_STATE","message":"x"}"""))
+        assertEquals(ApiErrorCode.BOOKING_INVALID_STATE, e.code)
+        assertEquals(409, e.httpStatus)
+    }
 
     @Test
     fun codeDuCorps_priorite_surLeStatut() {
