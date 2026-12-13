@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Shs.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_12"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/touch_target_min"
+        android:orientation="horizontal"
+        android:padding="@dimen/space_16">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_row_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Shs.Body"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_row_sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:textAppearance="@style/TextAppearance.Shs.Label"
+                android:textColor="@color/shs_on_surface_variant" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/iv_row_icon"
+            android:layout_width="@dimen/owner_icon_size"
+            android:layout_height="@dimen/owner_icon_size"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_end"
+            app:tint="@color/shs_teal" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

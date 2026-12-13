@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/shs_background"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_16"
+            android:paddingEnd="@dimen/screen_margin">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/owner_listings_title"
+                android:textAppearance="@style/TextAppearance.Shs.ScreenTitle" />
+
+            <ImageView
+                android:layout_width="@dimen/owner_icon_size"
+                android:layout_height="@dimen/owner_icon_size"
+                android:contentDescription="@string/owner_notifications_cd"
+                android:src="@drawable/ic_notifications"
+                app:tint="@color/shs_teal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingEnd="@dimen/screen_margin">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/owner_listings_subtitle"
+                android:textAppearance="@style/TextAppearance.Shs.Body"
+                android:textColor="@color/shs_on_surface_variant" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_count"
+                style="@style/Widget.Shs.Badge.Ok"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_filters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingEnd="@dimen/screen_margin" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_listings"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingTop="@dimen/space_12"
+                android:paddingEnd="@dimen/screen_margin"
+                android:paddingBottom="@dimen/owner_fab_clearance"
+                android:visibility="gone"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center" />
+
+            <TextView
+                android:id="@+id/tv_filter_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="@dimen/screen_margin"
+                android:text="@string/owner_filter_empty"
+                android:textAppearance="@style/TextAppearance.Shs.Body"
+                android:textColor="@color/shs_on_surface_variant"
+                android:visibility="gone" />
+
+            <!-- État vide : maquette « Mes annonces · état vide » -->
+            <LinearLayout
+                android:id="@+id/group_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="@dimen/owner_empty_icon_box"
+                    android:layout_height="@dimen/owner_empty_icon_box"
+                    android:background="@drawable/bg_auth_icon_box">
+
+                    <ImageView
+                        android:layout_width="@dimen/owner_icon_size"
+                        android:layout_height="@dimen/owner_icon_size"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_home"
+                        app:tint="@color/shs_teal" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_24"
+                    android:gravity="center"
+                    android:text="@string/owner_empty_title"
+                    android:textAppearance="@style/TextAppearance.Shs.SectionTitle" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_12"
+                    android:gravity="center"
+                    android:text="@string/owner_empty_body"
+                    android:textAppearance="@style/TextAppearance.Shs.Body"
+                    android:textColor="@color/shs_on_surface_variant" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_24"
+                    android:background="@drawable/bg_info_card"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_16">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/owner_empty_tip_title"
+                        android:textAppearance="@style/TextAppearance.Shs.Body"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/owner_empty_tip_body"
+                        android:textAppearance="@style/TextAppearance.Shs.Label"
+                        android:textColor="@color/shs_on_surface_variant" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- État d'erreur -->
+            <LinearLayout
+                android:id="@+id/group_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="@dimen/screen_margin"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textAppearance="@style/TextAppearance.Shs.Body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_retry"
+                    style="@style/Widget.Shs.Button.Outlined"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/button_height"
+                    android:layout_marginTop="@dimen/space_16"
+                    android:text="@string/owner_retry" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fab_publish"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/screen_margin"
+        android:text="@string/owner_publish"
+        android:textColor="@color/shs_on_primary"
+        app:backgroundTint="@color/shs_teal" />
+</FrameLayout>
