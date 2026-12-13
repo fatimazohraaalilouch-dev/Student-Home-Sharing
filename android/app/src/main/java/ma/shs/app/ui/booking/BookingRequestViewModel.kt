@@ -38,7 +38,8 @@ class BookingRequestViewModel @Inject constructor(
     private val _sendState = MutableStateFlow<UiState<BookingDto>?>(null)
     val sendState: StateFlow<UiState<BookingDto>?> = _sendState
 
-    fun loadListing() {
+    fun loadListing(force: Boolean = false) {
+        if (!force && _listing.value is UiState.Content) return
         load(_listing) { repository.listing(listingId) }
     }
 
