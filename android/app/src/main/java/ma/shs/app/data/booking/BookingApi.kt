@@ -47,6 +47,9 @@ data class BookingDto(
 data class BookingRequestDto(val startDate: String, val endDate: String, val message: String?)
 
 interface BookingApi {
+    // En-tête de l'écran Demande : GET /listings/{id} (le détail côté lot B n'est pas encore branché sur Android)
+    @GET("listings/{id}")
+    suspend fun listing(@Path("id") listingId: String): BookingListingDto
     // Locataire
     @POST("listings/{id}/bookings")
     suspend fun request(@Path("id") listingId: String, @Body body: BookingRequestDto): BookingDto
@@ -80,6 +83,7 @@ interface BookingRepository {
     suspend fun ownerRequests(): List<BookingDto>
     suspend fun accept(id: String): BookingDto
     suspend fun refuse(id: String): BookingDto
+    suspend fun listing(id: String): BookingListingDto
 }
 
 class RemoteBookingRepository @Inject constructor(private val api: BookingApi) : BookingRepository {
@@ -92,6 +96,7 @@ class RemoteBookingRepository @Inject constructor(private val api: BookingApi) :
     override suspend fun ownerRequests() = api.ownerRequests()
     override suspend fun accept(id: String) = api.accept(id)
     override suspend fun refuse(id: String) = api.refuse(id)
+    override suspend fun listing(id: String) = api.listing(id)
 }
 
 @Module
