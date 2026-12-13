@@ -3,11 +3,23 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_owner"
-    app:startDestination="@id/ownerPlaceholder">
-    <fragment android:id="@+id/ownerPlaceholder" android:name="ma.shs.app.ui.PlaceholderFragment"
+    app:startDestination="@id/ownerListingsFragment">
+
+    <!-- Onglet 1 : Mes annonces (S2-A4) -->
+    <fragment android:id="@+id/ownerListingsFragment" android:name="ma.shs.app.ui.owner.listings.MyListingsFragment"
+        tools:layout="@layout/fragment_my_listings" />
+
+    <!-- Onglet 2 : Demandes (écran du lot réservations, provisoire) -->
+    <fragment android:id="@+id/ownerRequestsPlaceholder" android:name="ma.shs.app.ui.PlaceholderFragment"
         tools:layout="@layout/fragment_placeholder" />
 
-    <!-- Point d'entrée pour « Publier » (Mes annonces, S2-A4) -->
+    <!-- Onglet 4 : Profil propriétaire, avec la bascule vers l'espace locataire -->
+    <fragment android:id="@+id/ownerProfileFragment" android:name="ma.shs.app.ui.profile.SpaceProfileFragment"
+        tools:layout="@layout/fragment_space_profile">
+        <argument android:name="space" app:argType="string" android:defaultValue="OWNER" />
+    </fragment>
+
+    <!-- Point d'entrée pour « + Publier » (Mes annonces) -->
     <action android:id="@+id/action_global_publish" app:destination="@id/nav_owner_publish" />
 
     <navigation android:id="@+id/nav_owner_publish" app:startDestination="@id/publishInfoFragment">
@@ -34,8 +46,9 @@
         </fragment>
         <fragment android:id="@+id/publishRecapFragment" android:name="ma.shs.app.ui.owner.publish.PublishRecapFragment"
             tools:layout="@layout/fragment_publish_recap">
-            <!-- TODO S2-A4 : remplacer ownerPlaceholder par « Preuve d'autorisation » -->
-            <action android:id="@+id/action_publish_recap_to_proof" app:destination="@id/ownerPlaceholder"
+            <!-- Après la soumission : retour à Mes annonces (l'annonce y apparaît « En vérification »).
+                 TODO S3 : insérer « Preuve d'autorisation » avant ce retour. -->
+            <action android:id="@+id/action_publish_recap_to_proof" app:destination="@id/ownerListingsFragment"
                 app:popUpTo="@id/nav_owner_publish" app:popUpToInclusive="true" />
         </fragment>
         <!-- Même classe que nav_common, déclarée ici pour que la navigation la trouve depuis ce graphe -->

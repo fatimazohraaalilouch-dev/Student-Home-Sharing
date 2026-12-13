@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import ma.shs.app.R
 import ma.shs.app.databinding.ItemPublishPhotoBinding
+import ma.shs.app.data.owner.MediaUrls
 
 /** Photos + une case « Ajouter » en dernier tant que la limite n'est pas atteinte. */
 class PublishPhotoAdapter(
@@ -47,8 +48,8 @@ class PublishPhotoAdapter(
         when (holder) {
             is PhotoHolder -> {
                 val photo = photos[position]
-                // TODO : si remoteUrl seule (reprise de brouillon), préfixer par l'URL de base des médias (décision 37)
-                holder.b.ivPhoto.load(photo.localUri ?: photo.remoteUrl)
+                // Si remoteUrl seule (reprise de brouillon) : préfixée par l'URL de base des médias (décision 37)
+                holder.b.ivPhoto.load(photo.localUri ?: MediaUrls.absolute(photo.remoteUrl))
                 holder.b.tvCover.isVisible = position == 0
                 holder.b.btnRemove.setOnClickListener { onRemove(photo) }
             }

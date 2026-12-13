@@ -69,6 +69,11 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 ### 2026-12-12 · S2-A3 (Asmae) : publication côté Android
 41. Le brouillon vit côté API : `POST /me/listings` à « Continuer · Prix », puis `PATCH` à chaque étape avec `draftStep` = étape suivante. Les photos s'envoient une par une dès le choix (`POST .../photos`), la couverture est la première ; le glisser-déposer envoie `PUT .../photos/order` au relâchement. « Soumettre pour vérification » appelle `POST /me/listings/{id}/submit`. Position : centre de la carte OpenStreetMap, par défaut Al Hoceïma.
 
+### 2026-12-12 · S2-A4 : Mes annonces et changement d'espace (Android)
+42. « Mes annonces » lit `GET /me/listings` ; l'ordre est celui de l'API. Les filtres (Toutes, Publiée, Brouillon, En vérification, En attente, Suspendue) sont appliqués côté application. Après la soumission, le propriétaire revient sur Mes annonces (l'écran « Preuve d'autorisation » est du lot S3).
+43. Bascule d'espace : `PUT /me/active-space`, précédée de `POST /me/spaces` si l'espace OWNER n'existe pas encore ; un 403 vers TENANT mène à Profil locataire 1 (décision 10). L'activité reconstruit la pile à la racine du graphe pour ne pas garder l'autre espace.
+44. Écart maquette : la carte affiche « Risque moyen · 42/100 » mais `ListingCard` n'a pas de `riskScore` ; l'app n'affiche que le niveau. À trancher (ajouter `riskScore` au contrat en S3-A3 ?).
+
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
 avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).

@@ -10,8 +10,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ma.shs.app.R
+import ma.shs.app.ui.owner.listings.MyListingUi
+import ma.shs.app.ui.owner.listings.OwnerListingStatus
+import ma.shs.app.ui.owner.listings.ProofState
 import ma.shs.app.ui.owner.publish.PhotoUi
 import ma.shs.app.ui.owner.publish.PublishDraft
+import ma.shs.app.ui.search.RiskLevel
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -22,6 +26,7 @@ import javax.inject.Inject
 class PhotoRejected(@StringRes val messageRes: Int) : Exception()
 
 interface OwnerListingRepository {
+    suspend fun myListings(): List<MyListingUi>
     suspend fun save(draft: PublishDraft, step: Int): ListingDetailDto
     suspend fun addPhoto(listingId: String, uri: Uri): PhotoUi
     suspend fun deletePhoto(listingId: String, photoId: String)
@@ -33,6 +38,8 @@ class RemoteOwnerListingRepository @Inject constructor(
     private val api: OwnerApi,
     @ApplicationContext private val context: Context
 ) : OwnerListingRepository {
+
+    override suspend fun myListings(): List<MyListingUi> = api.list().map { it.toUi() }
 
     override suspend fun save(draft: PublishDraft, step: Int): ListingDetailDto {
         val dto = draft.toDto(step)
@@ -54,6 +61,17 @@ class RemoteOwnerListingRepository @Inject constructor(
     override suspend fun deletePhoto(listingId: String, photoId: String) = api.deletePhoto(listingId, photoId)
     override suspend fun reorder(listingId: String, photoIds: List<String>) = api.order(listingId, PhotoOrderDto(photoIds))
     override suspend fun submit(listingId: String) { api.submit(listingId) }
+
+    private fun MyListingDto.toUi() = MyListingUi(
+        id = id,
+        title = title.orEmpty(),
+        priceMonthly = priceMonthly ?: 0.0,
+        city = city.orEmpty(),
+        coverUrl = MediaUrls.absolute(coverUrl),
+        status = OwnerListingStatus.from(status),
+        proof = ProofState.from(proofStatus),
+        risk = riskLevel?.let { runCatching { RiskLevel.valueOf(it) }.getOrNull() }
+    )
 
     private fun PublishDraft.toDto(step: Int) = when (step) {
         1 -> ListingDraftDto(title = title.trim(), description = description.trim(), type = type?.code, draftStep = 2)

@@ -16,7 +16,21 @@ data class PhotoDto(val id: String, val url: String, val position: Int, val isCo
 data class ListingDetailDto(val id: String, val status: String?, val distanceKm: Double?, val photos: List<PhotoDto>?)
 data class PhotoOrderDto(val photoIds: List<String>)
 
+/** Schéma ListingCard de docs/openapi.yaml, limité aux champs de « Mes annonces ». */
+data class MyListingDto(
+    val id: String,
+    val title: String? = null,
+    val type: String? = null,
+    val priceMonthly: Double? = null,
+    val city: String? = null,
+    val coverUrl: String? = null,
+    val status: String? = null,
+    val proofStatus: String? = null,
+    val riskLevel: String? = null
+)
+
 interface OwnerApi {
+    @GET("me/listings") suspend fun list(): List<MyListingDto>
     @POST("me/listings") suspend fun create(@Body body: ListingDraftDto): ListingDetailDto
     @PATCH("me/listings/{id}") suspend fun update(@Path("id") id: String, @Body body: ListingDraftDto): ListingDetailDto
     @Multipart @POST("me/listings/{id}/photos")

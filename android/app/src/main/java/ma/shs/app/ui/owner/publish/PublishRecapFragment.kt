@@ -16,6 +16,7 @@ import ma.shs.app.ui.profile.ListingType
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import ma.shs.app.data.owner.MediaUrls
 
 /** Récapitulatif : relecture, « Modifier » (retour à l'étape 1), soumission (POST /submit → UNDER_REVIEW). */
 @AndroidEntryPoint
@@ -58,7 +59,7 @@ class PublishRecapFragment : Fragment(R.layout.fragment_publish_recap) {
         listOf(iv1, iv2, iv3).forEachIndexed { i, iv ->
             val p = d.photos.getOrNull(i)
             iv.visibility = if (p != null) View.VISIBLE else View.INVISIBLE
-            iv.load(p?.localUri ?: p?.remoteUrl)
+            iv.load(p?.localUri ?: MediaUrls.absolute(p?.remoteUrl))
         }
         tvPhotos.text = getString(R.string.publish_recap_photos, d.photos.size)
 
