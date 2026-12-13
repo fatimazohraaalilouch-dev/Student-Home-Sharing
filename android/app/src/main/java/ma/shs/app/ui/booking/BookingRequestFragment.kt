@@ -56,7 +56,7 @@ class BookingRequestFragment : Fragment() {
 
     private fun render(listing: UiState<BookingListingDto>, form: BookingForm) {
         val locale = resources.configuration.locales[0]
-        (listing as? UiState.Content)?.data?.let { bindListing(it, locale) }
+        (listing as? UiState.Content)?.data?.let { binding.includeListing.showListing(it, locale) }
         if (listing is UiState.Error) {
             binding.tvError.text = listing.error.toText(requireContext())
             binding.tvError.isVisible = true

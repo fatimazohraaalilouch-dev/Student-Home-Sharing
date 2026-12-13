@@ -63,6 +63,7 @@
     <string name="booking_sent_status">Statut : Demandée · En attente du propriétaire</string>
     <string name="booking_sent_my_bookings">Voir mes réservations</string>
     <string name="booking_sent_open_chat">Ouvrir la conversation</string>
+    <string name="booking_owner_fallback">Le propriétaire</string>
 
     <!-- Détail et suivi -->
     <string name="booking_detail_title">Suivi de la réservation</string>

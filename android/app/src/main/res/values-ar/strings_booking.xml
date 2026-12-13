@@ -58,6 +58,7 @@
     <string name="booking_sent_status">Status: Requested · Waiting for the owner</string>
     <string name="booking_sent_my_bookings">View my bookings</string>
     <string name="booking_sent_open_chat">Open the conversation</string>
+    <string name="booking_owner_fallback">المالك</string>
 
     <string name="booking_detail_title">Booking tracking</string>
     <string name="booking_detail_reference">Booking %1$s</string>
