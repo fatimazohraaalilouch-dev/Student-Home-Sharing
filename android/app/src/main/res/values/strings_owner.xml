@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="owner_nav_listings">Mes annonces</string>
+    <string name="owner_nav_requests">Demandes</string>
+
+    <string name="owner_listings_title">Mes annonces</string>
+    <string name="owner_listings_subtitle">Votre espace propriétaire</string>
+    <plurals name="owner_listings_count">
+        <item quantity="one">%d annonce</item>
+        <item quantity="other">%d annonces</item>
+    </plurals>
+    <string name="owner_notifications_cd">Notifications</string>
+    <string name="owner_publish">+ Publier</string>
+    <string name="owner_retry">Réessayer</string>
+    <string name="owner_cover_cd">Photo de couverture de l’annonce</string>
+    <string name="owner_listing_untitled">Annonce sans titre</string>
+    <string name="owner_listing_price">%1$s MAD / mois</string>
+
+    <string name="owner_filter_all">Toutes</string>
+    <string name="owner_filter_with_count">%1$s · %2$d</string>
+    <string name="owner_filter_empty">Aucune annonce dans cette catégorie.</string>
+    <string name="owner_status_published">Publiée</string>
+    <string name="owner_status_draft">Brouillon</string>
+    <string name="owner_status_review">En vérification</string>
+    <string name="owner_status_hold">En attente</string>
+    <string name="owner_status_suspended">Suspendue</string>
+
+    <string name="owner_proof_verified">Vérifié automatiquement</string>
+    <string name="owner_proof_to_complete">À compléter</string>
+    <string name="owner_proof_inconsistent">Justificatif incohérent</string>
+    <string name="owner_proof_pending">Vérification en cours</string>
+
+    <string name="owner_empty_title">Votre première annonce commence ici</string>
+    <string name="owner_empty_body">Proposez votre logement aux étudiants d’Al Hoceïma. Votre brouillon est enregistré à chaque étape.</string>
+    <string name="owner_empty_tip_title">Préparez votre publication</string>
+    <string name="owner_empty_tip_body">Quelques photos, les détails du logement et un justificatif d’autorisation suffisent pour commencer.</string>
+
+    <string name="owner_profile_title">Mon profil</string>
+    <string name="owner_profile_role_owner">Propriétaire</string>
+    <string name="owner_profile_role_tenant">Étudiant</string>
+    <string name="owner_profile_listings">Mes annonces</string>
+    <string name="owner_profile_listings_sub">Gérez et publiez vos logements</string>
+    <string name="owner_profile_switch_tenant">Espace locataire</string>
+    <string name="owner_profile_switch_owner">Espace propriétaire</string>
+    <string name="owner_profile_switch_sub">Changer de rôle sans changer de compte</string>
+    <string name="owner_profile_privacy">Votre profil public ne montre pas votre téléphone. Partagez vos coordonnées uniquement si nécessaire.</string>
+</resources>

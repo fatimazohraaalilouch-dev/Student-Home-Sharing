@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="owner_nav_listings">My listings</string>
+    <string name="owner_nav_requests">Requests</string>
+
+    <string name="owner_listings_title">My listings</string>
+    <string name="owner_listings_subtitle">Your owner space</string>
+    <plurals name="owner_listings_count">
+        <item quantity="one">%d listing</item>
+        <item quantity="other">%d listings</item>
+    </plurals>
+    <string name="owner_notifications_cd">Notifications</string>
+    <string name="owner_publish">+ Publish</string>
+    <string name="owner_retry">Try again</string>
+    <string name="owner_cover_cd">Listing cover photo</string>
+    <string name="owner_listing_untitled">Untitled listing</string>
+    <string name="owner_listing_price">%1$s MAD / month</string>
+
+    <string name="owner_filter_all">All</string>
+    <string name="owner_filter_with_count">%1$s · %2$d</string>
+    <string name="owner_filter_empty">No listings in this category.</string>
+    <string name="owner_status_published">Published</string>
+    <string name="owner_status_draft">Draft</string>
+    <string name="owner_status_review">Under review</string>
+    <string name="owner_status_hold">On hold</string>
+    <string name="owner_status_suspended">Suspended</string>
+
+    <string name="owner_proof_verified">Automatically verified</string>
+    <string name="owner_proof_to_complete">To complete</string>
+    <string name="owner_proof_inconsistent">Inconsistent document</string>
+    <string name="owner_proof_pending">Verification in progress</string>
+
+    <string name="owner_empty_title">Your first listing starts here</string>
+    <string name="owner_empty_body">Offer your place to students in Al Hoceïma. Your draft is saved at every step.</string>
+    <string name="owner_empty_tip_title">Get ready to publish</string>
+    <string name="owner_empty_tip_body">A few photos, the property details and a proof of authorization are enough to start.</string>
+
+    <string name="owner_profile_title">My profile</string>
+    <string name="owner_profile_role_owner">Owner</string>
+    <string name="owner_profile_role_tenant">Student</string>
+    <string name="owner_profile_listings">My listings</string>
+    <string name="owner_profile_listings_sub">Manage and publish your properties</string>
+    <string name="owner_profile_switch_tenant">Tenant space</string>
+    <string name="owner_profile_switch_owner">Owner space</string>
+    <string name="owner_profile_switch_sub">Switch role without changing account</string>
+    <string name="owner_profile_privacy">Your public profile does not show your phone number. Share your contact details only when necessary.</string>
+</resources>
