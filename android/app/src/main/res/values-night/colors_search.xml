@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Badges en mode sombre. Valeurs estimées d'après « Sombre · Résultats » (non échantillonnées) : TODO S4-02. -->
+<!-- Badges en mode sombre (S2-D3). Fonds et textes relevés à la pipette sur
+     « Sombre · Mes annonces » et « Sombre · Résultats ». Sur ces maquettes le fond
+     d'un badge est la couleur de la carte (shs_surface, #1A2D34).
+     warn et danger partagent #FFA6A6 (maquettes). done : non relevé, valeurs estimées. -->
 <resources>
-    <color name="shs_badge_ok_bg">#1F3A38</color>
+    <color name="shs_badge_ok_bg">#1A2D34</color>
     <color name="shs_badge_ok_text">#83DDCB</color>
-    <color name="shs_badge_warn_bg">#3A2F14</color>
-    <color name="shs_badge_warn_text">#F5C451</color>
-    <color name="shs_badge_danger_bg">#3D2226</color>
-    <color name="shs_badge_danger_text">#F28B82</color>
-    <color name="shs_badge_neutral_bg">#273A40</color>
-    <color name="shs_badge_neutral_text">#D3DCDE</color>
+    <color name="shs_badge_warn_bg">#1A2D34</color>
+    <color name="shs_badge_warn_text">#FFA6A6</color>
+    <color name="shs_badge_danger_bg">#1A2D34</color>
+    <color name="shs_badge_danger_text">#FFA6A6</color>
+    <color name="shs_badge_neutral_bg">#1A2D34</color>
+    <color name="shs_badge_neutral_text">#ADBDC4</color>
     <color name="shs_badge_done_bg">#17403D</color>
     <color name="shs_badge_done_text">#83DDCB</color>
 </resources>

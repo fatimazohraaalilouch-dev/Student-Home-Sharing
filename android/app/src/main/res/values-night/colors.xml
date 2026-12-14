@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Mode sombre. Valeurs relevées sur Sombre · Explorer / Chat / Mes annonces.
-     Les couleurs de badges sombres ne sont pas encore relevées : valeurs du mode clair conservées (TODO). -->
+     Les couleurs de badges sombres sont dans colors_search.xml (relevées, S2-D3). -->
 <resources>
     <color name="shs_background">#101E24</color>
     <color name="shs_surface">#1A2D34</color>
