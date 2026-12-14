@@ -74,6 +74,11 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 43. Bascule d'espace : `PUT /me/active-space`, précédée de `POST /me/spaces` si l'espace OWNER n'existe pas encore ; un 403 vers TENANT mène à Profil locataire 1 (décision 10). L'activité reconstruit la pile à la racine du graphe pour ne pas garder l'autre espace.
 44. Écart maquette : la carte affiche « Risque moyen · 42/100 » mais `ListingCard` n'a pas de `riskScore` ; l'app n'affiche que le niveau. À trancher (ajouter `riskScore` au contrat en S3-A3 ?).
 
+### 2026-12-14 · S2-D1 (Asmae) : conservation des justificatifs et seuil de suspension
+45. Conservation : `owner_proof.retention_until` = date du dépôt + **12 mois**. Un nouveau dépôt repart pour 12 mois. Si l'annonce est supprimée ou si le compte est supprimé, `retention_until` est ramené à la date de suppression + **30 jours** (même délai que la purge de compte, S4-05). La tâche de purge (S4-05, étape 2) supprime le fichier chiffré et la ligne quand `retention_until` est dépassée. Raison : le justificatif ne sert qu'à contrôler la cohérence du nom et de l'adresse et à traiter un litige ; une fois l'annonce retirée, il n'a plus de finalité. Le `file_hash` seul n'est pas un contenu et sert à la détection de doublons (S3-A3).
+46. Suspension automatique, deux règles indépendantes : (a) **3 signalements distincts** (un par utilisateur, `report` UNIQUE, hors propriétaire) font passer l'annonce `PUBLISHED → SUSPENDED`, dans la même transaction (S3-B2, étape 5), quel que soit le motif ; (b) un niveau de risque **HIGH** (score ≥ 65, S3-A3) donne `ON_HOLD` au dépôt du justificatif (S3-A2, étape 4) et `SUSPENDED` si l'annonce est déjà `PUBLISHED` (cohérent avec « Suspendue si le risque devient élevé », S1). Raison : 1 ou 2 signalements restent possibles par malveillance ; 3 personnes distinctes forment un signal sérieux. Ce sont des signaux d'attention, jamais une accusation ; le propriétaire peut corriger et resoumettre (`SUSPENDED → UNDER_REVIEW`, décision 40).
+47. Loi 09-08 (CNDP), **risque noté, pas un avis juridique** : finalité unique (vérification de cohérence), durée limitée et justifiée (décision 45), chiffrement AES-GCM, `file_ref` jamais exposé, aucun contenu en clair dans les logs. Reste à vérifier par l'équipe : la déclaration ou l'autorisation du traitement auprès de la CNDP et l'information de l'utilisateur au moment du dépôt. Valeurs reportées dans S3-A2 (`retention_until`), S3-B2 (seuil de 3) et S4-05 (purge). À valider : Fatima et Zineb dans la PR.
+
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
 avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).
@@ -85,7 +90,7 @@ gérer retry et bascule. Plan B : Groq ou Mistral.
 - Couleurs de badges en mode sombre (à relever sur les 5 écrans sombres).
 - Ombre « 0/6/20 » approximée par une élévation de 6 dp (à comparer).
 - Consentement Copilot : coché par défaut (maquette, décisions 6 et 19) à revalider au regard de la loi 09-08 (CNDP), S2-D2.
-- Durée de conservation des justificatifs ; seuil de suspension automatique ; quota Copilot.
+- Quota Copilot (S2-D2).
 - Conformité loi 09-08 (CNDP) à vérifier.
 - Consentements : 3 lignes à l'écran (décision 20) contre 2 portées dans l'API ; migration V4 et `ConsentScope` à faire en S3-C1.
 - Navigation : entrée dans l'espace propriétaire à l'ouverture de l'app (dernier espace actif ?), sous-écrans de « Modifier l'annonce », permission caméra pour la photo de profil.
