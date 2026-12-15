@@ -1,5 +1,7 @@
 package ma.shs.app.ui.booking
 
+import ma.shs.app.databinding.ItemBookingBinding
+
 import coil.load
 import ma.shs.app.R
 import ma.shs.app.data.booking.BookingListingDto
@@ -24,4 +26,14 @@ fun IncludeBookingListingBinding.showListing(listing: BookingListingDto, locale:
         ?.let { root.context.getString(R.string.booking_per_month, BookingFormat.amount(it, locale)) }
         .orEmpty()
     listing.coverUrl?.let { ivCover.load(it) }
+}
+
+/** Même chose pour la carte d'une réservation (item_booking). */
+fun ItemBookingBinding.showListing(listing: BookingListingDto?, locale: Locale) {
+    tvListingTitle.text = listing?.title.orEmpty()
+    tvListingPlace.text = listing?.city.orEmpty()
+    tvListingPrice.text = listing?.priceMonthly
+        ?.let { root.context.getString(R.string.booking_per_month, BookingFormat.amount(it, locale)) }
+        .orEmpty()
+    listing?.coverUrl?.let { ivCover.load(it) }
 }

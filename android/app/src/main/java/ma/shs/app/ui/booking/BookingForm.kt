@@ -48,13 +48,16 @@ data class BookingSummary(
 object BookingPricing {
     private const val DAYS_PER_MONTH = 30L
 
+    /** Durée affichée en mois (arrondie, au moins 1). */
+    fun months(start: LocalDate, end: LocalDate): Int =
+        ((ChronoUnit.DAYS.between(start, end) + DAYS_PER_MONTH / 2) / DAYS_PER_MONTH).toInt().coerceAtLeast(1)
+
     fun summary(monthlyPrice: Double, start: LocalDate, end: LocalDate): BookingSummary {
         val days = ChronoUnit.DAYS.between(start, end)
         val rent = BigDecimal.valueOf(monthlyPrice)
             .multiply(BigDecimal.valueOf(days))
             .divide(BigDecimal.valueOf(DAYS_PER_MONTH), 2, RoundingMode.HALF_UP)
             .toDouble()
-        val months = ((days + DAYS_PER_MONTH / 2) / DAYS_PER_MONTH).toInt().coerceAtLeast(1)
-        return BookingSummary(days, months, rent, serviceFee = 0.0, total = rent)
+        return BookingSummary(days, months(start, end), rent, serviceFee = 0.0, total = rent)
     }
 }
