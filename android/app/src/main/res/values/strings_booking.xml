@@ -99,4 +99,22 @@
     <string name="booking_empty_active_hint">Vos demandes envoyées apparaîtront ici.</string>
     <string name="booking_empty_history">Aucune réservation passée</string>
     <string name="booking_empty_cta">Explorer les logements</string>
+
+    <!-- Demandes propriétaire -->
+    <string name="owner_requests_filter_pending">En attente</string>
+    <string name="owner_requests_filter_accepted">Acceptées</string>
+    <string name="owner_requests_filter_refused">Refusées</string>
+    <string name="owner_requests_filter_history">Historique</string>
+    <string name="owner_requests_empty_title">Aucune demande pour le moment</string>
+    <string name="owner_requests_empty_body">Les demandes des étudiants apparaîtront ici. Vous pourrez consulter leur message avant de décider.</string>
+    <string name="owner_requests_filter_empty">Aucune demande dans cette catégorie.</string>
+    <string name="owner_requests_action_accept">Accepter</string>
+    <string name="owner_requests_action_refuse">Refuser</string>
+    <string name="owner_requests_action_view_listings">Voir mes annonces</string>
+    <string name="owner_requests_action_refresh">Actualiser</string>
+    <string name="owner_requests_conflict_title">Chevauchement de dates</string>
+    <string name="owner_requests_conflict_generic">Ces dates chevauchent un séjour confirmé. Actualisez les demandes avant de réessayer.</string>
+    <string name="owner_requests_conflict_identified">Ces dates chevauchent le séjour confirmé sur « %1$s » (%2$s → %3$s). Actualisez les demandes avant de réessayer.</string>
+    <string name="owner_requests_conflict_listing_fallback">un autre logement</string>
+    <string name="owner_requests_price_per_month">%1$s MAD / mois</string>
 </resources>
