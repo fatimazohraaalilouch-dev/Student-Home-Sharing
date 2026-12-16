@@ -9,9 +9,9 @@
     <fragment android:id="@+id/ownerListingsFragment" android:name="ma.shs.app.ui.owner.listings.MyListingsFragment"
         tools:layout="@layout/fragment_my_listings" />
 
-    <!-- Onglet 2 : Demandes (écran du lot réservations, provisoire) -->
-    <fragment android:id="@+id/ownerRequestsPlaceholder" android:name="ma.shs.app.ui.PlaceholderFragment"
-        tools:layout="@layout/fragment_placeholder" />
+    <!-- Onglet 2 : Demandes propriétaire -->
+    <fragment android:id="@+id/ownerRequestsPlaceholder" android:name="ma.shs.app.ui.booking.OwnerBookingRequestsFragment"
+        tools:layout="@layout/fragment_owner_booking_requests" />
 
     <!-- Onglet 4 : Profil propriétaire, avec la bascule vers l'espace locataire -->
     <fragment android:id="@+id/ownerProfileFragment" android:name="ma.shs.app.ui.profile.SpaceProfileFragment"

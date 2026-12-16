@@ -13,6 +13,9 @@
     <!-- Statuts et formats communs -->
     <string name="booking_status_requested">Requested</string>
     <string name="booking_status_accepted">Accepted</string>
+    <string name="booking_status_refused">Refused</string>
+    <string name="booking_status_cancelled">Cancelled</string>
+    <string name="booking_status_completed">Completed</string>
     <string name="booking_price_per_month">%1$s MAD / month</string>
     <string name="booking_dates_range">%1$s → %2$s</string>
 
@@ -83,4 +86,21 @@
     <string name="booking_weekday_7">S</string>
     <string name="booking_calendar_prev">Previous month</string>
     <string name="booking_calendar_next">Next month</string>
+
+    <string name="owner_requests_filter_pending">Pending</string>
+    <string name="owner_requests_filter_accepted">Accepted</string>
+    <string name="owner_requests_filter_refused">Refused</string>
+    <string name="owner_requests_filter_history">History</string>
+    <string name="owner_requests_empty_title">No booking requests yet</string>
+    <string name="owner_requests_empty_body">Student requests will appear here. You can read their message before deciding.</string>
+    <string name="owner_requests_filter_empty">There are no requests in this category.</string>
+    <string name="owner_requests_action_accept">Accept</string>
+    <string name="owner_requests_action_refuse">Refuse</string>
+    <string name="owner_requests_action_view_listings">View my listings</string>
+    <string name="owner_requests_action_refresh">Refresh</string>
+    <string name="owner_requests_conflict_title">Date overlap</string>
+    <string name="owner_requests_conflict_generic">These dates overlap with a confirmed stay. Refresh the requests before trying again.</string>
+    <string name="owner_requests_conflict_identified">These dates overlap with the confirmed stay at “%1$s” (%2$s → %3$s). Refresh the requests before trying again.</string>
+    <string name="owner_requests_conflict_listing_fallback">another listing</string>
+    <string name="owner_requests_price_per_month">%1$s MAD / month</string>
 </resources>
