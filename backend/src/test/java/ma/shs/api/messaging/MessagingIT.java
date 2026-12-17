@@ -252,6 +252,67 @@ class MessagingIT extends IntegrationTestBase {
         assertNull(readAt(unreadMessage));
     }
 
+    @Test
+    void send_storesRiskFlagsFromRulesAndReturnsThemOnPostAndGet() throws Exception {
+        UUID owner = owner();
+        UUID tenant = TestUsers.create(jdbc);
+        UUID listing = listing(owner, "PUBLISHED"); // loyer 2500
+        UUID conversation = conversation(listing, tenant, owner);
+
+        // Propriétaire sans réservation acceptée : acompte + cash + pression + loyer modifié
+        MvcResult flagged = mockMvc.perform(post("/conversations/" + conversation + "/messages")
+                        .with(loggedAs(owner)).contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(java.util.Map.of("content",
+                                "Urgent ! Verse un acompte, le reste en espèces. Le loyer passe à 3000 DH par mois."))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.riskFlags.length()").value(4))
+                .andExpect(jsonPath("$.riskFlags[0]").value("DEPOSIT_BEFORE_VISIT"))
+                .andExpect(jsonPath("$.riskFlags[1]").value("PAYMENT_OFF_PLATFORM"))
+                .andExpect(jsonPath("$.riskFlags[2]").value("PRESSURE"))
+                .andExpect(jsonPath("$.riskFlags[3]").value("PRICE_CHANGE"))
+                .andReturn();
+        UUID flaggedId = UUID.fromString(objectMapper.readTree(flagged.getResponse().getContentAsString())
+                .get("id").asText());
+        assertEquals("{DEPOSIT_BEFORE_VISIT,PAYMENT_OFF_PLATFORM,PRESSURE,PRICE_CHANGE}", jdbc.queryForObject(
+                "SELECT risk_flags::text FROM message WHERE id = ?", String.class, flaggedId));
+
+        // Message banal : aucun signal ; message du locataire sur le même texte : ni acompte ni pression
+        mockMvc.perform(post("/conversations/" + conversation + "/messages")
+                        .with(loggedAs(owner)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":\"Bonjour, la visite est possible samedi.\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.riskFlags.length()").value(0));
+        mockMvc.perform(post("/conversations/" + conversation + "/messages")
+                        .with(loggedAs(tenant)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":\"C'est urgent, puis-je verser un acompte ?\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.riskFlags.length()").value(0));
+
+        // Les signaux reviennent aussi à la lecture
+        MvcResult read = mockMvc.perform(get("/conversations/" + conversation + "/messages")
+                        .with(loggedAs(tenant)))
+                .andExpect(status().isOk())
+                .andReturn();
+        boolean found = false;
+        for (JsonNode item : page(read).get("items")) {
+            if (item.get("id").asText().equals(flaggedId.toString())) {
+                found = true;
+                assertEquals(4, item.get("riskFlags").size());
+            }
+        }
+        assertTrue(found);
+
+        // Une réservation acceptée du locataire sur cette annonce supprime l'alerte « acompte avant visite »
+        jdbc.update("INSERT INTO booking (reference, listing_id, tenant_id, start_date, end_date, status, "
+                + "monthly_price, total_estimated) VALUES (?, ?, ?, '2027-03-01', '2027-06-01', 'ACCEPTED', 2500, 7500)",
+                "SH-2027-" + UUID.randomUUID().toString().substring(0, 8), listing, tenant);
+        mockMvc.perform(post("/conversations/" + conversation + "/messages")
+                        .with(loggedAs(owner)).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":\"Merci de verser l'acompte.\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.riskFlags.length()").value(0));
+    }
+
     private UUID owner() {
         UUID id = TestUsers.create(jdbc);
         jdbc.update("UPDATE app_user SET active_space = 'OWNER' WHERE id = ?", id);

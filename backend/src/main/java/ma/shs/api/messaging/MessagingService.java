@@ -150,14 +150,18 @@ public class MessagingService {
     /** POST /conversations/{id}/messages : l'expéditeur vient toujours de l'authentification. */
     @Transactional
     public MessageDto send(UUID userId, UUID conversationId, SendMessageRequest request) {
-        requireParticipant(userId, conversationId);
+        ConversationParticipants participants = requireParticipant(userId, conversationId);
+        // Signaux calculés par des règles explicites (jamais par un LLM). Le contenu n'est jamais journalisé.
+        String[] flags = MessageRiskAnalyzer.analyze(request.content(), riskContext(participants, userId))
+                .stream().map(Enum::name).toArray(String[]::new);
         UUID messageId = jdbc.queryForObject(
-                "INSERT INTO message (conversation_id, sender_id, content) "
-                        + "VALUES (:conversationId, :senderId, :content) RETURNING id",
+                "INSERT INTO message (conversation_id, sender_id, content, risk_flags) "
+                        + "VALUES (:conversationId, :senderId, :content, :riskFlags::text[]) RETURNING id",
                 new MapSqlParameterSource()
                         .addValue("conversationId", conversationId)
                         .addValue("senderId", userId)
-                        .addValue("content", request.content()),
+                        .addValue("content", request.content())
+                        .addValue("riskFlags", toPgArray(flags)),
                 UUID.class);
 
         jdbc.update("UPDATE conversation SET last_message_at = GREATEST("
@@ -190,6 +194,25 @@ public class MessagingService {
             throw ApiException.notFound("Conversation introuvable");
         }
         return rows.get(0);
+    }
+
+    /** Ce que les règles ont besoin de savoir : prix de l'annonce et réservation acceptée du locataire. */
+    private MessageRiskAnalyzer.ListingContext riskContext(ConversationParticipants participants, UUID senderId) {
+        return jdbc.queryForObject(
+                "SELECT l.price_monthly, "
+                        + "EXISTS (SELECT 1 FROM booking b WHERE b.listing_id = l.id AND b.tenant_id = c.tenant_id "
+                        + "AND b.status IN ('ACCEPTED', 'COMPLETED')) AS has_booking "
+                        + "FROM conversation c JOIN listing l ON l.id = c.listing_id WHERE c.id = :id",
+                Map.of("id", participants.id()),
+                (rs, row) -> new MessageRiskAnalyzer.ListingContext(
+                        rs.getBigDecimal("price_monthly"),
+                        rs.getBoolean("has_booking"),
+                        participants.ownerId().equals(senderId)));
+    }
+
+    /** Littéral PostgreSQL text[] : les valeurs sont des constantes de l'énumération (sans caractère spécial). */
+    private static String toPgArray(String[] values) {
+        return "{" + String.join(",", values) + "}";
     }
 
     private ConversationParticipants requireParticipant(UUID userId, UUID conversationId) {
