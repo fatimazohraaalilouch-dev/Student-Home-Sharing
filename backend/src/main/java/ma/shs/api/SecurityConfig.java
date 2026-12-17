@@ -25,7 +25,7 @@ public class SecurityConfig {
         http.csrf(c -> c.disable())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-            	.requestMatchers("/auth/register", "/auth/login", "/auth/refresh", "/auth/password-reset", "/actuator/health").permitAll()
+            		.requestMatchers("/auth/register", "/auth/login", "/auth/refresh", "/auth/password-reset", "/actuator/health", "/media/**").permitAll()
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e.authenticationEntryPoint(entryPoint))
             .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);

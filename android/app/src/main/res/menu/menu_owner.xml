@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barre de l'espace propriétaire (docs/05-navigation.mmd) : chaque id = destination (ou graphe) de navigation -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/ownerListingsFragment" android:icon="@drawable/ic_nav_listings" android:title="@string/owner_nav_listings" />
+    <item android:id="@+id/ownerRequestsPlaceholder" android:icon="@drawable/ic_nav_requests" android:title="@string/owner_nav_requests" />
+    <item android:id="@+id/nav_messaging" android:icon="@drawable/ic_nav_messages" android:title="@string/search_nav_messages" />
+    <item android:id="@+id/ownerProfileFragment" android:icon="@drawable/ic_nav_profile" android:title="@string/search_nav_profile" />
+</menu>

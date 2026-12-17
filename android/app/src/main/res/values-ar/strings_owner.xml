@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="owner_nav_listings">إعلاناتي</string>
+    <string name="owner_nav_requests">الطلبات</string>
+
+    <string name="owner_listings_title">إعلاناتي</string>
+    <string name="owner_listings_subtitle">فضاؤك كمالك</string>
+    <plurals name="owner_listings_count">
+        <item quantity="zero">لا توجد إعلانات</item>
+        <item quantity="one">إعلان واحد</item>
+        <item quantity="two">إعلانان</item>
+        <item quantity="few">%d إعلانات</item>
+        <item quantity="many">%d إعلانًا</item>
+        <item quantity="other">%d إعلان</item>
+    </plurals>
+    <string name="owner_notifications_cd">الإشعارات</string>
+    <string name="owner_publish">+ نشر</string>
+    <string name="owner_retry">إعادة المحاولة</string>
+    <string name="owner_cover_cd">صورة غلاف الإعلان</string>
+    <string name="owner_listing_untitled">إعلان بدون عنوان</string>
+    <string name="owner_listing_price">%1$s درهم / شهر</string>
+
+    <string name="owner_filter_all">الكل</string>
+    <string name="owner_filter_with_count">%1$s · %2$d</string>
+    <string name="owner_filter_empty">لا توجد إعلانات في هذه الفئة.</string>
+    <string name="owner_status_published">منشور</string>
+    <string name="owner_status_draft">مسودة</string>
+    <string name="owner_status_review">قيد التحقق</string>
+    <string name="owner_status_hold">في الانتظار</string>
+    <string name="owner_status_suspended">معلّق</string>
+
+    <string name="owner_proof_verified">تم التحقق تلقائيًا</string>
+    <string name="owner_proof_to_complete">يجب إكماله</string>
+    <string name="owner_proof_inconsistent">وثيقة غير متطابقة</string>
+    <string name="owner_proof_pending">التحقق قيد التنفيذ</string>
+
+    <string name="owner_empty_title">يبدأ إعلانك الأول من هنا</string>
+    <string name="owner_empty_body">اعرض سكنك على طلبة الحسيمة. يتم حفظ مسودتك في كل خطوة.</string>
+    <string name="owner_empty_tip_title">حضّر نشر إعلانك</string>
+    <string name="owner_empty_tip_body">بضع صور وتفاصيل السكن ووثيقة إثبات التفويض تكفي للبدء.</string>
+
+    <string name="owner_profile_title">ملفي الشخصي</string>
+    <string name="owner_profile_role_owner">مالك</string>
+    <string name="owner_profile_role_tenant">طالب</string>
+    <string name="owner_profile_listings">إعلاناتي</string>
+    <string name="owner_profile_listings_sub">أدر سكناتك وانشرها</string>
+    <string name="owner_profile_switch_tenant">فضاء المستأجر</string>
+    <string name="owner_profile_switch_owner">فضاء المالك</string>
+    <string name="owner_profile_switch_sub">غيّر دورك دون تغيير حسابك</string>
+    <string name="owner_profile_privacy">لا يعرض ملفك العام رقم هاتفك. شارك بياناتك فقط عند الضرورة.</string>
+</resources>

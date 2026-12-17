@@ -10,11 +10,11 @@
         <item quantity="other">%d months</item>
     </plurals>
 
-    <string name="booking_status_requested">Requested</string>
-    <string name="booking_status_accepted">Accepted</string>
-    <string name="booking_status_refused">Declined</string>
-    <string name="booking_status_cancelled">Cancelled</string>
-    <string name="booking_status_completed">Completed</string>
+    <string name="booking_status_requested">قيد الانتظار</string>
+    <string name="booking_status_accepted">مقبول</string>
+    <string name="booking_status_refused">مرفوض</string>
+    <string name="booking_status_cancelled">ملغى</string>
+    <string name="booking_status_completed">مكتمل</string>
 
     <string name="booking_action_follow">View tracking</string>
     <string name="booking_action_details">View details</string>
@@ -58,6 +58,8 @@
     <string name="booking_sent_status">Status: Requested · Waiting for the owner</string>
     <string name="booking_sent_my_bookings">View my bookings</string>
     <string name="booking_sent_open_chat">Open the conversation</string>
+    <string name="booking_owner_fallback">المالك</string>
+    <string name="booking_card_requested_neutral">في انتظار رد المالك</string>
 
     <string name="booking_detail_title">Booking tracking</string>
     <string name="booking_detail_reference">Booking %1$s</string>
@@ -89,4 +91,21 @@
     <string name="booking_empty_active_hint">The requests you send will appear here.</string>
     <string name="booking_empty_history">No past bookings</string>
     <string name="booking_empty_cta">Explore properties</string>
+
+    <string name="owner_requests_filter_pending">قيد الانتظار</string>
+    <string name="owner_requests_filter_accepted">مقبولة</string>
+    <string name="owner_requests_filter_refused">مرفوضة</string>
+    <string name="owner_requests_filter_history">السجل</string>
+    <string name="owner_requests_empty_title">لا توجد طلبات حجز حاليًا</string>
+    <string name="owner_requests_empty_body">ستظهر طلبات الطلبة هنا. يمكنك قراءة رسائلهم قبل اتخاذ القرار.</string>
+    <string name="owner_requests_filter_empty">لا توجد طلبات ضمن هذه الفئة.</string>
+    <string name="owner_requests_action_accept">قبول</string>
+    <string name="owner_requests_action_refuse">رفض</string>
+    <string name="owner_requests_action_view_listings">عرض إعلاناتي</string>
+    <string name="owner_requests_action_refresh">تحديث</string>
+    <string name="owner_requests_conflict_title">تعارض التواريخ</string>
+    <string name="owner_requests_conflict_generic">تتداخل هذه التواريخ مع إقامة مؤكدة. حدّث الطلبات قبل إعادة المحاولة.</string>
+    <string name="owner_requests_conflict_identified">تتداخل هذه التواريخ مع الإقامة المؤكدة في «%1$s» (%2$s → %3$s). حدّث الطلبات قبل إعادة المحاولة.</string>
+    <string name="owner_requests_conflict_listing_fallback">مسكن آخر</string>
+    <string name="owner_requests_price_per_month">%1$s د.م. / الشهر</string>
 </resources>

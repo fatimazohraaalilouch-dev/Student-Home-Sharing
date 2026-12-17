@@ -12,6 +12,12 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      # Marge au-dessus des limites métier (photos 5 Mo, justificatifs 10 Mo) : c'est le service qui
+      # répond proprement (400 VALIDATION_ERROR) au lieu d'un refus brut du serveur.
+      max-file-size: 12MB
+      max-request-size: 13MB
 management:
   endpoints:
     web:
@@ -20,6 +26,18 @@ management:
 shs:
   intelligence-url: ${SHS_INTELLIGENCE_URL:http://localhost:8000}
   jwt-secret: ${SHS_JWT_SECRET:}
+  # Dossier des photos : volume Docker en conteneur, dossier temporaire par défaut (tests, poste de dev).
+  media-dir: ${SHS_MEDIA_DIR:${java.io.tmpdir}/shs-media}
+  # Justificatifs (S3-A2) : fichiers CHIFFRÉS (AES-GCM), sur un volume distinct de /media, jamais servis.
+  proof-dir: ${SHS_PROOF_DIR:${java.io.tmpdir}/shs-proofs}
+  # Clé AES-256 en Base64 (32 octets), OBLIGATOIRE : l'application ne démarre pas sans elle.
+  # Générer : openssl rand -base64 32  (ne jamais la committer, ne jamais la journaliser)
+  proof-key: ${SHS_PROOF_KEY:}
+  proof:
+    retention-months: 12   # décision 45 (S2-D1) : dépôt + 12 mois
+    max-attempts: 3        # essais immédiats si le service intelligence est indisponible
+    retry-delay-ms: 5000   # attente entre deux essais (multipliée par le n° d'essai)
+    sweep-delay-ms: 60000  # reprise planifiée des justificatifs restés PENDING (pendant 24 h)
 
 app:
   jwt:

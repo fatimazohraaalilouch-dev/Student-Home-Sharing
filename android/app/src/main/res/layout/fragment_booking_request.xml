@@ -26,6 +26,7 @@
             android:textAppearance="@style/TextAppearance.Shs.ScreenTitle" />
 
         <include
+            android:id="@+id/include_listing"
             layout="@layout/include_booking_listing"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

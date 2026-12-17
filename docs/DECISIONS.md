@@ -51,6 +51,41 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 28. Accepter : vérification du chevauchement avec les `ACCEPTED` puis mise à jour dans une seule transaction, ligne verrouillée. Si la contrainte d'exclusion refuse malgré tout (acceptation simultanée), la réponse est la même : 409 `BOOKING_DATES_CONFLICT`. Les autres demandes `REQUESTED` qui chevauchent ne sont pas refusées automatiquement.
 29. Job « Terminée » : chaque jour à 00:10 UTC, les `ACCEPTED` dont `end_date` est atteinte passent à `COMPLETED` (la comparaison `<=` rattrape les jours manqués). Les demandes jamais traitées restent `REQUESTED`, car la machine d'états interdit `REQUESTED` → `COMPLETED`.
 
+### 2026-12-11 · S2-A1 (Asmae) : annonces côté propriétaire
+30. Nouveaux codes d'erreur (409) : `INVALID_STATE` (modification, suppression ou transition d'annonce interdite) et `LISTING_HAS_UPCOMING_BOOKING` (suppression refusée : réservation `ACCEPTED` dont `end_date` n'est pas passée).
+31. Annonce d'un autre propriétaire : 403 `FORBIDDEN` (demandé par l'issue), contrairement aux réservations (404). Identifiant inconnu : 404.
+32. `PATCH /me/listings/{id}` : permis en DRAFT, PUBLISHED, ON_HOLD, SUSPENDED ; refusé en UNDER_REVIEW (409). Il ne change jamais le statut (le corps n'a pas de champ `status`) : une annonce PUBLISHED reste PUBLISHED. Les transitions passent par `OwnerListingService.changeStatus` (soumission S2-A2, publication S3-A2, suspension S3-A3).
+33. Suppression : DRAFT ou PUBLISHED seulement (docs/06). Une annonce ayant un historique de réservations ne peut pas être supprimée (409 `INVALID_STATE`) : `booking.listing_id` n'a pas de cascade et V2 n'a pas de suppression logique. À valider : sinon, migration V10 `deleted_at`.
+34. PATCH partiel : un champ absent ou null reste inchangé (on ne peut pas vider un champ) ; `amenities`, si présent, remplace toute la liste.
+
+### 2026-12-12 · S2-A2 (Asmae) : photos et soumission
+35. Photos : JPEG ou PNG seulement, 5 Mo maximum, 10 photos par annonce. Le type est reconnu par les premiers octets du fichier et par un décodage réel de l'image (jamais par le nom ni le Content-Type envoyés) ; le fichier est stocké sous un nom aléatoire généré par le serveur. Un fichier exécutable est donc refusé (400 VALIDATION_ERROR).
+36. La première photo est la couverture (position 0). Elle est unique, garantie par un index unique partiel (migration V10). Ajout : en fin de liste ; suppression de la couverture : la suivante prend le relais ; ordre : `PUT .../photos/order` doit contenir exactement les photos de l'annonce.
+37. Les photos sont stockées sur un volume Docker (`SHS_MEDIA_DIR`) et servies par `GET /media/listings/{id}/{fichier}`, route publique (noms aléatoires non devinables, comme une URL de CDN). `listing_photo.url` contient le chemin relatif `/media/...`. À valider : sinon, route authentifiée et intercepteur Coil côté Android (S2-A4).
+38. Modification de photos : permise comme PATCH (sauf UNDER_REVIEW, 409 INVALID_STATE). Une annonce PUBLISHED ne peut pas supprimer sa dernière photo (409).
+39. `phash` = dHash 64 bits (grille 9x8 en niveaux de gris, comparaison horizontale), 16 caractères hexadécimaux, calculé à l'ajout, pour la détection de doublons de S3-A3.
+40. `POST /me/listings/{id}/submit` : depuis DRAFT, ON_HOLD ou SUSPENDED vers UNDER_REVIEW ; sinon 409 INVALID_STATE. Champs requis : title, description, type, priceMonthly, availableFrom, addressText, city, position (latitude/longitude) et au moins 1 photo ; sinon 422 VALIDATION_ERROR avec `details` par champ. `PROOF_REQUIRED` n'est pas contrôlé ici (le justificatif est déposé après la soumission, docs/11) : S3-A2. Liste des champs requis à comparer au Récapitulatif de la maquette.
+
+### 2026-12-12 · S2-A3 (Asmae) : publication côté Android
+41. Le brouillon vit côté API : `POST /me/listings` à « Continuer · Prix », puis `PATCH` à chaque étape avec `draftStep` = étape suivante. Les photos s'envoient une par une dès le choix (`POST .../photos`), la couverture est la première ; le glisser-déposer envoie `PUT .../photos/order` au relâchement. « Soumettre pour vérification » appelle `POST /me/listings/{id}/submit`. Position : centre de la carte OpenStreetMap, par défaut Al Hoceïma.
+
+### 2026-12-12 · S2-A4 : Mes annonces et changement d'espace (Android)
+42. « Mes annonces » lit `GET /me/listings` ; l'ordre est celui de l'API. Les filtres (Toutes, Publiée, Brouillon, En vérification, En attente, Suspendue) sont appliqués côté application. Après la soumission, le propriétaire revient sur Mes annonces (l'écran « Preuve d'autorisation » est du lot S3).
+43. Bascule d'espace : `PUT /me/active-space`, précédée de `POST /me/spaces` si l'espace OWNER n'existe pas encore ; un 403 vers TENANT mène à Profil locataire 1 (décision 10). L'activité reconstruit la pile à la racine du graphe pour ne pas garder l'autre espace.
+44. Écart maquette : la carte affiche « Risque moyen · 42/100 » mais `ListingCard` n'a pas de `riskScore` ; l'app n'affiche que le niveau. À trancher (ajouter `riskScore` au contrat en S3-A3 ?).
+
+### 2026-12-14 · S2-D1 (Asmae) : conservation des justificatifs et seuil de suspension
+45. Conservation : `owner_proof.retention_until` = date du dépôt + **12 mois**. Un nouveau dépôt repart pour 12 mois. Si l'annonce est supprimée ou si le compte est supprimé, `retention_until` est ramené à la date de suppression + **30 jours** (même délai que la purge de compte, S4-05). La tâche de purge (S4-05, étape 2) supprime le fichier chiffré et la ligne quand `retention_until` est dépassée. Raison : le justificatif ne sert qu'à contrôler la cohérence du nom et de l'adresse et à traiter un litige ; une fois l'annonce retirée, il n'a plus de finalité. Le `file_hash` seul n'est pas un contenu et sert à la détection de doublons (S3-A3).
+46. Suspension automatique, deux règles indépendantes : (a) **3 signalements distincts** (un par utilisateur, `report` UNIQUE, hors propriétaire) font passer l'annonce `PUBLISHED → SUSPENDED`, dans la même transaction (S3-B2, étape 5), quel que soit le motif ; (b) un niveau de risque **HIGH** (score ≥ 65, S3-A3) donne `ON_HOLD` au dépôt du justificatif (S3-A2, étape 4) et `SUSPENDED` si l'annonce est déjà `PUBLISHED` (cohérent avec « Suspendue si le risque devient élevé », S1). Raison : 1 ou 2 signalements restent possibles par malveillance ; 3 personnes distinctes forment un signal sérieux. Ce sont des signaux d'attention, jamais une accusation ; le propriétaire peut corriger et resoumettre (`SUSPENDED → UNDER_REVIEW`, décision 40).
+47. Loi 09-08 (CNDP), **risque noté, pas un avis juridique** : finalité unique (vérification de cohérence), durée limitée et justifiée (décision 45), chiffrement AES-GCM, `file_ref` jamais exposé, aucun contenu en clair dans les logs. Reste à vérifier par l'équipe : la déclaration ou l'autorisation du traitement auprès de la CNDP et l'information de l'utilisateur au moment du dépôt. Valeurs reportées dans S3-A2 (`retention_until`), S3-B2 (seuil de 3) et S4-05 (purge). À valider : Fatima et Zineb dans la PR.
+
+### 2026-12-14 · S2-D3 (Asmae) : badges en mode sombre et ombre
+48. Badges sombres relevés à la pipette sur les 5 écrans sombres : fond `#1A2D34` (surface) pour ok/warn/danger/neutral, texte `#83DDCB` (ok), `#FFA6A6` (warn, danger), `#ADBDC4` (neutral). `done` non relevé (aucun écran sombre), valeurs estimées conservées. Ombre « 0/6/20 » : en sombre elle est quasi invisible (écart ≤ 2/255), la séparation vient de la bordure `#35515B` ; `elevation_card` reste à 6 dp.
+
+### 2026-12-15 · S3-A2 (Asmae) : dépôt du justificatif et publication
+N. Une annonce n'est publiée (UNDER_REVIEW vers PUBLISHED) que si son dernier justificatif est VERIFIED et que le risque est LOW ou MEDIUM ; justificatif à compléter, incohérent ou risque HIGH donne ON_HOLD (docs/06). Garde-fou : OwnerListingService.changeStatus refuse toute publication sans justificatif VERIFIED (422 PROOF_REQUIRED).
+N+1. Un nouveau dépôt REMPLACE le précédent (ligne et fichier chiffré supprimés, conservation repartie à 12 mois, décision 45) : ON_HOLD et SUSPENDED repassent en UNDER_REVIEW ; une annonce PUBLISHED reste en ligne jusqu'au résultat, puis passe SUSPENDED si le document est INCONSISTENT ou le risque HIGH (décision 46) ; « à compléter » la laisse en ligne.
+N+2. Vérification asynchrone : si le service intelligence est indisponible, le justificatif reste PENDING (3 essais, puis reprise planifiée chaque minute pendant 24 h) ; jamais de publication sans résultat. Fichiers JPEG, PNG ou WEBP de 10 Mo maximum, chiffrés en AES-256-GCM avec SHS_PROOF_KEY (obligatoire), sur un volume distinct de /media. Le résultat de risque est écrit dans trust_score (le calcul réel arrive avec S3-A3).
 
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
@@ -63,7 +98,7 @@ gérer retry et bascule. Plan B : Groq ou Mistral.
 - Couleurs de badges en mode sombre (à relever sur les 5 écrans sombres).
 - Ombre « 0/6/20 » approximée par une élévation de 6 dp (à comparer).
 - Consentement Copilot : coché par défaut (maquette, décisions 6 et 19) à revalider au regard de la loi 09-08 (CNDP), S2-D2.
-- Durée de conservation des justificatifs ; seuil de suspension automatique ; quota Copilot.
+- Quota Copilot (S2-D2).
 - Conformité loi 09-08 (CNDP) à vérifier.
 - Consentements : 3 lignes à l'écran (décision 20) contre 2 portées dans l'API ; migration V4 et `ConsentScope` à faire en S3-C1.
 - Navigation : entrée dans l'espace propriétaire à l'ouverture de l'app (dernier espace actif ?), sous-écrans de « Modifier l'annonce », permission caméra pour la photo de profil.

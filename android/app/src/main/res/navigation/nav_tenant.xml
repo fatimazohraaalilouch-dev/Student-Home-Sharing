@@ -109,9 +109,9 @@
             app:popUpToInclusive="true" />
     </fragment>
 
-    <!-- Provisoire : Profil locataire (hors S2-B3 et S2-B4) -->
-    <fragment
-        android:id="@+id/profileHomeFragment"
-        android:name="ma.shs.app.ui.PlaceholderFragment"
-        tools:layout="@layout/fragment_placeholder" />
+    <fragment android:id="@+id/profileHomeFragment"
+        android:name="ma.shs.app.ui.profile.SpaceProfileFragment"
+        tools:layout="@layout/fragment_space_profile">
+        <argument android:name="space" app:argType="string" android:defaultValue="TENANT" />
+    </fragment>
 </navigation>

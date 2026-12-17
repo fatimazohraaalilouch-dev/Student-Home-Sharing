@@ -12,6 +12,7 @@
     <string name="error_forbidden">You don\'t have access to this action.</string>
     <string name="error_not_found">Content not found.</string>
     <string name="error_booking_dates_conflict">These dates are no longer available. Choose other dates.</string>
+    <string name="error_booking_invalid_state">This booking was already updated or can no longer be changed. Refresh the list.</string>
     <string name="error_consent_required">Your permission is required to use this feature.</string>
     <string name="error_proof_required">A supporting document is required to submit this listing.</string>
     <string name="error_copilot_rate_limit">Copilot limit reached. Try again in %1$d seconds.</string>
