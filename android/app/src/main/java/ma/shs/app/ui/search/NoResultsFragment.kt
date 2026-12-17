@@ -18,7 +18,7 @@ import java.text.NumberFormat
 @AndroidEntryPoint
 class NoResultsFragment : Fragment(R.layout.fragment_no_results) {
 
-    private val viewModel: SearchFiltersViewModel by hiltNavGraphViewModels(R.id.nav_tenant)
+    private val viewModel: SearchViewModel by hiltNavGraphViewModels(R.id.nav_tenant)
     private var _binding: FragmentNoResultsBinding? = null
     private val binding get() = _binding!!
 

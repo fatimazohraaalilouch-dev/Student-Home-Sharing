@@ -54,27 +54,37 @@ class ListingAdapter(
             val integers = NumberFormat.getIntegerInstance()
             val decimals = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
 
-            b.chipRank.text = ctx.getString(R.string.search_listing_rank, item.rank, item.compatibilityPercent)
+            // Hors classement (Favoris), il n'y a pas de rang : on n'affiche que la compatibilité
+            b.chipRank.text =
+                if (item.rank > 0) ctx.getString(R.string.search_listing_rank, item.rank, item.compatibilityPercent)
+                else ctx.getString(R.string.search_listing_compat, item.compatibilityPercent)
             b.tvPrice.text = ctx.getString(R.string.search_listing_price, integers.format(item.priceMonthly))
             b.tvTitle.text = item.title
             b.tvLocation.text =
-                ctx.getString(R.string.search_listing_location, item.city, decimals.format(item.distanceKm))
+                if (item.distanceKm == null) item.city
+                else ctx.getString(R.string.search_listing_location, item.city, decimals.format(item.distanceKm))
             // Sans URL (annonces d'exemple) ou en cas d'échec, le fond gris du layout reste visible
             b.ivCover.load(item.coverUrl) { crossfade(true) }
             b.chipVerified.isVisible = item.verified
             b.tvReason.isVisible = item.reason != null
             b.tvReason.text = item.reason
 
-            val (background, text, label) = when (item.risk) {
+            // Sans indice de risque calculé, on n'affiche pas de pastille plutôt que d'en inventer une
+            b.chipRisk.isVisible = item.risk != null
+            val badge = when (item.risk) {
                 RiskLevel.LOW -> Triple(R.color.shs_badge_ok_bg, R.color.shs_badge_ok_text, R.string.search_risk_low)
                 RiskLevel.MEDIUM ->
                     Triple(R.color.shs_badge_warn_bg, R.color.shs_badge_warn_text, R.string.search_risk_medium)
                 RiskLevel.HIGH ->
                     Triple(R.color.shs_badge_danger_bg, R.color.shs_badge_danger_text, R.string.search_risk_high)
+                null -> null
             }
-            b.chipRisk.setText(label)
-            b.chipRisk.setChipBackgroundColorResource(background)
-            b.chipRisk.setTextColor(ContextCompat.getColor(ctx, text))
+            if (badge != null) {
+                val (background, text, label) = badge
+                b.chipRisk.setText(label)
+                b.chipRisk.setChipBackgroundColorResource(background)
+                b.chipRisk.setTextColor(ContextCompat.getColor(ctx, text))
+            }
 
             b.btnFavorite.setImageResource(
                 if (item.favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border

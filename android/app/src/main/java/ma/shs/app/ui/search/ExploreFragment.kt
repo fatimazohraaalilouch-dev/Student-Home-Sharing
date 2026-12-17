@@ -3,15 +3,20 @@ package ma.shs.app.ui.search
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
+import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.hilt.navigation.fragment.hiltNavGraphViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import ma.shs.app.R
+import ma.shs.app.common.UiState
 import ma.shs.app.databinding.FragmentExploreBinding
 import ma.shs.app.ui.common.applyStatusBarInset
 import ma.shs.app.ui.common.collectWhenStarted
+import ma.shs.app.ui.listing.ListingDetailViewModel
 import ma.shs.app.ui.profile.Amenity
 import ma.shs.app.ui.profile.ListingType
 import java.text.NumberFormat
@@ -20,7 +25,7 @@ import java.text.NumberFormat
 @AndroidEntryPoint
 class ExploreFragment : Fragment(R.layout.fragment_explore) {
 
-    private val viewModel: SearchFiltersViewModel by hiltNavGraphViewModels(R.id.nav_tenant)
+    private val viewModel: SearchViewModel by hiltNavGraphViewModels(R.id.nav_tenant)
     private var _binding: FragmentExploreBinding? = null
     private val binding get() = _binding!!
 
@@ -29,7 +34,12 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
         binding.root.applyStatusBarInset()
 
         val adapter = ListingAdapter(
-            onOpen = { /* TODO(S2-B4) : Détail de l'annonce */ },
+            onOpen = {
+                findNavController().navigate(
+                    R.id.action_explore_to_detail,
+                    bundleOf(ListingDetailViewModel.ARG_LISTING_ID to it.id)
+                )
+            },
             onToggleFavorite = { viewModel.toggleFavorite(it.id) }
         )
         binding.rvRecommended.layoutManager = LinearLayoutManager(requireContext())
@@ -37,8 +47,33 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
 
         binding.cardCopilot.setOnClickListener { findNavController().navigate(R.id.action_explore_to_copilot) }
 
-        collectWhenStarted(viewModel.results) { adapter.submitList(it.take(RECOMMENDED_COUNT)) }
+        binding.errorBox.btnRetry.setOnClickListener { viewModel.refresh() }
+
+        collectWhenStarted(viewModel.state) { render(it, adapter) }
         collectWhenStarted(viewModel.filters) { renderSummary(it) }
+        collectWhenStarted(viewModel.favoriteErrors) {
+            Snackbar.make(binding.root, R.string.search_favorite_error, Snackbar.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Les 3 premières annonces du classement, ou le chargement, ou un message avec « Réessayer ». */
+    private fun render(state: UiState<SearchContent>, adapter: ListingAdapter) {
+        val box = binding.errorBox
+        binding.progress.isVisible = state is UiState.Loading
+        box.root.isVisible = state is UiState.Error || state is UiState.Empty
+        box.btnRetry.isVisible = state is UiState.Error
+        when (state) {
+            is UiState.Content -> adapter.submitList(state.data.items.take(RECOMMENDED_COUNT))
+            UiState.Loading -> Unit // on garde les cartes déjà affichées pendant le rechargement
+            UiState.Empty -> {
+                adapter.submitList(emptyList())
+                box.tvError.setText(R.string.search_explore_empty)
+            }
+            is UiState.Error -> {
+                adapter.submitList(emptyList())
+                box.tvError.setText(state.error.searchMessage())
+            }
+        }
     }
 
     /** Critères actifs (cochés), puis « Filtres » et « Liste ». Le bouton Carte arrive avec S3-B3. */
@@ -72,6 +107,11 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
         chip.isCheckable = false // une puce non cochable garde son état « coché »
         binding.cgSummary.addView(chip)
         return chip
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.reloadFavorites()
     }
 
     override fun onDestroyView() {

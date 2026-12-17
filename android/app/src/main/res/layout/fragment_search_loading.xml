@@ -29,6 +29,10 @@
 
     <include layout="@layout/item_listing_skeleton" />
 
+    <include
+        android:id="@+id/error_box"
+        layout="@layout/include_search_error" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

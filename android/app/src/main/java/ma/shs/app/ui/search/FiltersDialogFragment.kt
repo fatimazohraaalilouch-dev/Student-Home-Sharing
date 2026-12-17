@@ -29,7 +29,7 @@ import java.time.format.FormatStyle
 @AndroidEntryPoint
 class FiltersDialogFragment : BottomSheetDialogFragment() {
 
-    private val viewModel: SearchFiltersViewModel by hiltNavGraphViewModels(R.id.nav_tenant)
+    private val viewModel: SearchViewModel by hiltNavGraphViewModels(R.id.nav_tenant)
     private var _binding: FragmentFiltersBinding? = null
     private val binding get() = _binding!!
 
@@ -82,6 +82,7 @@ class FiltersDialogFragment : BottomSheetDialogFragment() {
 
         bindControls(viewModel.filters.value)
         collectWhenStarted(viewModel.filters) { renderSummary(it) }
+        collectWhenStarted(viewModel.previewTotal) { renderApplyCount(it) }
     }
 
     /** Pose l'état courant sur les contrôles (au départ et après « Réinitialiser »). */
@@ -127,12 +128,16 @@ class FiltersDialogFragment : BottomSheetDialogFragment() {
         )
         binding.tilAvailable.isEndIconVisible = f.availableFrom != null
 
-        // Calculé ici (et non lu dans viewModel.results) pour ne pas avoir un tour de retard. TODO(S2-B4) : total de l'API.
-        val count = SampleListings.search(f).size
+    }
+
+    /** Nombre de logements renvoyé par l'API pour les critères en cours (null : pas encore connu). */
+    private fun renderApplyCount(count: Int?) {
         // 0 : le pluriel français prend la forme du singulier (« Afficher le logement »), d'où une chaîne à part
-        binding.btnApply.text =
-            if (count == 0) getString(R.string.search_filters_apply_none)
-            else resources.getQuantityString(R.plurals.search_filters_apply, count, count)
+        binding.btnApply.text = when (count) {
+            null -> getString(R.string.search_filters_apply_unknown)
+            0 -> getString(R.string.search_filters_apply_none)
+            else -> resources.getQuantityString(R.plurals.search_filters_apply, count, count)
+        }
     }
 
     private fun pickDate() {

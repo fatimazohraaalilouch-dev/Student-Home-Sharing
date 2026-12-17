@@ -136,4 +136,16 @@
         <item quantity="many">عرض %1$d سكناً</item>
         <item quantity="other">عرض %1$d سكن</item>
     </plurals>
+
+    <!-- S2-B4 : ربط البحث بالخادم -->
+    <string name="search_filters_apply_unknown">عرض السكنات</string>
+    <string name="search_error_retry">إعادة المحاولة</string>
+    <string name="search_error_network">لا يوجد اتصال. تحقق من الشبكة ثم أعد المحاولة.</string>
+    <string name="search_error_server">الخادم لا يستجيب حاليًا. أعد المحاولة بعد قليل.</string>
+    <string name="search_error_session">انتهت جلستك. سجّل الدخول من جديد للمتابعة.</string>
+    <string name="search_error_needs_campus">اختر مؤسستك في الملف الشخصي أولًا للتصفية حسب المسافة.</string>
+    <string name="search_error_generic">هذه المعايير غير صالحة. عدّلها ثم أعد المحاولة.</string>
+    <string name="search_explore_empty">لا يوجد سكن يطابق معاييرك حاليًا.</string>
+    <string name="search_favorite_error">تعذّر تحديث المفضلة. أعد المحاولة.</string>
+    <string name="search_listing_compat">متوافق بنسبة %1$d %%</string>
 </resources>

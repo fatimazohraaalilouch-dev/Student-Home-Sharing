@@ -97,6 +97,20 @@
             android:layout_height="wrap_content"
             android:nestedScrollingEnabled="false" />
 
+        <ProgressBar
+            android:id="@+id/progress"
+            style="?android:attr/progressBarStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_16"
+            android:layout_marginBottom="@dimen/space_16"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/error_box"
+            layout="@layout/include_search_error" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
