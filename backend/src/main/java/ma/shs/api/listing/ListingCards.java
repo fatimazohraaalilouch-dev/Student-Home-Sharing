@@ -31,6 +31,14 @@ class ListingCards {
                     + "(SELECT ts.level FROM trust_score ts WHERE ts.listing_id = l.id "
                     + "ORDER BY ts.computed_at DESC LIMIT 1) AS risk_level";
 
+    /**
+     * Condition SQL : le dernier indice de risque n'est pas HIGH (une annonce sans indice passe).
+     * Une annonce à risque élevé n'apparaît jamais dans la recherche.
+     */
+    static final String NOT_HIGH_RISK =
+            "COALESCE((SELECT ts.level FROM trust_score ts WHERE ts.listing_id = l.id "
+                    + "ORDER BY ts.computed_at DESC LIMIT 1), 'LOW') <> 'HIGH'";
+
     /** Colonnes de {@code listing l} lues par {@link #card(ResultSet, int)}. */
     static final String CARD_COLUMNS =
             "l.id, l.title, l.type, l.price_monthly, l.city, l.status, l.rating_avg, l.review_count";
@@ -75,5 +83,13 @@ class ListingCards {
                 rank,
                 rs.getBigDecimal("rating_avg"),
                 rs.getInt("review_count"));
+    }
+
+    /** Même carte avec le score de compatibilité et le rang calculés. */
+    static ListingCardDto scored(ListingCardDto c, int compatibilityPercent, int rank) {
+        return new ListingCardDto(
+                c.id(), c.title(), c.type(), c.priceMonthly(), c.city(), c.distanceKm(), c.coverUrl(),
+                c.status(), c.proofStatus(), c.riskLevel(), compatibilityPercent, rank, c.ratingAvg(),
+                c.reviewCount());
     }
 }

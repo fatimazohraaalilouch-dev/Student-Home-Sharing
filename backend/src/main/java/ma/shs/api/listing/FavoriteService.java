@@ -19,10 +19,12 @@ public class FavoriteService {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final ListingCards cards;
+    private final ListingMatcher matcher;
 
-    public FavoriteService(NamedParameterJdbcTemplate jdbc, ListingCards cards) {
+    public FavoriteService(NamedParameterJdbcTemplate jdbc, ListingCards cards, ListingMatcher matcher) {
         this.jdbc = jdbc;
         this.cards = cards;
+        this.matcher = matcher;
     }
 
     @Transactional
@@ -51,7 +53,7 @@ public class FavoriteService {
         if (ref != null) {
             p.addValue("refLng", ref[0]).addValue("refLat", ref[1]);
         }
-        return jdbc.query(
+        List<ListingCardDto> favorites = jdbc.query(
                 "SELECT " + ListingCards.CARD_COLUMNS + ", " + ListingCards.distanceExpr(ref != null)
                         + ", " + ListingCards.EXTRA_COLUMNS
                         + " FROM favorite f JOIN listing l ON l.id = f.listing_id "
@@ -59,5 +61,13 @@ public class FavoriteService {
                         + "ORDER BY f.created_at DESC, l.id",
                 p,
                 (rs, i) -> cards.card(rs, i + 1));
+        // Même score que dans les résultats de recherche ; provisoire si le classement est indisponible
+        Map<UUID, MatchDto> matches = matcher.match(userId,
+                favorites.stream().map(ListingCardDto::id).toList(), null, null, null);
+        return favorites.stream()
+                .map(f -> matches.containsKey(f.id())
+                        ? ListingCards.scored(f, matches.get(f.id()).compatibilityPercent(), f.rank())
+                        : f)
+                .toList();
     }
 }

@@ -18,10 +18,12 @@ public class ListingDetailService {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final ListingCards cards;
+    private final ListingMatcher matcher;
 
-    public ListingDetailService(NamedParameterJdbcTemplate jdbc, ListingCards cards) {
+    public ListingDetailService(NamedParameterJdbcTemplate jdbc, ListingCards cards, ListingMatcher matcher) {
         this.jdbc = jdbc;
         this.cards = cards;
+        this.matcher = matcher;
     }
 
     @Transactional(readOnly = true)
@@ -63,9 +65,12 @@ public class ListingDetailService {
                 Map.of("id", listingId),
                 (rs, i) -> new PhotoDto(rs.getObject("id", UUID.class), rs.getString("url"),
                         rs.getInt("position"), rs.getBoolean("is_cover")));
+        // Même score que dans la liste de résultats ; provisoire si le classement est indisponible
+        MatchDto match = matcher.match(userId, List.of(listingId), null, null, null).get(listingId);
+        int compatibility = match == null ? d.compatibilityPercent() : match.compatibilityPercent();
         return new ListingDetailDto(
                 d.id(), d.title(), d.type(), d.priceMonthly(), d.city(), d.distanceKm(), d.coverUrl(),
-                d.status(), d.proofStatus(), d.riskLevel(), d.compatibilityPercent(), null,
+                d.status(), d.proofStatus(), d.riskLevel(), compatibility, null,
                 d.ratingAvg(), d.reviewCount(), d.description(), d.chargesIncluded(), d.depositAmount(),
                 d.availableFrom(), d.surfaceM2(), d.bedrooms(), d.furnished(), amenities, photos);
     }

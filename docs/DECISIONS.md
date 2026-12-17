@@ -87,6 +87,14 @@ N. Une annonce n'est publiée (UNDER_REVIEW vers PUBLISHED) que si son dernier j
 N+1. Un nouveau dépôt REMPLACE le précédent (ligne et fichier chiffré supprimés, conservation repartie à 12 mois, décision 45) : ON_HOLD et SUSPENDED repassent en UNDER_REVIEW ; une annonce PUBLISHED reste en ligne jusqu'au résultat, puis passe SUSPENDED si le document est INCONSISTENT ou le risque HIGH (décision 46) ; « à compléter » la laisse en ligne.
 N+2. Vérification asynchrone : si le service intelligence est indisponible, le justificatif reste PENDING (3 essais, puis reprise planifiée chaque minute pendant 24 h) ; jamais de publication sans résultat. Fichiers JPEG, PNG ou WEBP de 10 Mo maximum, chiffrés en AES-256-GCM avec SHS_PROOF_KEY (obligatoire), sur un volume distinct de /media. Le résultat de risque est écrit dans trust_score (le calcul réel arrive avec S3-A3).
 
+### 2026-12-17 · S3-B1 : classement multicritère et assouplissement des filtres
+N+3. Le score vient du service intelligence (`POST /internal/rank`) : 4 critères (budget, distance, équipements, note) pondérés par les importances du profil (0 à 100, défauts 90/75/70/40 sans profil). Un critère sans donnée est ignoré et les poids sont renormalisés. Le calcul est testé en pytest (`intelligence/tests/test_ranking.py`).
+N+4. Le risque est appliqué par le backend (`MatchRules`) : HIGH exclu de la recherche (0 sur `/match`), MEDIUM multiplie le score par 0,9. Le facteur s'applique au pourcentage AFFICHÉ, pour que l'ordre de la liste corresponde aux nombres vus par l'utilisateur.
+N+5. Assouplissement si la recherche ne renvoie rien : budget maximum +10 % (`relaxed = BUDGET`), puis, s'il reste vide et qu'une distance est demandée, distance +50 % avec le budget déjà assoupli (`relaxed = DISTANCE`). Un seul niveau, jamais au-delà ; le score est toujours calculé avec les critères ORIGINAUX, donc une annonce hors budget est pénalisée.
+N+6. Service intelligence indisponible : la recherche, le détail et les favoris ne tombent pas en panne, ils affichent le score provisoire de 80 % et l'ordre par date de publication ; `GET /listings/{id}/match` répond 503 (il n'a pas d'autre valeur à donner). Seul le nom de l'exception est journalisé, jamais de donnée de profil.
+N+7. Tri COMPATIBILITY : classement des 500 annonces publiées les plus récentes de la zone, tri stable (score décroissant puis plus récente), pagination ensuite. Les tris PRICE et DISTANCE gardent l'ordre SQL et ne font que noter la page affichée.
+N+8. Les points forts et points de vigilance (3 maximum chacun) sont rédigés en français par le service intelligence ; leur traduction (EN, AR) reste à faire.
+
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
 avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).
