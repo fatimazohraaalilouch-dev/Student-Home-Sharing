@@ -34,7 +34,12 @@ class OwnerListingIT extends IntegrationTestBase {
     OwnerListingService service;
 
     // ---------- création et lecture ----------
-
+    
+    private void verifiedProof(UUID listing, UUID owner) {
+        jdbc.update("INSERT INTO owner_proof (listing_id, owner_id, document_type, file_ref, file_hash, status, "
+                + "verified_at) VALUES (?, ?, 'TITLE_DEED', 'test.bin', 'hash', 'VERIFIED', now())", listing, owner);
+    }
+    
     @Test
     void create_brouillonVide_renvoie201_statusDraft_etapeUn() throws Exception {
         UUID owner = TestUsers.create(jdbc);
@@ -223,7 +228,9 @@ class OwnerListingIT extends IntegrationTestBase {
 
     @Test
     void changeStatus_parcoursCompletDeDocs06() {
-        UUID id = listing(TestUsers.create(jdbc), "DRAFT");
+        UUID owner = TestUsers.create(jdbc);
+        UUID id = listing(owner, "DRAFT");
+        verifiedProof(id, owner); // S3-A2 : PUBLISHED exige un justificatif vérifié
         for (ListingStatus next : new ListingStatus[] {
                 ListingStatus.UNDER_REVIEW, ListingStatus.PUBLISHED, ListingStatus.SUSPENDED,
                 ListingStatus.UNDER_REVIEW, ListingStatus.ON_HOLD, ListingStatus.UNDER_REVIEW}) {
@@ -234,7 +241,9 @@ class OwnerListingIT extends IntegrationTestBase {
 
     @Test
     void changeStatus_renseignePublishedAtALaPremierePublication() {
-        UUID id = listing(TestUsers.create(jdbc), "UNDER_REVIEW");
+        UUID owner = TestUsers.create(jdbc);
+        UUID id = listing(owner, "UNDER_REVIEW");
+        verifiedProof(id, owner);
         service.changeStatus(id, ListingStatus.PUBLISHED);
         assertNotNull(jdbc.queryForObject("SELECT published_at FROM listing WHERE id = ?",
                 java.sql.Timestamp.class, id));

@@ -299,7 +299,7 @@ paths:
   /me/listings/{id}/proof:
     post:
       tags: [owner]
-      summary: Dépôt du justificatif (multipart, stockage chiffré)
+      summary: Dépôt du justificatif (multipart ; JPEG, PNG ou WEBP, 10 Mo maximum ; stockage chiffré ; un nouveau dépôt remplace le précédent). La vérification est asynchrone.
       parameters: [{$ref: '#/components/parameters/Id'}]
       requestBody:
         required: true
@@ -312,13 +312,19 @@ paths:
                 file: {type: string, format: binary}
                 documentType: {$ref: '#/components/schemas/ProofType'}
       responses:
-        '202': {description: Vérification lancée, content: {application/json: {schema: {$ref: '#/components/schemas/ProofStatus'}}}}
+        '202': {description: Vérification lancée (statut PENDING ; l'app interroge GET toutes les 3 secondes), content: {application/json: {schema: {$ref: '#/components/schemas/ProofStatus'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: INVALID_STATE (annonce encore en brouillon : la soumettre d'abord), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     get:
       tags: [owner]
-      summary: Statut de vérification
+      summary: Statut de vérification du dernier dépôt (ne contient jamais le fichier, son hash ni son emplacement)
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ProofStatus'}}}}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {description: NOT_FOUND (annonce inconnue ou aucun justificatif déposé), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /me/booking-requests:
     get:
       tags: [owner]

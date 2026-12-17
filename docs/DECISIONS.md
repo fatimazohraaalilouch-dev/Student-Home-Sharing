@@ -82,6 +82,11 @@ Décisions prises par Fza (Lot B) d'après les usages courants des applications 
 ### 2026-12-14 · S2-D3 (Asmae) : badges en mode sombre et ombre
 48. Badges sombres relevés à la pipette sur les 5 écrans sombres : fond `#1A2D34` (surface) pour ok/warn/danger/neutral, texte `#83DDCB` (ok), `#FFA6A6` (warn, danger), `#ADBDC4` (neutral). `done` non relevé (aucun écran sombre), valeurs estimées conservées. Ombre « 0/6/20 » : en sombre elle est quasi invisible (écart ≤ 2/255), la séparation vient de la bordure `#35515B` ; `elevation_card` reste à 6 dp.
 
+### 2026-12-15 · S3-A2 (Asmae) : dépôt du justificatif et publication
+N. Une annonce n'est publiée (UNDER_REVIEW vers PUBLISHED) que si son dernier justificatif est VERIFIED et que le risque est LOW ou MEDIUM ; justificatif à compléter, incohérent ou risque HIGH donne ON_HOLD (docs/06). Garde-fou : OwnerListingService.changeStatus refuse toute publication sans justificatif VERIFIED (422 PROOF_REQUIRED).
+N+1. Un nouveau dépôt REMPLACE le précédent (ligne et fichier chiffré supprimés, conservation repartie à 12 mois, décision 45) : ON_HOLD et SUSPENDED repassent en UNDER_REVIEW ; une annonce PUBLISHED reste en ligne jusqu'au résultat, puis passe SUSPENDED si le document est INCONSISTENT ou le risque HIGH (décision 46) ; « à compléter » la laisse en ligne.
+N+2. Vérification asynchrone : si le service intelligence est indisponible, le justificatif reste PENDING (3 essais, puis reprise planifiée chaque minute pendant 24 h) ; jamais de publication sans résultat. Fichiers JPEG, PNG ou WEBP de 10 Mo maximum, chiffrés en AES-256-GCM avec SHS_PROOF_KEY (obligatoire), sur un volume distinct de /media. Le résultat de risque est écrit dans trust_score (le calcul réel arrive avec S3-A3).
+
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
 avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).

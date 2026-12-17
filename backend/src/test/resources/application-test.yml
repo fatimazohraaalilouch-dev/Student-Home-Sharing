@@ -1,5 +1,9 @@
 # Profil "test" : s'ajoute à application.yml (ne le remplace pas).
 # La base vient de Testcontainers (@ServiceConnection).
-# Valeur factice : ce n'est pas un vrai secret.
+# Valeurs factices : ce ne sont pas de vrais secrets.
 shs:
   jwt-secret: test-secret-factice-0123456789-abcdefghij
+  proof-key: AKly86+F90iBxbXw9UzBbf8W0odWilFkucagXUGjQeI=
+  proof:
+    retry-delay-ms: 10        # essais rapprochés pour tester l'indisponibilité du service
+    sweep-delay-ms: 3600000   # la reprise planifiée ne doit pas s'exécuter pendant un test
