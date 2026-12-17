@@ -14,6 +14,8 @@
     <string name="error_not_found">Contenu introuvable.</string>
     <string name="error_booking_dates_conflict">Ces dates ne sont plus disponibles. Choisissez d\'autres dates.</string>
     <string name="error_booking_invalid_state">Cette réservation a déjà été mise à jour ou n\'est plus modifiable. Actualisez la liste.</string>
+    <string name="error_invalid_state">Cette action n\'est pas possible dans l\'état actuel.</string>
+    <string name="error_already_reported">Vous avez déjà signalé cette annonce.</string>
     <string name="error_consent_required">Votre autorisation est nécessaire pour utiliser cette fonction.</string>
     <string name="error_proof_required">Un justificatif est requis pour soumettre cette annonce.</string>
     <string name="error_copilot_rate_limit">Limite Copilot atteinte. Réessayez dans %1$d secondes.</string>

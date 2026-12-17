@@ -2,7 +2,7 @@
 <!-- Lot réservation (docs/05-navigation.mmd, vérifié sur les maquettes S2-C3).
      « Conflit de dates » n'est pas une destination : c'est un état de l'écran Demande (maquette).
      « Confirmer l'annulation » est une boîte de dialogue au-dessus de Mes réservations.
-     Les classes ma.shs.app.ui.booking.* sont à créer ; l'avis (Rédaction, Avis publié) reste hors S2-C3. -->
+     L'avis (Rédaction, Avis publié) vient de S3-B4 : docs/05-navigation.mmd, « Laisser un avis » depuis Mes réservations et le Détail. -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -44,6 +44,9 @@
         <action
             android:id="@+id/action_my_bookings_to_cancel"
             app:destination="@id/bookingCancelDialog" />
+        <action
+            android:id="@+id/action_my_bookings_to_review"
+            app:destination="@id/reviewFragment" />
     </fragment>
 
     <fragment
@@ -54,6 +57,9 @@
         <action
             android:id="@+id/action_detail_to_cancel"
             app:destination="@id/bookingCancelDialog" />
+        <action
+            android:id="@+id/action_detail_to_review"
+            app:destination="@id/reviewFragment" />
     </fragment>
 
     <!-- « Oui » comme « Garder » ramènent à Mes réservations (le code ferme le dialogue ; « Oui » recharge la liste) -->
@@ -63,4 +69,34 @@
         tools:layout="@layout/dialog_booking_cancel">
         <argument android:name="bookingId" app:argType="string" />
     </dialog>
+
+    <!-- Avis vérifié (S3-B4) : Rédaction, puis Avis publié qui la remplace (Retour ne ramène pas au formulaire) -->
+    <fragment
+        android:id="@+id/reviewFragment"
+        android:name="ma.shs.app.ui.feedback.ReviewFragment"
+        tools:layout="@layout/fragment_review">
+        <argument android:name="bookingId" app:argType="string" />
+        <action
+            android:id="@+id/action_review_to_published"
+            app:destination="@id/reviewPublishedFragment"
+            app:popUpTo="@id/reviewFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Les arguments viennent de la réponse du serveur et des dates du séjour (posés par le code avec un Bundle) -->
+    <fragment
+        android:id="@+id/reviewPublishedFragment"
+        android:name="ma.shs.app.ui.feedback.ReviewPublishedFragment"
+        tools:layout="@layout/fragment_review_published">
+        <argument android:name="rating" app:argType="integer" android:defaultValue="0" />
+        <argument android:name="comment" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="authorName" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="startDate" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <argument android:name="endDate" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+        <action
+            android:id="@+id/action_review_published_to_my_bookings"
+            app:destination="@id/myBookingsFragment"
+            app:popUpTo="@id/reviewPublishedFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
 </navigation>

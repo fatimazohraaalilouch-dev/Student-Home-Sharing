@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S3-B4 : signalement d'annonce et avis vérifié (préfixes report_ et review_). -->
+<resources>
+    <string name="report_title">الإبلاغ عن الإعلان</string>
+    <string name="report_close">إغلاق</string>
+    <string name="report_confidential">يبقى بلاغك سرياً.</string>
+    <string name="report_reason_duplicate">إعلان مكرر</string>
+    <string name="report_reason_suspicious_price">سعر مشبوه</string>
+    <string name="report_reason_fake_photos">صور مزيفة</string>
+    <string name="report_reason_payment_outside">دفع خارج المنصة</string>
+    <string name="report_reason_other">أخرى</string>
+    <string name="report_details_label">تفاصيل البلاغ</string>
+    <string name="report_details_hint">صف ما يقلقك (اختياري)</string>
+    <string name="report_details_helper">لا ترسل بيانات بنكية ولا وثائق هوية.</string>
+    <string name="report_submit">إرسال البلاغ</string>
+    <string name="report_open">الإبلاغ عن هذا الإعلان</string>
+    <string name="report_error_own_listing">لا يمكنك الإبلاغ عن إعلانك الخاص.</string>
+    <string name="report_done_title">شكراً لك على يقظتك</string>
+    <string name="report_done_sent">تم إرسال بلاغك بنجاح.</string>
+    <string name="report_done_body">السبب: %1$s
+سيراجع فريقنا هذا الإعلان. لا يلزمك فعل أي شيء آخر.</string>
+    <string name="report_done_tip_payment">أبقِ مدفوعاتك على المنصة.</string>
+    <string name="report_done_tip_body">البلاغ وحده لا يثبت وجود احتيال.</string>
+    <string name="report_done_back">العودة إلى الإعلان</string>
+    <string name="review_title">رأيك مهم</string>
+    <string name="review_verified">تقييم موثّق</string>
+    <string name="review_only_completed">مخصص للإقامات المنتهية</string>
+    <string name="review_stay_done">إقامة منتهية · %1$s</string>
+    <string name="review_question">كيف كانت إقامتك؟</string>
+    <string name="review_star_description">%1$d من 5</string>
+    <string name="review_rating_none">المس نجمة للتقييم</string>
+    <string name="review_rating_value">%1$d / 5 · %2$s</string>
+    <string name="review_rating_1">مخيّب</string>
+    <string name="review_rating_2">متوسط</string>
+    <string name="review_rating_3">مقبول</string>
+    <string name="review_rating_4">جيد جداً</string>
+    <string name="review_rating_5">ممتاز</string>
+    <string name="review_rating_missing">اختر تقييماً من 1 إلى 5.</string>
+    <string name="review_comment_label">تعليقك</string>
+    <string name="review_comment_hint">حدثنا عن إقامتك (اختياري)</string>
+    <string name="review_comment_helper">صف تجربتك دون مشاركة بيانات شخصية.</string>
+    <string name="review_publish">نشر تقييمي</string>
+    <string name="review_public_note">سيكون تقييمك علنياً ومرتبطاً بهذه الإقامة الموثّقة.</string>
+    <string name="review_not_eligible">لا يمكن كتابة تقييم موثّق إلا بعد إقامة منتهية، ومرة واحدة فقط.</string>
+    <string name="review_retry">إعادة المحاولة</string>
+    <string name="review_published_title">شكراً على تقييمك</string>
+    <string name="review_published_headline">تم نشر تقييمك</string>
+    <string name="review_published_body">أنت تساعد الطلاب القادمين على اختيار سكنهم.</string>
+    <string name="review_published_meta">%1$s · إقامة من %2$s إلى %3$s</string>
+    <string name="review_published_stay">إقامة من %1$s إلى %2$s</string>
+    <string name="review_published_rating">%1$d / 5</string>
+    <string name="review_published_back">العودة إلى السجل</string>
+</resources>

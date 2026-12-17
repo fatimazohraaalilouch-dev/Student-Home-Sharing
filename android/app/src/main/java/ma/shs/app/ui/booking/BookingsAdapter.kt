@@ -15,10 +15,11 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Cartes de « Mes réservations ». Demandée : suivi + annulation ; autres statuts : détails seulement. */
+/** Cartes de « Mes réservations ». Demandée : suivi + annulation ; séjour terminé éligible : « Laisser un avis » ; autres statuts : détails seulement. */
 class BookingsAdapter(
     private val onOpen: (BookingDto) -> Unit,
-    private val onCancel: (BookingDto) -> Unit
+    private val onCancel: (BookingDto) -> Unit,
+    private val onReview: (BookingDto) -> Unit = {}
 ) : ListAdapter<BookingDto, BookingsAdapter.Holder>(Diff) {
 
     class Holder(val binding: ItemBookingBinding) : RecyclerView.ViewHolder(binding.root)
@@ -60,8 +61,16 @@ class BookingsAdapter(
         statusLine?.let { b.tvStatusLine.setText(it) }
 
         val requested = status == BookingStatus.REQUESTED
-        b.btnPrimary.setText(if (requested) R.string.booking_action_follow else R.string.booking_action_details)
-        b.btnPrimary.setOnClickListener { onOpen(booking) }
+        // Maquette « Historique » : le bouton principal d'un séjour terminé éligible est « Laisser un avis »
+        val reviewable = status == BookingStatus.COMPLETED && booking.canReview == true
+        b.btnPrimary.setText(
+            when {
+                reviewable -> R.string.booking_action_review
+                requested -> R.string.booking_action_follow
+                else -> R.string.booking_action_details
+            }
+        )
+        b.btnPrimary.setOnClickListener { if (reviewable) onReview(booking) else onOpen(booking) }
         b.btnCancel.isVisible = requested
         b.btnCancel.setOnClickListener { onCancel(booking) }
     }
