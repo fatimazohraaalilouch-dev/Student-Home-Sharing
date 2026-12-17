@@ -101,6 +101,14 @@ avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200
 Les modèles récents (3.x flash, 4) renvoient parfois 503 (forte demande) et
 `gemini-2.5-flash` est retiré pour les nouveaux comptes : le `llm_client` doit
 gérer retry et bascule. Plan B : Groq ou Mistral.
+### 2026-12-17 · S3-B2 : avis vérifiés et signalements
+R1. Un avis n'est accepté que sur une réservation COMPLETED du locataire connecté, une seule fois par réservation (contrainte UNIQUE, réservation verrouillée pendant l'écriture). Sinon 422 `INVALID_STATE` (statut ou avis déjà publié) ; réservation d'un autre locataire ou inconnue : 404, pour ne pas révéler son existence.
+R2. `rating_avg` et `review_count` de l'annonce sont recalculés depuis la table `review` à chaque avis (jamais d'incrément) : moyenne arrondie à 2 décimales, 0 sans avis.
+R3. L'auteur d'un avis n'apparaît que sous la forme « Prénom N. » (prénom + initiale du dernier mot du nom) : ni nom complet, ni e-mail, ni identifiant (loi 09-08, minimisation).
+R4. `GET /listings/{id}/reviews` : annonces PUBLISHED seulement (404 sinon), du plus récent au plus ancien, 20 par page par défaut, 50 au maximum.
+R5. Signalement : annonces PUBLISHED seulement (404 sinon), refusé sur sa propre annonce (403), un par utilisateur et par annonce ; le deuxième reçoit 409 `ALREADY_REPORTED` (code ajouté au contrat). Aucun effet automatique sur l'annonce : la modération (seuil de suspension, décision 46) reste à brancher.
+R6. Le contrat prévoit 422 pour l'avis ; on garde 422 `INVALID_STATE` ici, alors que les autres routes utilisent 409 pour le même code : à harmoniser plus tard si l'équipe le souhaite.
+
 ## Points ouverts
 - Fournisseur du LLM externe (non précisé).
 - Couleurs de badges en mode sombre (à relever sur les 5 écrans sombres).

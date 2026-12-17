@@ -173,9 +173,10 @@ paths:
       parameters:
         - {$ref: '#/components/parameters/Id'}
         - {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
-        - {name: size, in: query, schema: {type: integer, default: 20}}
+        - {name: size, in: query, schema: {type: integer, default: 20, maximum: 50}}
       responses:
-        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Review'}}}}}
+        '200': {description: 'OK, du plus récent au plus ancien ; auteur sous la forme « Prénom N. »', content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Review'}}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
   /listings/{id}/reports:
     post:
       tags: [tenant]
@@ -185,6 +186,9 @@ paths:
       responses:
         '201': {description: Signalement enregistré}
         '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: ALREADY_REPORTED (annonce déjà signalée par cet utilisateur), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /favorites:
     get:
       tags: [tenant]
@@ -395,7 +399,9 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewRequest'}}}}
       responses:
         '201': {description: Publié, content: {application/json: {schema: {$ref: '#/components/schemas/Review'}}}}
-        '422': {description: Règle métier non remplie, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {description: 'INVALID_STATE (séjour non terminé ou avis déjà publié)', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /conversations:
     get:
       tags: [messaging]
@@ -522,7 +528,7 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE, INVALID_STATE, LISTING_HAS_UPCOMING_BOOKING, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, SERVER_ERROR]}
+        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE, INVALID_STATE, LISTING_HAS_UPCOMING_BOOKING, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, ALREADY_REPORTED, SERVER_ERROR]}
         message: {type: string}
         details: {type: object, additionalProperties: true, description: 'Par champ pour VALIDATION_ERROR ; retryAfterSeconds pour COPILOT_RATE_LIMIT'}
     Space: {type: string, enum: [TENANT, OWNER]}
