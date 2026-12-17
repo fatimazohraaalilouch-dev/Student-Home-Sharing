@@ -541,7 +541,7 @@ components:
     TrustLevel: {type: string, enum: [LOW, MEDIUM, HIGH]}
     ConsentScope: {type: string, enum: [CONVERSATION_ANALYSIS, AUTO_SUGGESTIONS]}
     NotificationKey: {type: string, enum: [messages, booking_updates, listing_updates, copilot_tips, news], description: 'Valeurs par défaut quand aucune ligne n''existe : copilot_tips et news désactivées, les trois autres activées'}
-    MessageFlag: {type: string, enum: [DEPOSIT_BEFORE_VISIT, PAYMENT_OFF_PLATFORM, PRESSURE, PRICE_CHANGE]}
+    MessageFlag: {type: string, enum: [DEPOSIT_BEFORE_VISIT, PAYMENT_OFF_PLATFORM, PRESSURE, PRICE_CHANGE], description: 'Signal d''alerte calculé par des règles explicites à l''envoi du message (jamais par un LLM). Un signal est une alerte à vérifier, pas une conclusion.'}
     AmenityCode: {type: string, enum: [WIFI, HOT_WATER, KITCHEN, WASHER, DESK, AIR_CONDITIONING]}
     AuthTokens:
       type: object
