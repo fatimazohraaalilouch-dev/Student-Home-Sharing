@@ -39,6 +39,13 @@ public class OwnerListingService {
         this.cards = cards;
         this.storage = storage;
     }
+    
+    private boolean hasVerifiedProof(UUID listingId) {
+        Boolean found = jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM owner_proof WHERE listing_id = :id AND status = 'VERIFIED')",
+                Map.of("id", listingId), Boolean.class);
+        return Boolean.TRUE.equals(found);
+    }
 
     /** GET /me/listings : toutes mes annonces, toutes étapes confondues, la plus récente d'abord. */
     @Transactional(readOnly = true)
@@ -135,6 +142,14 @@ public class OwnerListingService {
         ListingStatus current = rows.get(0);
         if (!current.canTransitionTo(next)) {
             throw invalidState("Transition interdite : " + current + " vers " + next);
+        }
+        // S3-A2 : publier exige un justificatif VERIFIED (docs/06 : un justificatif à compléter ou
+        // incohérent met l'annonce en ON_HOLD). PUBLISHED vers PUBLISHED (modification d'une annonce déjà
+        // publiée) n'est pas une publication. Ce contrôle vient APRÈS celui de la transition : une
+        // transition interdite reste un 409 INVALID_STATE.
+        if (next == ListingStatus.PUBLISHED && current != ListingStatus.PUBLISHED && !hasVerifiedProof(listingId)) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "PROOF_REQUIRED",
+                    "Un justificatif vérifié est requis pour publier l'annonce");
         }
         String publishedAt = next == ListingStatus.PUBLISHED ? ", published_at = COALESCE(published_at, now())" : "";
         jdbc.update("UPDATE listing SET status = :next, updated_at = now()" + publishedAt + " WHERE id = :id",

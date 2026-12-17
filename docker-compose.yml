@@ -33,10 +33,15 @@ services:
       SHS_JWT_SECRET: ${SHS_JWT_SECRET}
       # Photos des annonces (S2-A2) : volume persistant
       SHS_MEDIA_DIR: /data/media
+      # Justificatifs (S3-A2) : fichiers chiffrés sur un volume à part.
+      # La valeur par défaut est une clé de DÉVELOPPEMENT : en production, définir SHS_PROOF_KEY (openssl rand -base64 32).
+      SHS_PROOF_DIR: /data/proofs
+      SHS_PROOF_KEY: ${SHS_PROOF_KEY:-XJCgChdcbHGUK6YiV8fc/kblpvAT7qHIRsrKw6sVuDs=}
       # Développement : charge aussi le jeu d'annonces de démonstration (db/seed, S2-B1)
       SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
-    volumes: [mediadata:/data/media]
+    volumes: [mediadata:/data/media, proofdata:/data/proofs]
     ports: ["8080:8080"]
 volumes:
   dbdata:
   mediadata:
+  proofdata:
