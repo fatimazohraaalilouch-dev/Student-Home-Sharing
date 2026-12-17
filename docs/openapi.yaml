@@ -391,6 +391,9 @@ paths:
       summary: Liste des conversations
       responses:
         '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Conversation'}}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /listings/{id}/conversations:
     post:
       tags: [messaging]
@@ -398,6 +401,9 @@ paths:
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Conversation'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /conversations/{id}/messages:
     get:
       tags: [messaging]
@@ -405,22 +411,32 @@ paths:
       parameters:
         - {$ref: '#/components/parameters/Id'}
         - {name: cursor, in: query, schema: {type: string}}
-        - {name: size, in: query, schema: {type: integer, default: 30}}
+        - {name: size, in: query, description: Taille de page (30 par défaut, 100 maximum), schema: {type: integer, minimum: 1, maximum: 100, default: 30}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/MessagePage'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
     post:
       tags: [messaging]
       summary: Envoyer un message
       parameters: [{$ref: '#/components/parameters/Id'}]
-      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [content], properties: {content: {type: string}}}}}}
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [content], properties: {content: {type: string, maxLength: 2000}}}}}}
       responses:
         '201': {description: Envoyé, content: {application/json: {schema: {$ref: '#/components/schemas/Message'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /conversations/{id}/read:
     post:
       tags: [messaging]
       summary: Marquer comme lu
       parameters: [{$ref: '#/components/parameters/Id'}]
-      responses: {'204': {description: OK}}
+      responses:
+        '204': {description: OK}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /copilot/consents:
     get:
       tags: [copilot]
@@ -610,11 +626,11 @@ components:
         type: {$ref: '#/components/schemas/ListingType'}
         priceMonthly: {type: number}
         city: {type: string}
-        distanceKm: {type: number}
-        coverUrl: {type: string}
+        distanceKm: {type: number, nullable: true}
+        coverUrl: {type: string, nullable: true}
         status: {$ref: '#/components/schemas/ListingStatus'}
-        proofStatus: {$ref: '#/components/schemas/ProofState'}
-        riskLevel: {$ref: '#/components/schemas/TrustLevel'}
+        proofStatus: {type: string, nullable: true, enum: [PENDING, VERIFIED, TO_COMPLETE, INCONSISTENT, null]}
+        riskLevel: {type: string, nullable: true, enum: [LOW, MEDIUM, HIGH, null]}
         compatibilityPercent: {type: integer, minimum: 0, maximum: 100}
         rank: {type: integer}
         ratingAvg: {type: number}
@@ -713,7 +729,7 @@ components:
       properties:
         id: {type: string, format: uuid}
         listing: {$ref: '#/components/schemas/ListingCard'}
-        lastMessageAt: {type: string, format: date-time}
+        lastMessageAt: {type: string, format: date-time, description: 'Date du dernier message ; pour une conversation sans message, vaut la date de création de la conversation.'}
         unreadCount: {type: integer}
         typicalReplyHours: {type: integer, nullable: true}
     Message:
