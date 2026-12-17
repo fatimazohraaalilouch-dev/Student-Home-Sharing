@@ -29,7 +29,9 @@ class ListingCards {
                     + "(SELECT op.status FROM owner_proof op WHERE op.listing_id = l.id "
                     + "ORDER BY op.submitted_at DESC LIMIT 1) AS proof_status, "
                     + "(SELECT ts.level FROM trust_score ts WHERE ts.listing_id = l.id "
-                    + "ORDER BY ts.computed_at DESC LIMIT 1) AS risk_level";
+                    + "ORDER BY ts.computed_at DESC LIMIT 1) AS risk_level, "
+                    + "round(ST_Y(l.location::geometry)::numeric, 3) AS latitude, "
+                    + "round(ST_X(l.location::geometry)::numeric, 3) AS longitude";
 
     /**
      * Condition SQL : le dernier indice de risque n'est pas HIGH (une annonce sans indice passe).
@@ -82,7 +84,9 @@ class ListingCards {
                 PROVISIONAL_COMPATIBILITY,
                 rank,
                 rs.getBigDecimal("rating_avg"),
-                rs.getInt("review_count"));
+                rs.getInt("review_count"),
+                rs.getBigDecimal("latitude"),
+                rs.getBigDecimal("longitude"));
     }
 
     /** Même carte avec le score de compatibilité et le rang calculés. */
@@ -90,6 +94,6 @@ class ListingCards {
         return new ListingCardDto(
                 c.id(), c.title(), c.type(), c.priceMonthly(), c.city(), c.distanceKm(), c.coverUrl(),
                 c.status(), c.proofStatus(), c.riskLevel(), compatibilityPercent, rank, c.ratingAvg(),
-                c.reviewCount());
+                c.reviewCount(), c.latitude(), c.longitude());
     }
 }

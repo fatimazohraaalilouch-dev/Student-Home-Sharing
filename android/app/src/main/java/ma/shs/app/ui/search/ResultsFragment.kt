@@ -18,7 +18,7 @@ import ma.shs.app.ui.common.applyStatusBarInset
 import ma.shs.app.ui.common.collectWhenStarted
 import ma.shs.app.ui.listing.ListingDetailViewModel
 
-/** Résultats : liste classée. Le bouton Carte arrive avec S3-B3. */
+/** Résultats : liste classée, avec accès à la carte. Un critère assoupli par le serveur ouvre Alternatives proches. */
 @AndroidEntryPoint
 class ResultsFragment : Fragment(R.layout.fragment_results) {
 
@@ -56,6 +56,8 @@ class ResultsFragment : Fragment(R.layout.fragment_results) {
         binding.chipSort.isChecked = true
         binding.chipSort.isCheckable = false
         binding.chipFilters.isCheckable = false
+        binding.chipMap.isCheckable = false
+        binding.chipMap.setOnClickListener { findNavController().navigate(R.id.action_results_to_map) }
         val openFilters = View.OnClickListener { findNavController().navigate(R.id.action_results_to_filters) }
         binding.chipSort.setOnClickListener(openFilters)
         binding.chipFilters.setOnClickListener(openFilters)
@@ -67,6 +69,11 @@ class ResultsFragment : Fragment(R.layout.fragment_results) {
             box.root.isVisible = state is UiState.Error
             when (state) {
                 is UiState.Content -> {
+                    // Critère assoupli par le serveur (ex. : relance après « Réessayer ») : écran dédié
+                    if (state.data.relaxed != null) {
+                        findNavController().navigate(R.id.action_results_to_alternatives)
+                        return@collectWhenStarted
+                    }
                     adapter.submitList(state.data.items)
                     binding.tvCount.text =
                         resources.getQuantityString(R.plurals.search_results_count, state.data.total, state.data.total)

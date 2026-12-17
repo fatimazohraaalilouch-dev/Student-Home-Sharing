@@ -109,6 +109,14 @@ R4. `GET /listings/{id}/reviews` : annonces PUBLISHED seulement (404 sinon), du 
 R5. Signalement : annonces PUBLISHED seulement (404 sinon), refusé sur sa propre annonce (403), un par utilisateur et par annonce ; le deuxième reçoit 409 `ALREADY_REPORTED` (code ajouté au contrat). Aucun effet automatique sur l'annonce : la modération (seuil de suspension, décision 46) reste à brancher.
 R6. Le contrat prévoit 422 pour l'avis ; on garde 422 `INVALID_STATE` ici, alors que les autres routes utilisent 409 pour le même code : à harmoniser plus tard si l'équipe le souhaite.
 
+### 2026-12-17 · S3-B3 : carte, alternatives proches, points forts
+C1. `ListingCard` porte `latitude` et `longitude`, ARRONDIES à 3 décimales (environ 100 m) : la carte place l'annonce dans son quartier sans publier l'adresse exacte (« Votre adresse exacte n'est pas publiée »). Nulles si l'annonce n'a pas de position.
+C2. La carte charge `GET /listings/search?bbox=…` 400 ms après la fin du déplacement (un seul appel par geste, l'appel précédent est annulé), 50 annonces au maximum, avec les critères actifs sauf la distance (l'emprise la remplace). Si le serveur a assoupli un critère pour cette emprise, la carte n'affiche rien plutôt que des logements hors budget.
+C3. Tuiles OpenStreetMap (Mapnik) avec l'attribution « © OpenStreetMap contributors » dessinée par osmdroid (CopyrightOverlay), nom d'application envoyé aux serveurs de tuiles.
+C4. La position de l'utilisateur n'est jamais demandée au démarrage : seulement quand il touche « Ma position », après l'écran d'explication « Autorisation · Localisation ». Le suivi est coupé dès que l'écran quitte le premier plan ; un refus laisse la carte utilisable.
+C5. Alternatives proches : quand `relaxed` vaut BUDGET ou DISTANCE, l'écran s'ouvre à la place de Résultats, avec un bandeau, les nouvelles limites (+10 % de budget, +50 % de rayon) et un bouton « Modifier ». Les critères de l'utilisateur ne sont jamais modifiés à sa place. Explorer ne recommande pas ces annonces.
+C6. Détail : les points forts et de vigilance viennent de `GET /listings/{id}/match` (3 au maximum chacun, en français pour l'instant, décision N+8) ; si le service de classement est arrêté, ils sont simplement absents.
+
 ## Points ouverts
 - Fournisseur du LLM externe (non précisé).
 - Couleurs de badges en mode sombre (à relever sur les 5 écrans sombres).

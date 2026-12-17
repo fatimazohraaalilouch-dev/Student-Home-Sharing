@@ -8,4 +8,5 @@
     <dimen name="skeleton_line_height">14dp</dimen>
     <dimen name="skeleton_line_short">120dp</dimen>
     <dimen name="skeleton_radius">8dp</dimen>
+    <dimen name="map_preview_photo">88dp</dimen>
 </resources>

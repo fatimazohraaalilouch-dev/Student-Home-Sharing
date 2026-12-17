@@ -26,7 +26,12 @@ import ma.shs.app.data.listing.ListingRepository
 import javax.inject.Inject
 
 /** Résultats déjà chargés. [total] compte toutes les pages ; [items] seulement celles reçues. */
-data class SearchContent(val items: List<ListingCardUi>, val total: Int) {
+data class SearchContent(
+    val items: List<ListingCardUi>,
+    val total: Int,
+    /** BUDGET ou DISTANCE si le serveur a assoupli ce critère faute de résultat ; nul sinon. */
+    val relaxed: String? = null
+) {
     val hasMore: Boolean get() = items.size < total
 }
 
@@ -91,7 +96,7 @@ class SearchViewModel @Inject constructor(
             _state.value = try {
                 val page = repository.search(_filters.value, 0)
                 if (page.items.isEmpty()) UiState.Empty
-                else UiState.Content(SearchContent(withFavorites(page.items), page.total))
+                else UiState.Content(SearchContent(withFavorites(page.items), page.total, page.relaxed))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -113,7 +118,8 @@ class SearchViewModel @Inject constructor(
                     UiState.Content(
                         SearchContent(
                             items = (latest.items + withFavorites(page.items)).distinctBy { it.id },
-                            total = page.total
+                            total = page.total,
+                            relaxed = latest.relaxed
                         )
                     )
                 }

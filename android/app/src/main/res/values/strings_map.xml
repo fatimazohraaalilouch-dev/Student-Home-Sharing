@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carte, Alternatives proches et points forts du classement (S3-B3). Préfixes map_, alt_, listing_match_. -->
+<resources>
+    <string name="search_chip_map">Carte</string>
+
+    <string name="map_title">Autour de votre campus</string>
+    <string name="map_selection">%1$d / %2$d · Sélection : %3$s MAD</string>
+    <string name="map_empty">Aucune annonce dans cette zone. Déplacez la carte ou modifiez vos filtres.</string>
+    <string name="map_load_error">Impossible de charger les annonces de cette zone.</string>
+    <string name="map_my_location">Ma position</string>
+    <string name="map_location_denied">Position non autorisée : la carte reste utilisable.</string>
+    <string name="map_preview_meta">%1$d %% compatible</string>
+    <string name="map_preview_meta_distance">%1$d %% compatible · %2$s km</string>
+    <string name="map_listing_open">Voir l\'annonce</string>
+
+    <string name="alt_title">Des alternatives proches</string>
+    <string name="alt_banner_budget_title">Aucun résultat dans votre budget, voici des alternatives proches</string>
+    <string name="alt_banner_budget_body">Budget demandé : %1$s MAD / mois\nLes propositions ci-dessous dépassent ce montant.</string>
+    <string name="alt_banner_distance_title">Aucun résultat dans votre rayon, voici des logements un peu plus loin</string>
+    <string name="alt_banner_distance_body">Rayon demandé : %1$s km du campus\nLes propositions ci-dessous sont plus éloignées, avec un budget aussi élargi de 10 %%.</string>
+    <string name="alt_chip_budget">Jusqu\'à %1$s MAD</string>
+    <string name="alt_chip_distance">Jusqu\'à %1$s km</string>
+    <string name="alt_edit">Modifier</string>
+    <string name="alt_footer">Votre budget ne change pas sans votre accord.</string>
+
+    <string name="listing_match_strengths">Points forts</string>
+    <string name="listing_match_cautions">Points de vigilance</string>
+</resources>

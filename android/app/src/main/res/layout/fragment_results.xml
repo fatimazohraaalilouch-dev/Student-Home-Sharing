@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Résultats (maquette « Tenant · Résultats · Classement »). Le bouton Carte arrive avec S3-B3. -->
+<!-- Résultats (maquette « Tenant · Résultats · Classement »). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
@@ -52,6 +52,12 @@
                 style="@style/Widget.Shs.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_map"
+                style="@style/Widget.Shs.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/search_chip_map" />
 
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>

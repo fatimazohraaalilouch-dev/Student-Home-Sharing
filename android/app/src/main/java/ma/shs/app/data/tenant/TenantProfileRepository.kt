@@ -13,12 +13,24 @@ import javax.inject.Inject
 interface TenantProfileRepository {
     suspend fun establishments(): List<EstablishmentUi>
     suspend fun save(draft: TenantProfileDraft, language: String)
+
+    /** Position de l'établissement du profil, pour centrer la carte ; nulle si le profil n'est pas encore rempli. */
+    suspend fun campusPoint(): CampusPoint? = null
 }
+
+/** Établissement du profil : nom et position. */
+data class CampusPoint(val name: String, val latitude: Double, val longitude: Double)
 
 class RemoteTenantProfileRepository @Inject constructor(private val api: TenantApi) : TenantProfileRepository {
 
     override suspend fun establishments() = api.establishments().map {
         EstablishmentUi(it.id, it.name, listOfNotNull(it.universityName, it.city).joinToString(" · "))
+    }
+
+    override suspend fun campusPoint(): CampusPoint? {
+        val profile = api.profile()
+        val e = api.establishments().firstOrNull { it.id == profile.establishmentId } ?: return null
+        return CampusPoint(e.name, e.latitude, e.longitude)
     }
 
     override suspend fun save(draft: TenantProfileDraft, language: String) {
