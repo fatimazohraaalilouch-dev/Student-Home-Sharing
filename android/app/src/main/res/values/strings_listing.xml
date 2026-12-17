@@ -1,4 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lot listing : préfixe listing_ -->
 <resources>
+    <!-- S2-B4 : Détail de l'annonce et Favoris -->
+    <string name="listing_detail_verified_note">Autorisation de louer vérifiée automatiquement. Ce contrôle ne garantit ni la qualité ni la sécurité.</string>
+    <string name="listing_detail_price">%1$s MAD / mois</string>
+    <string name="listing_detail_surface">%1$d m²</string>
+    <string name="listing_detail_furnished">Meublé</string>
+    <string name="listing_detail_compat">%1$d %% compatible avec vous</string>
+    <string name="listing_detail_compat_note">Selon vos priorités · Ne mesure pas le risque.</string>
+    <string name="listing_detail_risk_low">Signal de risque faible</string>
+    <string name="listing_detail_risk_medium">Signal de risque moyen</string>
+    <string name="listing_detail_risk_high">Signal de risque élevé</string>
+    <string name="listing_detail_risk_note">Un signal de risque, pas une garantie. Visitez le logement et gardez vos paiements sur la plateforme.</string>
+    <string name="listing_detail_about">À propos du logement</string>
+    <string name="listing_detail_amenities">Tout pour votre quotidien</string>
+    <string name="listing_detail_distance">À %1$s km de votre campus</string>
+    <string name="listing_detail_distance_note">Adresse exacte communiquée après confirmation.</string>
+    <string name="listing_detail_contact">Contacter</string>
+    <string name="listing_detail_book">Réserver</string>
+    <string name="listing_detail_soon">Bientôt disponible</string>
+    <string name="listing_detail_not_found">Cette annonce n\'est plus disponible.</string>
+    <plurals name="listing_detail_photo_count">
+        <item quantity="one">%1$d / %2$d photo</item>
+        <item quantity="other">%1$d / %2$d photos</item>
+    </plurals>
+    <string name="favorites_title">Vos favoris</string>
+    <string name="favorites_subtitle_empty">Retrouvez ici les logements qui vous plaisent.</string>
+    <plurals name="favorites_subtitle">
+        <item quantity="one">%1$d logement enregistré · Prêt à comparer</item>
+        <item quantity="other">%1$d logements enregistrés · Prêts à comparer</item>
+    </plurals>
+    <string name="favorites_empty_title">Vos coups de cœur arrivent.</string>
+    <string name="favorites_empty_body">Touchez le cœur d\'une annonce pour la retrouver ici et comparer vos options.</string>
+    <string name="favorites_empty_cta">Explorer les logements</string>
+    <string name="favorites_tip_title">Un logement vous plaît ?</string>
+    <string name="favorites_tip_body">Enregistrez-le avant de contacter le propriétaire. Vos favoris restent privés.</string>
+    <string name="favorites_footer">Les disponibilités et les prix peuvent évoluer.</string>
 </resources>

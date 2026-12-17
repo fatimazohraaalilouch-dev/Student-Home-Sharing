@@ -136,4 +136,16 @@
         <item quantity="one">Afficher le logement</item>
         <item quantity="other">Afficher les %1$d logements</item>
     </plurals>
+
+    <!-- S2-B4 : recherche branchée à l'API -->
+    <string name="search_filters_apply_unknown">Afficher les logements</string>
+    <string name="search_error_retry">Réessayer</string>
+    <string name="search_error_network">Pas de connexion. Vérifiez votre réseau puis réessayez.</string>
+    <string name="search_error_server">Le serveur ne répond pas pour le moment. Réessayez dans un instant.</string>
+    <string name="search_error_session">Votre session a expiré. Reconnectez-vous pour continuer.</string>
+    <string name="search_error_needs_campus">Choisissez d\'abord votre établissement dans Profil pour filtrer par distance.</string>
+    <string name="search_error_generic">Ces critères ne sont pas valides. Modifiez-les puis réessayez.</string>
+    <string name="search_explore_empty">Aucun logement ne correspond à vos critères pour l\'instant.</string>
+    <string name="search_favorite_error">Impossible de mettre à jour vos favoris. Réessayez.</string>
+    <string name="search_listing_compat">%1$d %% compatible</string>
 </resources>

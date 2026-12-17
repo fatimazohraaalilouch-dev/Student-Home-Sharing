@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot listing : préfixes listing_ et favorites_ -->
+<resources>
+    <!-- S2-B4: listing detail and favorites -->
+    <string name="listing_detail_verified_note">Rental authorization checked automatically. This check does not guarantee quality or safety.</string>
+    <string name="listing_detail_price">%1$s MAD / month</string>
+    <string name="listing_detail_surface">%1$d m²</string>
+    <string name="listing_detail_furnished">Furnished</string>
+    <string name="listing_detail_compat">%1$d %% match for you</string>
+    <string name="listing_detail_compat_note">Based on your priorities · Does not measure risk.</string>
+    <string name="listing_detail_risk_low">Low risk signal</string>
+    <string name="listing_detail_risk_medium">Medium risk signal</string>
+    <string name="listing_detail_risk_high">High risk signal</string>
+    <string name="listing_detail_risk_note">A risk signal, not a guarantee. Visit the home and keep your payments on the platform.</string>
+    <string name="listing_detail_about">About this home</string>
+    <string name="listing_detail_amenities">Everything for daily life</string>
+    <string name="listing_detail_distance">%1$s km from your campus</string>
+    <string name="listing_detail_distance_note">Exact address shared after confirmation.</string>
+    <string name="listing_detail_contact">Contact</string>
+    <string name="listing_detail_book">Book</string>
+    <string name="listing_detail_soon">Coming soon</string>
+    <string name="listing_detail_not_found">This listing is no longer available.</string>
+    <plurals name="listing_detail_photo_count">
+        <item quantity="one">%1$d / %2$d photo</item>
+        <item quantity="other">%1$d / %2$d photos</item>
+    </plurals>
+    <string name="favorites_title">Your favorites</string>
+    <string name="favorites_subtitle_empty">Find the homes you like here.</string>
+    <plurals name="favorites_subtitle">
+        <item quantity="one">%1$d saved home · Ready to compare</item>
+        <item quantity="other">%1$d saved homes · Ready to compare</item>
+    </plurals>
+    <string name="favorites_empty_title">Your favorites will show up here.</string>
+    <string name="favorites_empty_body">Tap the heart on a listing to find it here and compare your options.</string>
+    <string name="favorites_empty_cta">Explore homes</string>
+    <string name="favorites_tip_title">Like a home?</string>
+    <string name="favorites_tip_body">Save it before contacting the owner. Your favorites stay private.</string>
+    <string name="favorites_footer">Availability and prices may change.</string>
+</resources>

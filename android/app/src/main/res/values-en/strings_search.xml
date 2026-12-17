@@ -128,4 +128,16 @@
         <item quantity="one">Show the home</item>
         <item quantity="other">Show %1$d homes</item>
     </plurals>
+
+    <!-- S2-B4: search wired to the API -->
+    <string name="search_filters_apply_unknown">Show homes</string>
+    <string name="search_error_retry">Try again</string>
+    <string name="search_error_network">No connection. Check your network and try again.</string>
+    <string name="search_error_server">The server is not responding right now. Try again in a moment.</string>
+    <string name="search_error_session">Your session has expired. Sign in again to continue.</string>
+    <string name="search_error_needs_campus">Choose your institution in Profile first to filter by distance.</string>
+    <string name="search_error_generic">These criteria are not valid. Change them and try again.</string>
+    <string name="search_explore_empty">No homes match your criteria for now.</string>
+    <string name="search_favorite_error">Could not update your favorites. Try again.</string>
+    <string name="search_listing_compat">%1$d %% compatible</string>
 </resources>

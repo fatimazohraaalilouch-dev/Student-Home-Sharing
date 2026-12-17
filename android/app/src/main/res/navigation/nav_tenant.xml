@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lot recherche : Explorer, Filtres, Chargement, Résultats, Aucun résultat, Favoris, Profil (docs/05-navigation.mmd).
-     Carte, Détail annonce et Signalement arrivent avec S2-B4 et S3. -->
+     Carte et Signalement arrivent avec S3. -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -20,6 +20,9 @@
         <action
             android:id="@+id/action_explore_to_copilot"
             app:destination="@id/nav_copilot" />
+        <action
+            android:id="@+id/action_explore_to_detail"
+            app:destination="@id/listingDetailFragment" />
     </fragment>
 
     <!-- « Afficher les logements » : on repart d'Explorer, pour ne pas empiler plusieurs Résultats -->
@@ -56,6 +59,14 @@
         <action
             android:id="@+id/action_results_to_filters"
             app:destination="@id/filtersDialog" />
+        <action
+            android:id="@+id/action_results_to_detail"
+            app:destination="@id/listingDetailFragment" />
+        <action
+            android:id="@+id/action_results_to_empty"
+            app:destination="@id/noResultsFragment"
+            app:popUpTo="@id/resultsFragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
@@ -74,11 +85,29 @@
             app:destination="@id/nav_copilot" />
     </fragment>
 
-    <!-- Provisoires : Favoris (S2-B4), Profil locataire (hors S2-B3) -->
+    <!-- Détail de l'annonce : l'identifiant de l'annonce arrive en argument -->
+    <fragment
+        android:id="@+id/listingDetailFragment"
+        android:name="ma.shs.app.ui.listing.ListingDetailFragment"
+        tools:layout="@layout/fragment_listing_detail">
+        <argument
+            android:name="listingId"
+            app:argType="string" />
+    </fragment>
+
     <fragment
         android:id="@+id/favoritesFragment"
-        android:name="ma.shs.app.ui.PlaceholderFragment"
-        tools:layout="@layout/fragment_placeholder" />
+        android:name="ma.shs.app.ui.listing.FavoritesFragment"
+        tools:layout="@layout/fragment_favorites">
+        <action
+            android:id="@+id/action_favorites_to_detail"
+            app:destination="@id/listingDetailFragment" />
+        <action
+            android:id="@+id/action_favorites_to_explore"
+            app:destination="@id/exploreFragment"
+            app:popUpTo="@id/exploreFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
 
     <fragment android:id="@+id/profileHomeFragment"
         android:name="ma.shs.app.ui.profile.SpaceProfileFragment"

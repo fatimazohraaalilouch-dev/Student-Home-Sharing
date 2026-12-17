@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lot listing : préfixes listing_ et favorites_ -->
+<resources>
+    <!-- S2-B4 : تفاصيل الإعلان والمفضلة -->
+    <string name="listing_detail_verified_note">تم التحقق تلقائيًا من رخصة الكراء. هذا التحقق لا يضمن الجودة ولا السلامة.</string>
+    <string name="listing_detail_price">%1$s درهم / شهر</string>
+    <string name="listing_detail_surface">%1$d م²</string>
+    <string name="listing_detail_furnished">مفروش</string>
+    <string name="listing_detail_compat">متوافق معك بنسبة %1$d %%</string>
+    <string name="listing_detail_compat_note">حسب أولوياتك · لا يقيس المخاطر.</string>
+    <string name="listing_detail_risk_low">مؤشر مخاطر منخفض</string>
+    <string name="listing_detail_risk_medium">مؤشر مخاطر متوسط</string>
+    <string name="listing_detail_risk_high">مؤشر مخاطر مرتفع</string>
+    <string name="listing_detail_risk_note">مؤشر للمخاطر وليس ضمانًا. قم بزيارة السكن وأبقِ مدفوعاتك داخل المنصة.</string>
+    <string name="listing_detail_about">عن السكن</string>
+    <string name="listing_detail_amenities">كل ما تحتاجه يوميًا</string>
+    <string name="listing_detail_distance">على بُعد %1$s كم من حرمك الجامعي</string>
+    <string name="listing_detail_distance_note">يُرسَل العنوان الدقيق بعد التأكيد.</string>
+    <string name="listing_detail_contact">تواصل</string>
+    <string name="listing_detail_book">احجز</string>
+    <string name="listing_detail_soon">قريبًا</string>
+    <string name="listing_detail_not_found">هذا الإعلان لم يعد متاحًا.</string>
+    <plurals name="listing_detail_photo_count">
+        <item quantity="zero">%1$d / %2$d صور</item>
+        <item quantity="one">%1$d / %2$d صورة</item>
+        <item quantity="two">%1$d / %2$d صورة</item>
+        <item quantity="few">%1$d / %2$d صور</item>
+        <item quantity="many">%1$d / %2$d صورة</item>
+        <item quantity="other">%1$d / %2$d صورة</item>
+    </plurals>
+    <string name="favorites_title">مفضلتك</string>
+    <string name="favorites_subtitle_empty">ستجد هنا السكنات التي أعجبتك.</string>
+    <plurals name="favorites_subtitle">
+        <item quantity="zero">لا سكنات محفوظة</item>
+        <item quantity="one">سكن واحد محفوظ · جاهز للمقارنة</item>
+        <item quantity="two">سكنان محفوظان · جاهزان للمقارنة</item>
+        <item quantity="few">%1$d سكنات محفوظة · جاهزة للمقارنة</item>
+        <item quantity="many">%1$d سكنًا محفوظًا · جاهزة للمقارنة</item>
+        <item quantity="other">%1$d سكن محفوظ · جاهزة للمقارنة</item>
+    </plurals>
+    <string name="favorites_empty_title">إعجاباتك ستظهر هنا.</string>
+    <string name="favorites_empty_body">المس القلب في أي إعلان لتجده هنا وتقارن بين خياراتك.</string>
+    <string name="favorites_empty_cta">استكشف السكنات</string>
+    <string name="favorites_tip_title">أعجبك سكن؟</string>
+    <string name="favorites_tip_body">احفظه قبل التواصل مع المالك. مفضلتك تبقى خاصة بك.</string>
+    <string name="favorites_footer">قد تتغير التوفرات والأسعار.</string>
+</resources>
