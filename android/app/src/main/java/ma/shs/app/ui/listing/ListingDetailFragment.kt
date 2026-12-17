@@ -48,6 +48,10 @@ class ListingDetailFragment : Fragment(R.layout.fragment_listing_detail) {
         binding.btnBack.setOnClickListener { findNavController().popBackStack() }
         binding.btnErrorBack.setOnClickListener { findNavController().popBackStack() }
         binding.btnFavorite.setOnClickListener { viewModel.toggleFavorite() }
+        binding.btnReport.setOnClickListener {
+            val listingId = requireArguments().getString(ListingDetailViewModel.ARG_LISTING_ID).orEmpty()
+            findNavController().navigate(ListingDetailFragmentDirections.actionDetailToReport(listingId))
+        }
         binding.errorBox.btnRetry.setOnClickListener { viewModel.load() }
         // Contacter et Réserver arrivent avec S2-C4 : on le dit plutôt que de laisser un bouton muet
         val soon = View.OnClickListener {

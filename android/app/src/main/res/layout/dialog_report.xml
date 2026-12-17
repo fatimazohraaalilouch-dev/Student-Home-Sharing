@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Signalement : feuille par-dessus le détail de l'annonce (maquette « Tenant · Signalement · Motif et détails »).
+     Les 5 motifs sont ceux de ReportReason (docs/openapi.yaml). POST /listings/{id}/reports. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_16"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/space_24">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/report_title"
+                android:textAppearance="@style/TextAppearance.Shs.ScreenTitle" />
+
+            <ImageButton
+                android:id="@+id/btn_close"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/report_close"
+                android:src="@drawable/ic_close"
+                app:tint="@color/shs_on_background" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/report_confidential"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textColor="@color/shs_on_surface_variant" />
+
+        <RadioGroup
+            android:id="@+id/rg_reasons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/reason_duplicate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingStart="@dimen/space_8"
+                android:text="@string/report_reason_duplicate"
+                android:textAppearance="@style/TextAppearance.Shs.Body" />
+
+            <RadioButton
+                android:id="@+id/reason_suspicious_price"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingStart="@dimen/space_8"
+                android:text="@string/report_reason_suspicious_price"
+                android:textAppearance="@style/TextAppearance.Shs.Body" />
+
+            <RadioButton
+                android:id="@+id/reason_fake_photos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingStart="@dimen/space_8"
+                android:text="@string/report_reason_fake_photos"
+                android:textAppearance="@style/TextAppearance.Shs.Body" />
+
+            <RadioButton
+                android:id="@+id/reason_payment_outside"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingStart="@dimen/space_8"
+                android:text="@string/report_reason_payment_outside"
+                android:textAppearance="@style/TextAppearance.Shs.Body" />
+
+            <RadioButton
+                android:id="@+id/reason_other"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingStart="@dimen/space_8"
+                android:text="@string/report_reason_other"
+                android:textAppearance="@style/TextAppearance.Shs.Body" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/report_details_label"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_details"
+            style="@style/Widget.Shs.TextInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:hint="@string/report_details_hint"
+            app:counterEnabled="true"
+            app:counterMaxLength="1000"
+            app:helperText="@string/report_details_helper">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_details"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top|start"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLength="1000"
+                android:minLines="3" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:id="@+id/tv_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textColor="@color/shs_danger"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_submit"
+            style="@style/Widget.Shs.Button.Primary.Stateful"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginTop="@dimen/space_16"
+            android:enabled="false"
+            android:text="@string/report_submit"
+            app:icon="@drawable/ic_arrow_forward"
+            app:iconGravity="textStart" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

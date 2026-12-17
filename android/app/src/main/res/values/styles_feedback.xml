@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Étoiles des avis : bouton tactile (rédaction) et image seule (avis publié). Couleur du design system. -->
+<resources>
+    <style name="Widget.Shs.Star" parent="Widget.AppCompat.ImageButton">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">@dimen/space_8</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:tint">@color/shs_star</item>
+    </style>
+
+    <style name="Widget.Shs.StarStatic" parent="">
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:tint">@color/shs_star</item>
+    </style>
+</resources>

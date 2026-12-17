@@ -26,7 +26,8 @@ class MyBookingsFragment : Fragment() {
 
     private val adapter = BookingsAdapter(
         onOpen = { findNavController().navigate(MyBookingsFragmentDirections.actionMyBookingsToDetail(it.id)) },
-        onCancel = { findNavController().navigate(MyBookingsFragmentDirections.actionMyBookingsToCancel(it.id)) }
+        onCancel = { findNavController().navigate(MyBookingsFragmentDirections.actionMyBookingsToCancel(it.id)) },
+        onReview = { findNavController().navigate(MyBookingsFragmentDirections.actionMyBookingsToReview(it.id)) }
     )
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
