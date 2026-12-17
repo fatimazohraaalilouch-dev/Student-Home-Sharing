@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carte (maquette « Tenant · Explorer · Carte ») : annonces de l'emprise visible, aperçu de la sélection. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/shs_background"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/space_16"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:text="@string/map_title"
+        android:textAppearance="@style/TextAppearance.Shs.ScreenTitle" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingEnd="@dimen/screen_margin"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="@dimen/space_8"
+            app:singleLine="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_list"
+                style="@style/Widget.Shs.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/search_chip_list" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_map"
+                style="@style/Widget.Shs.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/search_chip_map" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_filters"
+                style="@style/Widget.Shs.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/space_12"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:layout_weight="1">
+
+        <org.osmdroid.views.MapView
+            android:id="@+id/map"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ProgressBar
+            android:id="@+id/progress"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_margin="@dimen/space_12"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/btn_my_location"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:layout_gravity="top|end"
+            android:layout_margin="@dimen/space_8"
+            android:background="@drawable/bg_listing_favorite"
+            android:contentDescription="@string/map_my_location"
+            android:padding="@dimen/space_12"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_location"
+            app:tint="@color/shs_teal_accent" />
+
+        <TextView
+            android:id="@+id/tv_map_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_margin="@dimen/space_24"
+            android:background="@drawable/bg_info_card"
+            android:padding="@dimen/space_16"
+            android:text="@string/map_empty"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tv_selection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/space_12"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:textAppearance="@style/TextAppearance.Shs.Body"
+        android:textColor="@color/shs_teal"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_preview"
+        style="@style/Widget.Shs.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginTop="@dimen/space_8"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:layout_marginBottom="@dimen/space_16"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone"
+        app:strokeColor="@color/shs_outline"
+        app:strokeWidth="@dimen/stroke_card">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="@dimen/space_12">
+
+            <ImageView
+                android:id="@+id/iv_preview_cover"
+                android:layout_width="@dimen/map_preview_photo"
+                android:layout_height="@dimen/map_preview_photo"
+                android:background="@color/shs_disabled_container"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_12"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_preview_price"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Shs.SectionTitle"
+                    android:textColor="@color/shs_teal" />
+
+                <TextView
+                    android:id="@+id/tv_preview_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textAppearance="@style/TextAppearance.Shs.Body"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_preview_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Shs.Body"
+                    android:textColor="@color/shs_on_surface_variant"
+                    android:textSize="@dimen/text_label" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_preview_verified"
+                        style="@style/Widget.Shs.Badge.Ok"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/search_listing_verified"
+                        app:chipIcon="@drawable/ic_verified"
+                        app:chipIconSize="@dimen/icon_small"
+                        app:chipIconTint="@color/shs_badge_ok_text"
+                        app:ensureMinTouchTargetSize="false" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_preview_risk"
+                        style="@style/Widget.Shs.Badge.Ok"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_8"
+                        app:ensureMinTouchTargetSize="false" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</LinearLayout>

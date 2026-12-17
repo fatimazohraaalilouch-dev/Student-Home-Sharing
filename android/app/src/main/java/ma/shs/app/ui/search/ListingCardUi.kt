@@ -20,5 +20,7 @@ data class ListingCardUi(
     val verified: Boolean,
     val reason: String? = null,
     val coverUrl: String? = null,
-    val favorite: Boolean = false
+    val favorite: Boolean = false,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )

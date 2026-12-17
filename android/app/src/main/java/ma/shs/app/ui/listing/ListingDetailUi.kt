@@ -22,5 +22,8 @@ data class ListingDetailUi(
     val description: String?,
     val amenities: List<Amenity>,
     val photoUrls: List<String>,
-    val availableFrom: LocalDate?
+    val availableFrom: LocalDate?,
+    /** Points forts et de vigilance du classement ; vides tant que GET /listings/{id}/match n'a pas répondu. */
+    val strengths: List<String> = emptyList(),
+    val cautions: List<String> = emptyList()
 )

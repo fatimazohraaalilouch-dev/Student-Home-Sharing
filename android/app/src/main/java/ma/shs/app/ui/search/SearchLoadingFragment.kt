@@ -35,7 +35,10 @@ class SearchLoadingFragment : Fragment(R.layout.fragment_search_loading) {
             val nav = findNavController()
             if (nav.currentDestination?.id != R.id.searchLoadingFragment) return@collectWhenStarted
             when (state) {
-                is UiState.Content -> nav.navigate(R.id.action_loading_to_results)
+                is UiState.Content -> nav.navigate(
+                    if (state.data.relaxed != null) R.id.action_loading_to_alternatives
+                    else R.id.action_loading_to_results
+                )
                 UiState.Empty -> nav.navigate(R.id.action_loading_to_empty)
                 is UiState.Error -> binding.errorBox.tvError.setText(state.error.searchMessage())
                 UiState.Loading -> Unit

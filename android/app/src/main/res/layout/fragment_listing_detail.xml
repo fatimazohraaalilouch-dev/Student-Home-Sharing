@@ -179,6 +179,40 @@
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
+                android:id="@+id/title_strengths"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_24"
+                android:text="@string/listing_match_strengths"
+                android:textAppearance="@style/TextAppearance.Shs.SectionTitle"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_strengths"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:textAppearance="@style/TextAppearance.Shs.Body"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/title_cautions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_16"
+                android:text="@string/listing_match_cautions"
+                android:textAppearance="@style/TextAppearance.Shs.SectionTitle"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_cautions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_8"
+                android:textAppearance="@style/TextAppearance.Shs.Body"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/title_about"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

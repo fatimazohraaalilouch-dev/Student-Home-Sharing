@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_chip_map">الخريطة</string>
+
+    <string name="map_title">حول حرمك الجامعي</string>
+    <string name="map_selection">%1$d / %2$d · المحدد: %3$s درهم</string>
+    <string name="map_empty">لا توجد إعلانات في هذه المنطقة. حرّك الخريطة أو عدّل المرشحات.</string>
+    <string name="map_load_error">تعذّر تحميل إعلانات هذه المنطقة.</string>
+    <string name="map_my_location">موقعي</string>
+    <string name="map_location_denied">لم يتم السماح بالموقع: تبقى الخريطة قابلة للاستخدام.</string>
+    <string name="map_preview_meta">توافق %1$d %%</string>
+    <string name="map_preview_meta_distance">توافق %1$d %% · %2$s كم</string>
+    <string name="map_listing_open">عرض الإعلان</string>
+
+    <string name="alt_title">بدائل قريبة</string>
+    <string name="alt_banner_budget_title">لا نتائج ضمن ميزانيتك، إليك بدائل قريبة</string>
+    <string name="alt_banner_budget_body">الميزانية المطلوبة: %1$s درهم / شهر\nالاقتراحات أدناه تتجاوز هذا المبلغ.</string>
+    <string name="alt_banner_distance_title">لا نتائج ضمن نطاقك، إليك مساكن أبعد قليلاً</string>
+    <string name="alt_banner_distance_body">النطاق المطلوب: %1$s كم من الحرم الجامعي\nالاقتراحات أدناه أبعد، مع توسيع الميزانية بنسبة 10 %% أيضاً.</string>
+    <string name="alt_chip_budget">حتى %1$s درهم</string>
+    <string name="alt_chip_distance">حتى %1$s كم</string>
+    <string name="alt_edit">تعديل</string>
+    <string name="alt_footer">لا تتغير ميزانيتك دون موافقتك.</string>
+
+    <string name="listing_match_strengths">نقاط القوة</string>
+    <string name="listing_match_cautions">نقاط تستدعي الانتباه</string>
+</resources>

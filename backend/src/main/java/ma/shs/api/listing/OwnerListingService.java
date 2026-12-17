@@ -59,7 +59,7 @@ public class OwnerListingService {
                     ListingCardDto c = cards.card(rs, 0);
                     return new ListingCardDto(c.id(), c.title(), c.type(), c.priceMonthly(), c.city(),
                             c.distanceKm(), c.coverUrl(), c.status(), c.proofStatus(), c.riskLevel(),
-                            0, 0, c.ratingAvg(), c.reviewCount());
+                            0, 0, c.ratingAvg(), c.reviewCount(), c.latitude(), c.longitude());
                 });
     }
 

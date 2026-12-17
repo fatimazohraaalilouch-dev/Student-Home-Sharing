@@ -652,6 +652,8 @@ components:
         rank: {type: integer}
         ratingAvg: {type: number}
         reviewCount: {type: integer}
+        latitude: {type: number, nullable: true, description: 'Arrondie à 3 décimales (environ 100 m) : placer l''annonce sur la carte sans publier l''adresse exacte'}
+        longitude: {type: number, nullable: true, description: 'Arrondie à 3 décimales, comme latitude'}
     ListingDetail:
       allOf:
         - $ref: '#/components/schemas/ListingCard'

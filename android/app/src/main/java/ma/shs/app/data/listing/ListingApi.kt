@@ -24,8 +24,30 @@ interface ListingApi {
         @Query("size") size: Int
     ): SearchResultDto
 
+    /**
+     * Même recherche que [search], limitée à une emprise de carte (bbox = minLng,minLat,maxLng,maxLat).
+     * Les paramètres nuls sont omis de l'URL.
+     */
+    @GET("listings/search")
+    suspend fun searchInArea(
+        @Query("bbox") bbox: String,
+        @Query("budgetMin") budgetMin: Int?,
+        @Query("budgetMax") budgetMax: Int?,
+        @Query("type") types: List<String>?,
+        @Query("amenities") amenities: List<String>?,
+        @Query("furnished") furnished: Boolean?,
+        @Query("availableFrom") availableFrom: String?,
+        @Query("sort") sort: String,
+        @Query("page") page: Int,
+        @Query("size") size: Int
+    ): SearchResultDto
+
     @GET("listings/{id}")
     suspend fun detail(@Path("id") id: String): ListingDetailDto
+
+    /** Compatibilité de l'annonce avec le profil connecté, avec ses points forts et ses points de vigilance. */
+    @GET("listings/{id}/match")
+    suspend fun match(@Path("id") id: String): MatchDto
 
     @GET("favorites")
     suspend fun favorites(): List<ListingCardDto>
@@ -54,7 +76,17 @@ data class ListingCardDto(
     val compatibilityPercent: Int?,
     val rank: Int?,
     val ratingAvg: Double?,
-    val reviewCount: Int?
+    val reviewCount: Int?,
+    /** Position arrondie à environ 100 m ; nulle si l'annonce n'a pas de position. */
+    val latitude: Double? = null,
+    val longitude: Double? = null
+)
+
+/** Match de l'API. Les textes sont rédigés en français par le service de classement. */
+data class MatchDto(
+    val compatibilityPercent: Int?,
+    val strengths: List<String>?,
+    val cautions: List<String>?
 )
 
 /** SearchResult de l'API : [total] est le nombre de résultats toutes pages confondues. */
@@ -62,7 +94,9 @@ data class SearchResultDto(
     val items: List<ListingCardDto>?,
     val page: Int,
     val size: Int,
-    val total: Long
+    val total: Long,
+    /** BUDGET ou DISTANCE si le serveur a assoupli ce critère faute de résultat ; nul sinon. */
+    val relaxed: String? = null
 )
 
 /** ListingDetail de l'API : les champs d'une carte, plus la description, les équipements et les photos. */

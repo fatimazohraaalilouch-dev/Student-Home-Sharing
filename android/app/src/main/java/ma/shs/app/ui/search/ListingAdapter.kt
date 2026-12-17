@@ -3,7 +3,6 @@ package ma.shs.app.ui.search
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.StringRes
-import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -69,22 +68,7 @@ class ListingAdapter(
             b.tvReason.isVisible = item.reason != null
             b.tvReason.text = item.reason
 
-            // Sans indice de risque calculé, on n'affiche pas de pastille plutôt que d'en inventer une
-            b.chipRisk.isVisible = item.risk != null
-            val badge = when (item.risk) {
-                RiskLevel.LOW -> Triple(R.color.shs_badge_ok_bg, R.color.shs_badge_ok_text, R.string.search_risk_low)
-                RiskLevel.MEDIUM ->
-                    Triple(R.color.shs_badge_warn_bg, R.color.shs_badge_warn_text, R.string.search_risk_medium)
-                RiskLevel.HIGH ->
-                    Triple(R.color.shs_badge_danger_bg, R.color.shs_badge_danger_text, R.string.search_risk_high)
-                null -> null
-            }
-            if (badge != null) {
-                val (background, text, label) = badge
-                b.chipRisk.setText(label)
-                b.chipRisk.setChipBackgroundColorResource(background)
-                b.chipRisk.setTextColor(ContextCompat.getColor(ctx, text))
-            }
+            b.chipRisk.bindRisk(item.risk)
 
             b.btnFavorite.setImageResource(
                 if (item.favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border

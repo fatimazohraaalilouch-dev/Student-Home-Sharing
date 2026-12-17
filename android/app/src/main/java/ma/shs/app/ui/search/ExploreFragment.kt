@@ -60,10 +60,17 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
     private fun render(state: UiState<SearchContent>, adapter: ListingAdapter) {
         val box = binding.errorBox
         binding.progress.isVisible = state is UiState.Loading
-        box.root.isVisible = state is UiState.Error || state is UiState.Empty
+        val onlyRelaxed = state is UiState.Content && state.data.relaxed != null
+        box.root.isVisible = state is UiState.Error || state is UiState.Empty || onlyRelaxed
         box.btnRetry.isVisible = state is UiState.Error
         when (state) {
-            is UiState.Content -> adapter.submitList(state.data.items.take(RECOMMENDED_COUNT))
+            // Un critère assoupli (hors budget ou hors rayon) n'est pas une recommandation : elle est dans Alternatives proches
+            is UiState.Content -> {
+                adapter.submitList(
+                    if (state.data.relaxed != null) emptyList() else state.data.items.take(RECOMMENDED_COUNT)
+                )
+                if (state.data.relaxed != null) box.tvError.setText(R.string.search_explore_empty)
+            }
             UiState.Loading -> Unit // on garde les cartes déjà affichées pendant le rechargement
             UiState.Empty -> {
                 adapter.submitList(emptyList())
@@ -76,7 +83,7 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
         }
     }
 
-    /** Critères actifs (cochés), puis « Filtres » et « Liste ». Le bouton Carte arrive avec S3-B3. */
+    /** Critères actifs (cochés), puis « Filtres », « Liste » et « Carte ». */
     private fun renderSummary(f: SearchFilters) {
         val group = binding.cgSummary
         group.removeAllViews()
@@ -98,6 +105,8 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
         filters.setOnClickListener { findNavController().navigate(R.id.action_explore_to_filters) }
         addChip(getString(R.string.search_chip_list), checked = false)
             .setOnClickListener { findNavController().navigate(R.id.action_explore_to_results) }
+        addChip(getString(R.string.search_chip_map), checked = false)
+            .setOnClickListener { findNavController().navigate(R.id.action_explore_to_map) }
     }
 
     private fun addChip(label: String, checked: Boolean): Chip {

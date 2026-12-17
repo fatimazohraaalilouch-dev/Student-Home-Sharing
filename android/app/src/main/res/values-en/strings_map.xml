@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_chip_map">Map</string>
+
+    <string name="map_title">Around your campus</string>
+    <string name="map_selection">%1$d / %2$d · Selected: %3$s MAD</string>
+    <string name="map_empty">No listings in this area. Move the map or change your filters.</string>
+    <string name="map_load_error">Could not load the listings for this area.</string>
+    <string name="map_my_location">My location</string>
+    <string name="map_location_denied">Location not allowed: the map still works.</string>
+    <string name="map_preview_meta">%1$d %% match</string>
+    <string name="map_preview_meta_distance">%1$d %% match · %2$s km</string>
+    <string name="map_listing_open">View listing</string>
+
+    <string name="alt_title">Nearby alternatives</string>
+    <string name="alt_banner_budget_title">Nothing within your budget, here are nearby alternatives</string>
+    <string name="alt_banner_budget_body">Requested budget: %1$s MAD / month\nThe listings below are above this amount.</string>
+    <string name="alt_banner_distance_title">Nothing within your radius, here are listings a bit further away</string>
+    <string name="alt_banner_distance_body">Requested radius: %1$s km from campus\nThe listings below are further away, with the budget also widened by 10 %%.</string>
+    <string name="alt_chip_budget">Up to %1$s MAD</string>
+    <string name="alt_chip_distance">Up to %1$s km</string>
+    <string name="alt_edit">Edit</string>
+    <string name="alt_footer">Your budget never changes without your approval.</string>
+
+    <string name="listing_match_strengths">Strengths</string>
+    <string name="listing_match_cautions">Points to watch</string>
+</resources>

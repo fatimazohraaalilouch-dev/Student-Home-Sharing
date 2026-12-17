@@ -55,7 +55,9 @@ public class MessagingService {
                     PROVISIONAL_COMPATIBILITY,
                     0,
                     rs.getBigDecimal("rating_avg"),
-                    rs.getInt("review_count")),
+                    rs.getInt("review_count"),
+                    null,
+                    null),
             rs.getObject("last_message_at", OffsetDateTime.class),
             rs.getInt("unread_count"),
             null);

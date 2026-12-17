@@ -109,6 +109,10 @@ class ListingDetailFragment : Fragment(R.layout.fragment_listing_detail) {
             )
         }
 
+        // Points forts et de vigilance : textes du service de classement, en français pour l'instant
+        renderBullets(binding.titleStrengths, binding.tvStrengths, d.strengths)
+        renderBullets(binding.titleCautions, binding.tvCautions, d.cautions)
+
         binding.titleAbout.isVisible = d.description != null
         binding.tvDescription.isVisible = d.description != null
         binding.tvDescription.text = d.description
@@ -131,6 +135,12 @@ class ListingDetailFragment : Fragment(R.layout.fragment_listing_detail) {
         if (d.distanceKm != null) {
             binding.tvDistance.text = getString(R.string.listing_detail_distance, decimals.format(d.distanceKm))
         }
+    }
+
+    private fun renderBullets(title: View, body: android.widget.TextView, lines: List<String>) {
+        title.isVisible = lines.isNotEmpty()
+        body.isVisible = lines.isNotEmpty()
+        body.text = lines.joinToString("\n") { "• $it" }
     }
 
     /** « 2 / 6 photos » : la page visible est celle dont le bord gauche est le plus avancé. */

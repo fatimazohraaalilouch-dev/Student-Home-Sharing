@@ -54,6 +54,7 @@ class ListingDetailViewModel @Inject constructor(
             } catch (e: Throwable) {
                 UiState.Error(ErrorMapper.map(e))
             }
+            loadMatch()
             loadFavoriteFlag()
         }
     }
@@ -71,6 +72,19 @@ class ListingDetailViewModel @Inject constructor(
                 _favorite.value = wasFavorite
                 _favoriteErrors.tryEmit(ErrorMapper.map(e))
             }
+        }
+    }
+
+    /** Points forts et de vigilance du classement : un échec (service de classement arrêté) ne cache pas l'annonce. */
+    private suspend fun loadMatch() {
+        val detail = (_state.value as? UiState.Content)?.data ?: return
+        try {
+            val match = repository.match(listingId)
+            _state.value = UiState.Content(detail.copy(strengths = match.strengths, cautions = match.cautions))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            // Les listes restent vides : l'écran n'affiche alors pas les deux blocs
         }
     }
 
