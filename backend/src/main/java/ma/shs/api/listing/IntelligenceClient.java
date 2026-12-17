@@ -42,6 +42,13 @@ public class IntelligenceClient {
                 .retrieve().body(ProofVerifyResponse.class);
     }
 
+    /** Score de compatibilité (S3-B1) : une entrée par candidat, dans l'ordre envoyé. */
+    public RankResponse rank(RankRequest request) {
+        return http.post().uri("/internal/rank")
+                .contentType(MediaType.APPLICATION_JSON).body(request)
+                .retrieve().body(RankResponse.class);
+    }
+
     public TrustResponse trust(UUID listingId) {
         return http.post().uri("/internal/trust")
                 .contentType(MediaType.APPLICATION_JSON).body(new TrustRequest(listingId.toString()))
@@ -66,5 +73,35 @@ public class IntelligenceClient {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record TrustResponse(int riskScore, String level, List<Object> reasons) {
+    }
+
+    /** Candidats, importances du profil (0 à 100) et critères de la recherche, pour /internal/rank. */
+    public record RankRequest(List<RankCandidate> candidates, RankImportances importances, RankCriteria criteria) {
+    }
+
+    public record RankCandidate(
+            String id,
+            @JsonProperty("price_monthly") BigDecimal priceMonthly,
+            @JsonProperty("distance_km") BigDecimal distanceKm,
+            List<String> amenities,
+            @JsonProperty("rating_avg") BigDecimal ratingAvg,
+            @JsonProperty("review_count") int reviewCount) {
+    }
+
+    public record RankImportances(int budget, int distance, int amenities, int rating) {
+    }
+
+    public record RankCriteria(
+            @JsonProperty("budget_max") BigDecimal budgetMax,
+            @JsonProperty("max_distance_km") BigDecimal maxDistanceKm,
+            List<String> amenities) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record RankResponse(List<RankItem> items) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record RankItem(String listingId, int compatibilityPercent, List<String> strengths, List<String> cautions) {
     }
 }

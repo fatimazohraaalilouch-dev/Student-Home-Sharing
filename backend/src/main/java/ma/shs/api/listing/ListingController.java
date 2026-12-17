@@ -18,15 +18,23 @@ public class ListingController {
 
     private final ListingDetailService detail;
     private final FavoriteService favorites;
+    private final ListingMatcher matcher;
 
-    public ListingController(ListingDetailService detail, FavoriteService favorites) {
+    public ListingController(ListingDetailService detail, FavoriteService favorites, ListingMatcher matcher) {
         this.detail = detail;
         this.favorites = favorites;
+        this.matcher = matcher;
     }
 
     @GetMapping("/listings/{id}")
     public ListingDetailDto get(Authentication auth, @PathVariable("id") UUID id) {
         return detail.get(CurrentUser.id(auth), id);
+    }
+
+    /** Compatibilité de l'annonce avec le profil connecté, et ses raisons (S3-B1). */
+    @GetMapping("/listings/{id}/match")
+    public MatchDto match(Authentication auth, @PathVariable("id") UUID id) {
+        return matcher.forListing(CurrentUser.id(auth), id);
     }
 
     @GetMapping("/favorites")

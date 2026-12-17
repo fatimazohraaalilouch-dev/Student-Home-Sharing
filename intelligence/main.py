@@ -1,5 +1,5 @@
-"""Service d'intelligence SHS. /internal/proof/verify est RÉELLE (S3-A1) ;
-rank, trust et copilot/run restent SIMULÉES (les vraies règles arrivent en semaines 2 à 4)."""
+"""Service d'intelligence SHS. /internal/proof/verify (S3-A1) et /internal/rank (S3-B1) sont RÉELLES ;
+trust et copilot/run restent SIMULÉES (les vraies règles arrivent plus tard)."""
 import logging
 from typing import Literal
 
@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 import proof_verify
+import ranking
 
 logger = logging.getLogger("shs.intelligence")
 
@@ -14,8 +15,12 @@ app = FastAPI(title="SHS intelligence (simulé)")
 
 
 class RankIn(BaseModel):
-    candidates: list[dict] = []
+    """candidates : id, price_monthly, distance_km, amenities, rating_avg, review_count.
+    importances : budget, distance, amenities, rating (0 à 100).
+    criteria : budget_max, max_distance_km, amenities (équipements souhaités)."""
+    candidates: list[dict] = Field(default=[], max_length=1000)
     importances: dict = {}
+    criteria: dict = {}
 
 
 class TrustIn(BaseModel):
@@ -52,10 +57,10 @@ def health():
 
 @app.post("/internal/rank")
 def rank(body: RankIn):
-    items = [
-        {"listingId": c.get("id"), "compatibilityPercent": 80, "strengths": [], "cautions": []}
-        for c in body.candidates
-    ]
+    """Score de COMPATIBILITÉ (préférences du locataire), jamais un score de risque.
+    Ne journalise aucune donnée personnelle : seulement le nombre de candidats."""
+    items = ranking.rank(body.candidates, body.importances, body.criteria)
+    logger.info("rank candidats=%d", len(items))
     return {"items": items}
 
 

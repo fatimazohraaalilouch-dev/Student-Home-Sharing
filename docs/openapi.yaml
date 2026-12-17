@@ -151,9 +151,14 @@ paths:
     get:
       tags: [tenant]
       summary: Compatibilité avec le profil connecté
+      description: >
+        Score 0 à 100 (facteur 0,9 appliqué si le risque est MEDIUM, 0 si HIGH) avec points forts et
+        points de vigilance. Même valeur que dans la recherche, le détail et les favoris.
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Match'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '503': {description: 'Service de classement indisponible : la recherche, elle, retombe sur un score provisoire de 80'}
   /listings/{id}/trust:
     get:
       tags: [tenant]
@@ -778,4 +783,7 @@ components:
         suggestedReply: {type: string, description: Modifiable ; jamais envoyée automatiquement}
         options: {type: array, items: {type: string}, description: 'poursuivre, demander des précisions, arrêter l''échange'}
 # Services internes non publics (hors de ce contrat client) :
-#   POST /internal/rank, /internal/trust, /internal/proof/verify, /internal/copilot/run
+#   POST /internal/rank (candidates[id, price_monthly, distance_km, amenities, rating_avg, review_count],
+#        importances{budget,distance,amenities,rating}, criteria{budget_max,max_distance_km,amenities}
+#        -> items[listingId, compatibilityPercent, strengths, cautions]),
+#   /internal/trust, /internal/proof/verify, /internal/copilot/run

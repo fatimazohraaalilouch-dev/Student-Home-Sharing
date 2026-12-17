@@ -12,8 +12,14 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import java.util.List;
 import ma.shs.api.listing.IntelligenceClient.ProofVerifyRequest;
 import ma.shs.api.listing.IntelligenceClient.ProofVerifyResponse;
+import ma.shs.api.listing.IntelligenceClient.RankCandidate;
+import ma.shs.api.listing.IntelligenceClient.RankCriteria;
+import ma.shs.api.listing.IntelligenceClient.RankImportances;
+import ma.shs.api.listing.IntelligenceClient.RankRequest;
+import ma.shs.api.listing.IntelligenceClient.RankResponse;
 import ma.shs.api.listing.IntelligenceClient.TrustResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -79,5 +85,45 @@ class IntelligenceClientTest {
         server.expect(requestTo("http://intelligence:8000/internal/proof/verify")).andRespond(withServerError());
         assertThrows(RestClientException.class, () -> client.verifyProof(
                 new ProofVerifyRequest("TITLE_DEED", "h", "QUJD", "Nom", "Adresse")));
+    }
+
+    @Test
+    void rank_envoieLesNomsSnakeCaseDuServicePython_etLitLesScores() {
+        server.expect(requestTo("http://intelligence:8000/internal/rank"))
+                .andExpect(method(POST))
+                .andExpect(jsonPath("$.candidates[0].id").value("a1"))
+                .andExpect(jsonPath("$.candidates[0].price_monthly").value(1800))
+                .andExpect(jsonPath("$.candidates[0].distance_km").value(1.2))
+                .andExpect(jsonPath("$.candidates[0].amenities[0]").value("WIFI"))
+                .andExpect(jsonPath("$.candidates[0].rating_avg").value(4.5))
+                .andExpect(jsonPath("$.candidates[0].review_count").value(3))
+                .andExpect(jsonPath("$.importances.budget").value(90))
+                .andExpect(jsonPath("$.importances.rating").value(40))
+                .andExpect(jsonPath("$.criteria.budget_max").value(2000))
+                .andExpect(jsonPath("$.criteria.max_distance_km").value(3))
+                .andExpect(jsonPath("$.criteria.amenities[0]").value("WIFI"))
+                .andRespond(withSuccess("{\"items\":[{\"listingId\":\"a1\",\"compatibilityPercent\":72,"
+                        + "\"strengths\":[\"Dans votre budget\"],\"cautions\":[],\"champInconnu\":1}]}",
+                        MediaType.APPLICATION_JSON));
+
+        RankResponse r = client.rank(new RankRequest(
+                List.of(new RankCandidate("a1", new BigDecimal("1800"), new BigDecimal("1.2"),
+                        List.of("WIFI"), new BigDecimal("4.5"), 3)),
+                new RankImportances(90, 75, 70, 40),
+                new RankCriteria(new BigDecimal("2000"), new BigDecimal("3"), List.of("WIFI"))));
+
+        assertEquals(1, r.items().size());
+        assertEquals("a1", r.items().get(0).listingId());
+        assertEquals(72, r.items().get(0).compatibilityPercent());
+        assertEquals(List.of("Dans votre budget"), r.items().get(0).strengths());
+        server.verify();
+    }
+
+    @Test
+    void rank_erreurServeur_leveUneRestClientException() {
+        server.expect(requestTo("http://intelligence:8000/internal/rank")).andRespond(withServerError());
+
+        assertThrows(RestClientException.class, () -> client.rank(new RankRequest(
+                List.of(), new RankImportances(90, 75, 70, 40), new RankCriteria(null, null, List.of()))));
     }
 }
