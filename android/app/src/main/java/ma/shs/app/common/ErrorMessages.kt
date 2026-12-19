@@ -15,6 +15,8 @@ fun AppError.messageRes(): Int = when (code) {
     ApiErrorCode.NOT_FOUND -> R.string.error_not_found
     ApiErrorCode.BOOKING_DATES_CONFLICT -> R.string.error_booking_dates_conflict
     ApiErrorCode.BOOKING_INVALID_STATE -> R.string.error_booking_invalid_state
+    ApiErrorCode.INVALID_STATE -> R.string.error_invalid_state
+    ApiErrorCode.ALREADY_REPORTED -> R.string.error_already_reported
     ApiErrorCode.CONSENT_REQUIRED -> R.string.error_consent_required
     ApiErrorCode.PROOF_REQUIRED -> R.string.error_proof_required
     ApiErrorCode.COPILOT_RATE_LIMIT -> R.string.error_copilot_rate_limit_generic

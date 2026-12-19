@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mode sombre : l'ambre de la palette se lit sur fond sombre (le texte « warn » y devient rose). -->
+<resources>
+    <color name="shs_star">@color/shs_amber</color>
+</resources>

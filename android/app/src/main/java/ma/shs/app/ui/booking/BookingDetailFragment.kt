@@ -99,6 +99,9 @@ class BookingDetailFragment : Fragment() {
 
         val canReview = booking.canReview == true
         binding.btnReview.isEnabled = canReview
+        binding.btnReview.setOnClickListener {
+            findNavController().navigate(BookingDetailFragmentDirections.actionDetailToReview(booking.id))
+        }
         binding.tvReviewHint.isVisible = !canReview
 
         binding.btnCancel.isVisible = status == BookingStatus.REQUESTED

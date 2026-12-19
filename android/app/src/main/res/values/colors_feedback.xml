@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Étoiles des avis : brun de la maquette en mode clair (même teinte que le badge « warn »). -->
+<resources>
+    <color name="shs_star">@color/shs_badge_warn_text</color>
+</resources>

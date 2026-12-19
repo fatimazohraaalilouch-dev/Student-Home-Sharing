@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S3-B4 : signalement d'annonce et avis vérifié (préfixes report_ et review_). -->
+<resources>
+    <string name="report_title">Signaler l\'annonce</string>
+    <string name="report_close">Fermer</string>
+    <string name="report_confidential">Votre signalement reste confidentiel.</string>
+    <string name="report_reason_duplicate">Annonce dupliquée</string>
+    <string name="report_reason_suspicious_price">Prix suspect</string>
+    <string name="report_reason_fake_photos">Fausses photos</string>
+    <string name="report_reason_payment_outside">Paiement hors plateforme</string>
+    <string name="report_reason_other">Autre</string>
+    <string name="report_details_label">Détails du signalement</string>
+    <string name="report_details_hint">Décrivez ce qui vous inquiète (facultatif)</string>
+    <string name="report_details_helper">N\'envoyez ni coordonnées bancaires ni document d\'identité.</string>
+    <string name="report_submit">Envoyer le signalement</string>
+    <string name="report_open">Signaler cette annonce</string>
+    <string name="report_error_own_listing">Vous ne pouvez pas signaler votre propre annonce.</string>
+    <string name="report_done_title">Merci pour votre vigilance</string>
+    <string name="report_done_sent">Votre signalement a bien été envoyé.</string>
+    <string name="report_done_body">Motif : %1$s
+Notre équipe examinera cette annonce. Vous n\'avez rien d\'autre à faire.</string>
+    <string name="report_done_tip_payment">Gardez vos paiements sur la plateforme.</string>
+    <string name="report_done_tip_body">Un signalement ne confirme pas à lui seul une fraude.</string>
+    <string name="report_done_back">Revenir à l\'annonce</string>
+    <string name="review_title">Votre avis compte</string>
+    <string name="review_verified">Avis vérifié</string>
+    <string name="review_only_completed">Réservé aux séjours terminés</string>
+    <string name="review_stay_done">Séjour terminé · %1$s</string>
+    <string name="review_question">Comment s\'est passé votre séjour ?</string>
+    <string name="review_star_description">%1$d sur 5</string>
+    <string name="review_rating_none">Touchez une étoile pour noter</string>
+    <string name="review_rating_value">%1$d / 5 · %2$s</string>
+    <string name="review_rating_1">Décevant</string>
+    <string name="review_rating_2">Moyen</string>
+    <string name="review_rating_3">Correct</string>
+    <string name="review_rating_4">Très bien</string>
+    <string name="review_rating_5">Excellent</string>
+    <string name="review_rating_missing">Choisissez une note de 1 à 5.</string>
+    <string name="review_comment_label">Votre commentaire</string>
+    <string name="review_comment_hint">Racontez votre séjour (facultatif)</string>
+    <string name="review_comment_helper">Décrivez votre expérience sans partager de données personnelles.</string>
+    <string name="review_publish">Publier mon avis</string>
+    <string name="review_public_note">Votre avis sera public et lié à ce séjour vérifié.</string>
+    <string name="review_not_eligible">Un avis vérifié n\'est possible qu\'après un séjour terminé, et une seule fois.</string>
+    <string name="review_retry">Réessayer</string>
+    <string name="review_published_title">Merci pour votre avis</string>
+    <string name="review_published_headline">Votre avis a été publié</string>
+    <string name="review_published_body">Vous aidez les prochains étudiants à choisir leur logement.</string>
+    <string name="review_published_meta">%1$s · Séjour du %2$s au %3$s</string>
+    <string name="review_published_stay">Séjour du %1$s au %2$s</string>
+    <string name="review_published_rating">%1$d / 5</string>
+    <string name="review_published_back">Retour à l\'historique</string>
+</resources>

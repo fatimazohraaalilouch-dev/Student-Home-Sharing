@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S3-B4 : signalement d'annonce et avis vérifié (préfixes report_ et review_). -->
+<resources>
+    <string name="report_title">Report this listing</string>
+    <string name="report_close">Close</string>
+    <string name="report_confidential">Your report stays confidential.</string>
+    <string name="report_reason_duplicate">Duplicate listing</string>
+    <string name="report_reason_suspicious_price">Suspicious price</string>
+    <string name="report_reason_fake_photos">Fake photos</string>
+    <string name="report_reason_payment_outside">Payment outside the platform</string>
+    <string name="report_reason_other">Other</string>
+    <string name="report_details_label">Report details</string>
+    <string name="report_details_hint">Describe what worries you (optional)</string>
+    <string name="report_details_helper">Do not send bank details or identity documents.</string>
+    <string name="report_submit">Send report</string>
+    <string name="report_open">Report this listing</string>
+    <string name="report_error_own_listing">You cannot report your own listing.</string>
+    <string name="report_done_title">Thank you for your vigilance</string>
+    <string name="report_done_sent">Your report has been sent.</string>
+    <string name="report_done_body">Reason: %1$s
+Our team will review this listing. There is nothing else for you to do.</string>
+    <string name="report_done_tip_payment">Keep your payments on the platform.</string>
+    <string name="report_done_tip_body">A report alone does not confirm fraud.</string>
+    <string name="report_done_back">Back to the listing</string>
+    <string name="review_title">Your review matters</string>
+    <string name="review_verified">Verified review</string>
+    <string name="review_only_completed">Only for completed stays</string>
+    <string name="review_stay_done">Stay completed · %1$s</string>
+    <string name="review_question">How was your stay?</string>
+    <string name="review_star_description">%1$d out of 5</string>
+    <string name="review_rating_none">Tap a star to rate</string>
+    <string name="review_rating_value">%1$d / 5 · %2$s</string>
+    <string name="review_rating_1">Disappointing</string>
+    <string name="review_rating_2">Fair</string>
+    <string name="review_rating_3">Good</string>
+    <string name="review_rating_4">Very good</string>
+    <string name="review_rating_5">Excellent</string>
+    <string name="review_rating_missing">Choose a rating from 1 to 5.</string>
+    <string name="review_comment_label">Your comment</string>
+    <string name="review_comment_hint">Tell us about your stay (optional)</string>
+    <string name="review_comment_helper">Describe your experience without sharing personal data.</string>
+    <string name="review_publish">Publish my review</string>
+    <string name="review_public_note">Your review will be public and linked to this verified stay.</string>
+    <string name="review_not_eligible">A verified review is only possible after a completed stay, and only once.</string>
+    <string name="review_retry">Retry</string>
+    <string name="review_published_title">Thank you for your review</string>
+    <string name="review_published_headline">Your review has been published</string>
+    <string name="review_published_body">You help the next students choose their housing.</string>
+    <string name="review_published_meta">%1$s · Stay from %2$s to %3$s</string>
+    <string name="review_published_stay">Stay from %1$s to %2$s</string>
+    <string name="review_published_rating">%1$d / 5</string>
+    <string name="review_published_back">Back to history</string>
+</resources>

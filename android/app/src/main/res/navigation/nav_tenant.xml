@@ -158,7 +158,35 @@
         <argument
             android:name="listingId"
             app:argType="string" />
+        <!-- Icône alerte du détail (docs/05-navigation.mmd : DET → Signalement) -->
+        <action
+            android:id="@+id/action_detail_to_report"
+            app:destination="@id/reportDialog" />
     </fragment>
+
+    <!-- Signalement : feuille par-dessus le détail ; « Envoyer » la remplace par la Confirmation (Retour ramène au détail) -->
+    <dialog
+        android:id="@+id/reportDialog"
+        android:name="ma.shs.app.ui.feedback.ReportDialogFragment"
+        tools:layout="@layout/dialog_report">
+        <argument
+            android:name="listingId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_report_to_done"
+            app:destination="@id/reportDoneDialog"
+            app:popUpTo="@id/reportDialog"
+            app:popUpToInclusive="true" />
+    </dialog>
+
+    <dialog
+        android:id="@+id/reportDoneDialog"
+        android:name="ma.shs.app.ui.feedback.ReportDoneDialogFragment"
+        tools:layout="@layout/dialog_report_done">
+        <argument
+            android:name="reason"
+            app:argType="string" />
+    </dialog>
 
     <fragment
         android:id="@+id/favoritesFragment"

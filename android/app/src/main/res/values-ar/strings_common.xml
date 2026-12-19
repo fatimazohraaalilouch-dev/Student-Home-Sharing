@@ -11,7 +11,7 @@
     <string name="error_forbidden">ليست لديك صلاحية لهذا الإجراء.</string>
     <string name="error_not_found">المحتوى غير موجود.</string>
     <string name="error_booking_dates_conflict">هذه التواريخ لم تعد متاحة. اختر تواريخ أخرى.</string>
-    <string name="error_booking_invalid_state">تم تحديث هذا الحجز بالفعل أو لم يعد قابلاً للتعديل. حدّث القائمة.</string>    <string name="error_consent_required">إذنك مطلوب لاستخدام هذه الميزة.</string>
+    <string name="error_booking_invalid_state">تم تحديث هذا الحجز بالفعل أو لم يعد قابلاً للتعديل. حدّث القائمة.</string>    <string name="error_invalid_state">هذا الإجراء غير ممكن في الحالة الحالية.</string>    <string name="error_already_reported">لقد أبلغت عن هذا الإعلان من قبل.</string>    <string name="error_consent_required">إذنك مطلوب لاستخدام هذه الميزة.</string>
     <string name="error_proof_required">يلزم تقديم وثيقة إثبات لإرسال هذا الإعلان.</string>
     <string name="error_copilot_rate_limit">تم بلوغ حد Copilot. حاول مجدداً بعد %1$d ثانية.</string>
     <string name="error_copilot_rate_limit_generic">تم بلوغ حد Copilot. حاول مجدداً لاحقاً.</string>
