@@ -163,9 +163,16 @@ paths:
     get:
       tags: [tenant]
       summary: Indice de risque et ses raisons (signal de vigilance, jamais une garantie)
+      description: >
+        Dernier indice enregistré (0 à 100 ; LOW moins de 35, MEDIUM de 35 à 64, HIGH 65 et plus). Les
+        raisons sont lisibles : passedChecks = contrôles réussis, attentionPoints = points à vérifier.
+        Un niveau n'est jamais une accusation. Annonces PUBLISHED seulement. Sans indice enregistré, il est
+        calculé à ce moment-là.
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Trust'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '503': {description: 'Calcul de l''indice indisponible (service intelligence arrêté) : SERVER_ERROR', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   /listings/{id}/reviews:
     get:
       tags: [tenant]
@@ -794,4 +801,6 @@ components:
 #   POST /internal/rank (candidates[id, price_monthly, distance_km, amenities, rating_avg, review_count],
 #        importances{budget,distance,amenities,rating}, criteria{budget_max,max_distance_km,amenities}
 #        -> items[listingId, compatibilityPercent, strengths, cautions]),
-#   /internal/trust, /internal/proof/verify, /internal/copilot/run
+#   POST /internal/trust (listing_id, description, price_monthly, photo_count, photo_hashes,
+#        others[id, description, photo_hashes], zone_prices -> riskScore, level, reasons[code, passed, text]),
+#   /internal/proof/verify, /internal/copilot/run

@@ -20,6 +20,8 @@ import ma.shs.api.listing.IntelligenceClient.RankCriteria;
 import ma.shs.api.listing.IntelligenceClient.RankImportances;
 import ma.shs.api.listing.IntelligenceClient.RankRequest;
 import ma.shs.api.listing.IntelligenceClient.RankResponse;
+import ma.shs.api.listing.IntelligenceClient.TrustOther;
+import ma.shs.api.listing.IntelligenceClient.TrustRequest;
 import ma.shs.api.listing.IntelligenceClient.TrustResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,18 +67,35 @@ class IntelligenceClientTest {
     }
 
     @Test
-    void trust_envoieListingId_etLitLeNiveauDeRisque_enIgnorantSimulated() {
+    void trust_envoieLesDonneesAComparer_etLitNiveauEtRaisons() {
         UUID listing = UUID.randomUUID();
         server.expect(requestTo("http://intelligence:8000/internal/trust"))
                 .andExpect(method(POST))
                 .andExpect(jsonPath("$.listing_id").value(listing.toString()))
-                .andRespond(withSuccess("{\"riskScore\":20,\"level\":\"LOW\",\"reasons\":[],\"simulated\":true}",
-                        MediaType.APPLICATION_JSON));
+                .andExpect(jsonPath("$.description").value("Chambre calme"))
+                .andExpect(jsonPath("$.price_monthly").value(1200))
+                .andExpect(jsonPath("$.photo_count").value(2))
+                .andExpect(jsonPath("$.photo_hashes[0]").value("ffff0000ffff0000"))
+                .andExpect(jsonPath("$.others[0].id").value("o1"))
+                .andExpect(jsonPath("$.others[0].description").value("Autre texte"))
+                .andExpect(jsonPath("$.others[0].photo_hashes[0]").value("0123456789abcdef"))
+                .andExpect(jsonPath("$.zone_prices[1]").value(1100))
+                .andRespond(withSuccess("{\"riskScore\":35,\"level\":\"MEDIUM\",\"reasons\":["
+                        + "{\"code\":\"PRICE_FAR_BELOW_ZONE\",\"passed\":false,\"text\":\"Loyer bas\"},"
+                        + "{\"code\":\"ENOUGH_PHOTOS\",\"passed\":true,\"text\":\"3 photos ou plus.\"}],"
+                        + "\"champInconnu\":true}", MediaType.APPLICATION_JSON));
 
-        TrustResponse t = client.trust(listing);
+        TrustResponse t = client.trust(new TrustRequest(listing.toString(), "Chambre calme",
+                new BigDecimal("1200"), 2, List.of("ffff0000ffff0000"),
+                List.of(new TrustOther("o1", "Autre texte", List.of("0123456789abcdef"))),
+                List.of(new BigDecimal("1000"), new BigDecimal("1100"))));
 
-        assertEquals(20, t.riskScore());
-        assertEquals("LOW", t.level());
+        assertEquals(35, t.riskScore());
+        assertEquals("MEDIUM", t.level());
+        assertEquals(2, t.reasons().size());
+        assertEquals("PRICE_FAR_BELOW_ZONE", t.reasons().get(0).code());
+        assertEquals(false, t.reasons().get(0).passed());
+        assertEquals(true, t.reasons().get(1).passed());
         server.verify();
     }
 
