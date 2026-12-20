@@ -457,18 +457,21 @@ paths:
   /copilot/consents:
     get:
       tags: [copilot]
-      summary: Consentements actifs
+      summary: Consentements actifs du compte connecté (collection vide si aucun)
+      description: Cette lecture ne consomme aucune unité du quota d'inférence Copilot.
       responses:
-        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Consent'}}}}}
+        '200': {description: 'Collection des consentements actifs ; revokedAt est toujours nul pour chaque élément ; tableau vide si aucun consentement actif', content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Consent'}}}}}
   /copilot/consents/{scope}:
     put:
       tags: [copilot]
       summary: Accorder (acte explicite de l'utilisateur)
+      description: Cette opération ne consomme aucune unité du quota d'inférence Copilot.
       parameters: [{$ref: '#/components/parameters/Scope'}]
       responses: {'200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Consent'}}}}}
     delete:
       tags: [copilot]
       summary: Révoquer
+      description: Cette opération ne consomme aucune unité du quota d'inférence Copilot.
       parameters: [{$ref: '#/components/parameters/Scope'}]
       responses: {'204': {description: Révoqué}}
   /copilot/chat:
@@ -507,9 +510,19 @@ paths:
   /copilot/quota:
     get:
       tags: [copilot]
-      summary: État de la limite
+      summary: Quota quotidien Copilot par utilisateur, fenêtre UTC
+      description: Lecture seule, sans consommation. Le compteur est partagé par les quatre routes d'inférence Copilot.
       responses:
-        '200': {description: OK, content: {application/json: {schema: {type: object, properties: {remaining: {type: integer}, windowResetAt: {type: string, format: date-time}}}}}}
+        '200':
+          description: 20 appels maximum par utilisateur et par jour UTC ; windowResetAt est le prochain minuit UTC
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [remaining, windowResetAt]
+                properties:
+                  remaining: {type: integer, minimum: 0, maximum: 20}
+                  windowResetAt: {type: string, format: date-time, description: Prochain minuit UTC}
 components:
   securitySchemes:
     bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
@@ -522,7 +535,13 @@ components:
     Forbidden: {description: FORBIDDEN, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     NotFound: {description: NOT_FOUND, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     DatesConflict: {description: BOOKING_DATES_CONFLICT, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-    RateLimit: {description: COPILOT_RATE_LIMIT avec retryAfterSeconds, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    RateLimit:
+      description: 'COPILOT_RATE_LIMIT ; les routes POST /copilot/chat, /copilot/conversations/{id}/advice, /copilot/compare et /copilot/reliability partagent un quota de 20 appels par utilisateur et par jour UTC. Les réservations sont atomiques, y compris en cas de concurrence. details.retryAfterSeconds et Retry-After indiquent le nombre de secondes arrondi au supérieur jusqu''au prochain minuit UTC.'
+      headers:
+        Retry-After:
+          description: Nombre de secondes avant la remise à zéro du quota
+          schema: {type: integer, minimum: 1}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
   schemas:
     Error:
       type: object
@@ -539,7 +558,10 @@ components:
     BookingStatus: {type: string, enum: [REQUESTED, ACCEPTED, REFUSED, CANCELLED, COMPLETED]}
     ReportReason: {type: string, enum: [DUPLICATE, SUSPICIOUS_PRICE, FAKE_PHOTOS, PAYMENT_OUTSIDE_PLATFORM, OTHER], description: À confronter à l'écran de signalement}
     TrustLevel: {type: string, enum: [LOW, MEDIUM, HIGH]}
-    ConsentScope: {type: string, enum: [CONVERSATION_ANALYSIS, AUTO_SUGGESTIONS]}
+    ConsentScope:
+      type: string
+      enum: [CONVERSATION_ANALYSIS, AUTO_SUGGESTIONS]
+      description: Portée distincte au niveau du compte ; les deux valeurs ne s'accordent pas l'une l'autre et aucune n'est activée par défaut.
     NotificationKey: {type: string, enum: [messages, booking_updates, listing_updates, copilot_tips, news], description: 'Valeurs par défaut quand aucune ligne n''existe : copilot_tips et news désactivées, les trois autres activées'}
     MessageFlag: {type: string, enum: [DEPOSIT_BEFORE_VISIT, PAYMENT_OFF_PLATFORM, PRESSURE, PRICE_CHANGE], description: 'Signal d''alerte calculé par des règles explicites à l''envoi du message (jamais par un LLM). Un signal est une alerte à vérifier, pas une conclusion.'}
     AmenityCode: {type: string, enum: [WIFI, HOT_WATER, KITCHEN, WASHER, DESK, AIR_CONDITIONING]}
@@ -767,10 +789,11 @@ components:
         nextCursor: {type: string, nullable: true}
     Consent:
       type: object
+      required: [scope, grantedAt]
       properties:
         scope: {$ref: '#/components/schemas/ConsentScope'}
         grantedAt: {type: string, format: date-time}
-        revokedAt: {type: string, format: date-time, nullable: true}
+        revokedAt: {type: string, format: date-time, nullable: true, description: Toujours nul pour un consentement actif retourné par l'API}
     CopilotChatRequest:
       type: object
       required: [message]

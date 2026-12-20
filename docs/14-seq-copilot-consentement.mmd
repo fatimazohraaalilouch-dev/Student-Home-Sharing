@@ -1,26 +1,47 @@
 sequenceDiagram
   actor L as Locataire
   participant A as App Android
-  participant API as API
-  participant P as Service intelligence
+  participant API as Spring Boot API
+  participant P as Service intelligence Python
   participant LLM as LLM
+  A->>API: GET /copilot/consents (Réglages)
+  API-->>A: consentements actifs (collection vide si aucun)
   L->>A: Demander conseil au Copilot (bandeau d'alerte)
   A->>API: POST /copilot/conversations/{id}/advice
-  API->>API: consentement CONVERSATION_ANALYSIS actif ?
+  API->>API: authentifier et vérifier l'accès à la conversation
+  API->>API: vérifier CONVERSATION_ANALYSIS avant de lire les messages
   alt pas de consentement
     API-->>A: 422 CONSENT_REQUIRED
-    A-->>L: écran Consentement (Autoriser / Pas maintenant)
-    L->>A: Autoriser
+    A-->>L: écran Consentement (aucune case cochée)
+    L->>A: sélectionner explicitement la finalité et Autoriser
     A->>API: PUT /copilot/consents/CONVERSATION_ANALYSIS
+    API-->>A: consentement du compte enregistré
     A->>API: nouvelle demande de conseil
   end
-  API->>API: quota ? (429 COPILOT_RATE_LIMIT, retryAfterSeconds)
-  API->>P: POST /internal/copilot/run (messages = données non fiables)
-  P->>LLM: instructions + fonctions autorisées
-  LLM-->>P: appel analyze_conversation / suggest_reply
-  P->>API: fonctions métier (journalisées, sans contenu)
-  P-->>API: certitude, points d'attention, réponse suggérée
-  API-->>A: conseil privé
-  A-->>L: Conseil privé (signal de risque, pas une conclusion)
-  L->>A: Utiliser ce brouillon
-  A->>A: remplit le champ, aucun envoi automatique
+  API->>API: lire le contexte minimal autorisé (au plus 30 messages)
+  API->>API: revalider le consentement et réserver atomiquement le quota avant dispatch
+  alt quota épuisé
+    API-->>A: 429 COPILOT_RATE_LIMIT (retryAfterSeconds, Retry-After)
+  else quota réservé
+    API->>P: POST /internal/copilot/run (messages = données non fiables)
+    P->>LLM: prompt et contexte ; fonctions déclarées
+    LLM-->>P: réponse ou proposition structurée de fonction
+    P-->>API: réponse ou propositions (sans exécuter de fonctions)
+    loop Au plus 3 tours
+      API->>API: valider chaque fonction : liste blanche et autorisation
+      alt proposition autorisée
+        API->>API: exécuter la fonction et journaliser tool_name/status
+        API->>P: transmettre le résultat utile, sans identifiant de compte
+        P->>LLM: poursuivre avec le résultat validé
+        LLM-->>P: réponse ou proposition suivante
+        P-->>API: réponse structurée
+      else proposition inconnue ou interdite
+        API->>API: rejeter ; journaliser uniquement tool_name contrôlé/status
+      end
+    end
+    API->>API: écrire dans copilot_log uniquement id opaque, tool_name contrôlé, status et created_at UTC
+    API-->>A: conseil privé
+    A-->>L: Conseil privé (signal de risque, pas une conclusion)
+    L->>A: Utiliser ce brouillon
+    A->>A: remplit le champ, aucun envoi automatique
+  end

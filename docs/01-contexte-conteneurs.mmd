@@ -3,16 +3,15 @@ flowchart LR
   O([Propriétaire]) --> APP
   subgraph SHS[Student Home Sharing]
     APP[App Android<br/>Kotlin, vues XML, MVVM]
-    API[API REST /api/v1<br/>Spring Boot, JWT]
+    API[API REST /api/v1<br/>Spring Boot, JWT, autorité Copilot]
     DB[(PostgreSQL + PostGIS)]
     FILES[(Stockage chiffré<br/>photos, justificatifs)]
-    INTEL[Service intelligence<br/>FastAPI: classement, risque,<br/>justificatif, Copilot]
+    INTEL[Service intelligence<br/>FastAPI: classement, risque,<br/>justificatif, adaptateur LLM]
   end
   APP -->|HTTPS JSON| API
   API --> DB
   API --> FILES
-  API -->|/internal/*| INTEL
-  INTEL -->|fonctions métier| API
+  API -->|/internal/* requêtes et propositions de fonctions| INTEL
   INTEL --> LLM[[LLM externe]]
   APP -->|tuiles| OSM[[OpenStreetMap]]
   APP -.->|brouillons| ROOM[(Room local)]

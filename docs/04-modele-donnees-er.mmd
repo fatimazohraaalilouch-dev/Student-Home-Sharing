@@ -1,3 +1,4 @@
+%% Modèle cible après S3-C1 : la table V2 actuelle contient encore user_id. Une migration Flyway ultérieure sera nécessaire pour le supprimer ; aucune migration SQL n'est créée dans cette mise à jour documentaire.
 erDiagram
   USER ||--o{ USER_SPACE : possede
   USER ||--o{ REFRESH_TOKEN : a
@@ -20,7 +21,6 @@ erDiagram
   CONVERSATION ||--o{ MESSAGE : contient
   USER ||--o{ COPILOT_CONSENT : accorde
   USER ||--o{ COPILOT_USAGE : consomme
-  USER ||--o{ COPILOT_LOG : audite
   USER ||--o{ NOTIFICATION_PREFERENCE : regle
   USER {
     uuid id PK
@@ -62,4 +62,10 @@ erDiagram
     uuid id PK
     string scope
     timestamptz revoked_at
+  }
+  COPILOT_LOG {
+    uuid id PK "opaque"
+    string tool_name "liste blanche"
+    string status "valeur contrôlée"
+    timestamptz created_at "UTC"
   }
