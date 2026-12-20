@@ -1,5 +1,5 @@
-"""Service d'intelligence SHS. /internal/proof/verify (S3-A1) et /internal/rank (S3-B1) sont RÉELLES ;
-trust et copilot/run restent SIMULÉES (les vraies règles arrivent plus tard)."""
+"""Service d'intelligence SHS. /internal/proof/verify (S3-A1), /internal/rank (S3-B1) et /internal/trust
+(S3-A3) sont RÉELLES ; copilot/run reste SIMULÉE (les vraies règles arrivent plus tard)."""
 import logging
 from typing import Literal
 
@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 import proof_verify
 import ranking
+import trust as trust_rules
 
 logger = logging.getLogger("shs.intelligence")
 
@@ -23,8 +24,25 @@ class RankIn(BaseModel):
     criteria: dict = {}
 
 
+class TrustOther(BaseModel):
+    """Une autre annonce à comparer : seulement le texte et les empreintes de photos, aucune identité."""
+    id: str = ""
+    description: str | None = Field(default=None, max_length=5000)
+    photo_hashes: list[str] = Field(default=[], max_length=50)
+
+
 class TrustIn(BaseModel):
+    """listing_id : identifiant (pour le journal). description, price_monthly, photo_count, photo_hashes :
+    l'annonce analysée. others : annonces d'AUTRES propriétaires à comparer. zone_prices : loyers des
+    annonces voisines de même type. Tous les champs hors listing_id sont facultatifs : sans eux, seules
+    les règles qui n'en ont pas besoin s'appliquent."""
     listing_id: str
+    description: str | None = Field(default=None, max_length=5000)
+    price_monthly: float | None = None
+    photo_count: int = Field(default=0, ge=0)
+    photo_hashes: list[str] = Field(default=[], max_length=50)
+    others: list[TrustOther] = Field(default=[], max_length=1000)
+    zone_prices: list[float] = Field(default=[], max_length=1000)
 
 
 class ProofIn(BaseModel):
@@ -66,7 +84,14 @@ def rank(body: RankIn):
 
 @app.post("/internal/trust")
 def trust(body: TrustIn):
-    return {"riskScore": 20, "level": "LOW", "reasons": [], "simulated": True}
+    """Indice de risque : un signal d'attention expliqué par des règles, jamais une accusation.
+    Ne journalise ni la description ni les photos : seulement l'annonce, le niveau et le nombre de comparaisons."""
+    out = trust_rules.evaluate(
+        body.description, body.price_monthly, body.photo_count, body.photo_hashes,
+        [o.model_dump() for o in body.others], body.zone_prices)
+    logger.info("trust listing=%s level=%s score=%s comparees=%d", body.listing_id, out["level"],
+                out["riskScore"], len(body.others))
+    return out
 
 
 @app.post("/internal/proof/verify", response_model=ProofOut)
