@@ -49,9 +49,10 @@ public class IntelligenceClient {
                 .retrieve().body(RankResponse.class);
     }
 
-    public TrustResponse trust(UUID listingId) {
+    /** Indice de risque (S3-A3) : le service ne lit pas la base, il reçoit les données à comparer. */
+    public TrustResponse trust(TrustRequest request) {
         return http.post().uri("/internal/trust")
-                .contentType(MediaType.APPLICATION_JSON).body(new TrustRequest(listingId.toString()))
+                .contentType(MediaType.APPLICATION_JSON).body(request)
                 .retrieve().body(TrustResponse.class);
     }
 
@@ -68,11 +69,30 @@ public class IntelligenceClient {
                                       BigDecimal consistencyScore, String reason) {
     }
 
-    public record TrustRequest(@JsonProperty("listing_id") String listingId) {
+    /**
+     * Annonce analysée, annonces d'AUTRES propriétaires à comparer (texte et empreintes de photos
+     * seulement, aucune identité) et loyers des annonces voisines de même type.
+     */
+    public record TrustRequest(
+            @JsonProperty("listing_id") String listingId,
+            String description,
+            @JsonProperty("price_monthly") BigDecimal priceMonthly,
+            @JsonProperty("photo_count") int photoCount,
+            @JsonProperty("photo_hashes") List<String> photoHashes,
+            List<TrustOther> others,
+            @JsonProperty("zone_prices") List<BigDecimal> zonePrices) {
+    }
+
+    public record TrustOther(String id, String description, @JsonProperty("photo_hashes") List<String> photoHashes) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record TrustResponse(int riskScore, String level, List<Object> reasons) {
+    public record TrustResponse(int riskScore, String level, List<TrustReason> reasons) {
+    }
+
+    /** Une raison lisible : passed = contrôle réussi, sinon point d'attention. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record TrustReason(String code, boolean passed, String text) {
     }
 
     /** Candidats, importances du profil (0 à 100) et critères de la recherche, pour /internal/rank. */

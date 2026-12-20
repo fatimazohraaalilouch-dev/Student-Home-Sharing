@@ -1,7 +1,5 @@
 package ma.shs.api.listing;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.Base64;
 import java.util.List;
@@ -26,8 +24,8 @@ import org.springframework.web.client.RestClientException;
 
 /**
  * Vérification asynchrone d'un justificatif (S3-A2, docs/11) : déchiffre EN MÉMOIRE, appelle
- * /internal/proof/verify puis /internal/trust, enregistre le résultat et applique la règle de statut
- * de l'annonce ({@link ProofRules}).
+ * /internal/proof/verify puis /internal/trust (indice de risque, voir {@link TrustService}), enregistre
+ * le résultat et applique la règle de statut de l'annonce ({@link ProofRules}).
  *
  * Si le service intelligence est indisponible, le justificatif reste PENDING, l'incident est
  * journalisé et la vérification est retentée (quelques essais, puis une reprise planifiée toutes les
@@ -47,13 +45,13 @@ public class ProofVerifier {
     private final ProofCrypto crypto;
     private final ProofStorage storage;
     private final IntelligenceClient intelligence;
-    private final ObjectMapper json;
+    private final TrustService trusts;
     private final TransactionTemplate tx;
     private final int maxAttempts;
     private final long retryDelayMs;
 
     public ProofVerifier(NamedParameterJdbcTemplate jdbc, OwnerListingService owners, ProofCrypto crypto,
-                         ProofStorage storage, IntelligenceClient intelligence, ObjectMapper json,
+                         ProofStorage storage, IntelligenceClient intelligence, TrustService trusts,
                          PlatformTransactionManager txManager,
                          @Value("${shs.proof.max-attempts:3}") int maxAttempts,
                          @Value("${shs.proof.retry-delay-ms:5000}") long retryDelayMs) {
@@ -62,7 +60,7 @@ public class ProofVerifier {
         this.crypto = crypto;
         this.storage = storage;
         this.intelligence = intelligence;
-        this.json = json;
+        this.trusts = trusts;
         this.tx = new TransactionTemplate(txManager);
         this.maxAttempts = maxAttempts;
         this.retryDelayMs = retryDelayMs;
@@ -153,7 +151,7 @@ public class ProofVerifier {
             ProofVerifyResponse proof = intelligence.verifyProof(new ProofVerifyRequest(
                     p.documentType(), p.fileHash(), Base64.getEncoder().encodeToString(plain),
                     p.ownerName(), p.listingAddress()));
-            TrustResponse trust = intelligence.trust(p.listingId());
+            TrustResponse trust = trusts.compute(p.listingId());
             if (proof == null || !RESULTS.contains(proof.status())
                     || trust == null || !LEVELS.contains(trust.level())) {
                 log.warn("Justificatif {} : réponse inattendue du service intelligence, il reste PENDING", p.id());
@@ -163,6 +161,10 @@ public class ProofVerifier {
         } catch (RestClientException e) {
             log.warn("Justificatif {} : service intelligence indisponible ({}), il reste PENDING",
                     p.id(), e.getClass().getSimpleName());
+            return null;
+        } catch (ApiException e) {
+            // Annonce supprimée pendant le calcul : le dépôt a disparu avec elle, le prochain passage s'arrête.
+            log.info("Justificatif {} : annonce introuvable pendant le calcul du risque", p.id());
             return null;
         }
     }
@@ -188,19 +190,12 @@ public class ProofVerifier {
                         + "VALUES (:l, :score, :level, CAST(:reasons AS jsonb))",
                 new MapSqlParameterSource().addValue("l", p.listingId())
                         .addValue("score", Math.max(0, Math.min(100, v.trust().riskScore())))
-                        .addValue("level", v.trust().level()).addValue("reasons", reasonsJson(v.trust())));
+                        .addValue("level", v.trust().level())
+                        .addValue("reasons", trusts.reasonsJson(v.trust().reasons())));
 
         ListingStatus next = ProofRules.nextListingStatus(row.status(), proof.status(), v.trust().level());
         if (next != null) {
             owners.changeStatus(p.listingId(), next);
-        }
-    }
-
-    private String reasonsJson(TrustResponse trust) {
-        try {
-            return json.writeValueAsString(trust.reasons() == null ? List.of() : trust.reasons());
-        } catch (JsonProcessingException e) {
-            return "[]";
         }
     }
 
