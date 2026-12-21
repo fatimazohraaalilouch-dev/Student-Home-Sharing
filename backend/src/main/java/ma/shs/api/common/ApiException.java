@@ -50,6 +50,11 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", message);
     }
 
+    public static ApiException consentRequired() {
+        return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "CONSENT_REQUIRED",
+                "Consentement Copilot requis");
+    }
+
     public static ApiException copilotRateLimit(int retryAfterSeconds) {
         if (retryAfterSeconds < 1) {
             throw new IllegalArgumentException("retryAfterSeconds must be positive");

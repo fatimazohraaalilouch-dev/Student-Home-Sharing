@@ -22,6 +22,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -37,6 +38,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.security.core.Authentication;
@@ -170,6 +172,55 @@ class CopilotIT extends IntegrationTestBase {
             assertEquals(1, activeAccountConsentRows(otherUser, CopilotScope.AUTO_SUGGESTIONS));
             assertEquals(0, activeAccountConsentRows(userId, CopilotScope.AUTO_SUGGESTIONS));
             assertEquals(0, activeAccountConsentRows(otherUser, CopilotScope.CONVERSATION_ANALYSIS));
+        } finally {
+            jdbc.update("DELETE FROM app_user WHERE id = ?", otherUser);
+        }
+    }
+
+    @Test
+    void gardeRefuseEnAbsenceDeConsentement() {
+        assertConsentRequired(userId, CopilotScope.CONVERSATION_ANALYSIS);
+        assertEquals(0, accountConsentRows(userId, CopilotScope.CONVERSATION_ANALYSIS));
+    }
+
+    @Test
+    void gardeAutoriseLeScopeActifDemandeSansModifierLesConsentements() {
+        consentService.grant(userId, CopilotScope.CONVERSATION_ANALYSIS);
+        consentService.grant(userId, CopilotScope.AUTO_SUGGESTIONS);
+        consentService.revoke(userId, CopilotScope.AUTO_SUGGESTIONS);
+        List<Map<String, Object>> before = jdbc.queryForList(
+                "SELECT id, user_id, conversation_id, scope, granted_at, revoked_at "
+                        + "FROM copilot_consent WHERE user_id = ? ORDER BY scope, id", userId);
+
+        consentService.requireGranted(userId, CopilotScope.CONVERSATION_ANALYSIS);
+
+        assertEquals(before, jdbc.queryForList(
+                "SELECT id, user_id, conversation_id, scope, granted_at, revoked_at "
+                        + "FROM copilot_consent WHERE user_id = ? ORDER BY scope, id", userId));
+    }
+
+    @Test
+    void scopesSontIndependantsEtConsentementRevoqueEstRefuse() {
+        consentService.grant(userId, CopilotScope.AUTO_SUGGESTIONS);
+        assertConsentRequired(userId, CopilotScope.CONVERSATION_ANALYSIS);
+        consentService.requireGranted(userId, CopilotScope.AUTO_SUGGESTIONS);
+
+        consentService.grant(userId, CopilotScope.CONVERSATION_ANALYSIS);
+        consentService.requireGranted(userId, CopilotScope.CONVERSATION_ANALYSIS);
+        consentService.revoke(userId, CopilotScope.CONVERSATION_ANALYSIS);
+        assertConsentRequired(userId, CopilotScope.CONVERSATION_ANALYSIS);
+        consentService.requireGranted(userId, CopilotScope.AUTO_SUGGESTIONS);
+    }
+
+    @Test
+    void gardeIsoleLeConsentementParUtilisateur() {
+        UUID otherUser = TestUsers.create(jdbc);
+        try {
+            consentService.grant(userId, CopilotScope.CONVERSATION_ANALYSIS);
+            consentService.requireGranted(userId, CopilotScope.CONVERSATION_ANALYSIS);
+            assertConsentRequired(otherUser, CopilotScope.CONVERSATION_ANALYSIS);
+            assertEquals(1, activeAccountConsentRows(userId, CopilotScope.CONVERSATION_ANALYSIS));
+            assertEquals(0, accountConsentRows(otherUser, CopilotScope.CONVERSATION_ANALYSIS));
         } finally {
             jdbc.update("DELETE FROM app_user WHERE id = ?", otherUser);
         }
@@ -356,6 +407,13 @@ class CopilotIT extends IntegrationTestBase {
         return jdbc.queryForObject("SELECT count(*) FROM copilot_consent "
                         + "WHERE user_id = ? AND scope = ? AND conversation_id IS NULL AND revoked_at IS NULL",
                 Integer.class, accountId, scope.name());
+    }
+
+    private void assertConsentRequired(UUID accountId, CopilotScope scope) {
+        ApiException exception = assertThrows(ApiException.class,
+                () -> consentService.requireGranted(accountId, scope));
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, exception.status());
+        assertEquals("CONSENT_REQUIRED", exception.code());
     }
 
     @RestController

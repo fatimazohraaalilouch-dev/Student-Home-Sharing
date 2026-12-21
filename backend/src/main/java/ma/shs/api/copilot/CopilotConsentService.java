@@ -5,6 +5,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import ma.shs.api.common.ApiException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -31,6 +32,17 @@ public class CopilotConsentService {
                         + "WHERE user_id = :userId AND conversation_id IS NULL AND revoked_at IS NULL "
                         + "ORDER BY scope",
                 Map.of("userId", userId), CONSENT_MAPPER);
+    }
+
+    public void requireGranted(UUID userId, CopilotScope scope) {
+        Boolean granted = jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM copilot_consent "
+                        + "WHERE user_id = :userId AND conversation_id IS NULL "
+                        + "AND scope = :scope AND revoked_at IS NULL)",
+                Map.of("userId", userId, "scope", scope.name()), Boolean.class);
+        if (!Boolean.TRUE.equals(granted)) {
+            throw ApiException.consentRequired();
+        }
     }
 
     public CopilotConsentDto grant(UUID userId, CopilotScope scope) {
