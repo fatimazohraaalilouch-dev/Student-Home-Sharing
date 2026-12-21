@@ -95,6 +95,14 @@ N+6. Service intelligence indisponible : la recherche, le détail et les favoris
 N+7. Tri COMPATIBILITY : classement des 500 annonces publiées les plus récentes de la zone, tri stable (score décroissant puis plus récente), pagination ensuite. Les tris PRICE et DISTANCE gardent l'ordre SQL et ne font que noter la page affichée.
 N+8. Les points forts et points de vigilance (3 maximum chacun) sont rédigés en français par le service intelligence ; leur traduction (EN, AR) reste à faire.
 
+### 2026-12-19 · S3-A3 : indice de risque
+T1. `POST /internal/trust` ne lit pas la base : l'API lui envoie l'annonce (description, prix, empreintes de photos), les annonces d'AUTRES propriétaires à comparer (description et empreintes seulement, jamais d'identité ni d'adresse ; brouillons exclus, 300 au maximum) et les loyers des annonces PUBLISHED de même type à moins de 5 km (200 au maximum). Les annonces du même propriétaire ne sont pas comparées (deux logements d'un même immeuble ne sont pas un signal).
+T2. Règles explicites, points additionnés (maximum 100) : description très proche (TF-IDF, cosinus >= 0,90 : 30 ; >= 0,75 : 15) ; photos retrouvées ailleurs (phash, Hamming <= 6 sur 64 bits ; la moitié des photos ou plus : 40 ; au moins une : 25) ; loyer par rapport à la médiane de la zone (moins de 50 % : 35 ; moins de 70 % : 15 ; plus de 200 % : 10 ; au moins 5 annonces voisines, sinon règle ignorée) ; moins de 3 photos : 10 ; description de moins de 40 caractères : 10. Seuils de départ, à ajuster sur des données réelles.
+T3. Niveaux : LOW moins de 35, MEDIUM de 35 à 64, HIGH 65 et plus (seuil de la décision 46). Une donnée absente ne compte ni pour ni contre l'annonce.
+T4. `trust_score.reasons` (jsonb) contient la liste `{code, passed, text}` ; `GET /listings/{id}/trust` la sépare en `passedChecks` (passed = true) et `attentionPoints`. Les textes sont en français pour l'instant (comme la décision N+8) et ne parlent jamais de fraude : « à vérifier », « ressemble à ». Sans indice enregistré, la route le calcule une fois et le garde ; service arrêté : 503 `SERVER_ERROR`.
+T5. Pas encore fait : recalcul du risque quand une annonce PUBLISHED est modifiée (décisions 32 et 46) ; `riskScore` dans `ListingCard` (décision 44) ; traduction EN/AR des raisons.
+T6. Correction : `intelligence/Dockerfile` ne copiait que `main.py` et `proof_verify.py` (`ranking.py` manquait, le conteneur ne démarrait plus) ; il copie maintenant tous les `*.py`.
+
 ### Décision
 **Google Gemini via AI Studio** pour le développement, modèle `gemini-3.5-flash-lite`
 avec `gemini-flash-lite-latest` en secours. Test validé le 2026-11-30 (HTTP 200).
