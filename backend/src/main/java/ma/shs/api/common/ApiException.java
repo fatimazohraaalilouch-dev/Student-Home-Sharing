@@ -50,6 +50,14 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", message);
     }
 
+    public static ApiException copilotRateLimit(int retryAfterSeconds) {
+        if (retryAfterSeconds < 1) {
+            throw new IllegalArgumentException("retryAfterSeconds must be positive");
+        }
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "COPILOT_RATE_LIMIT",
+                "Quota quotidien Copilot atteint", Map.of("retryAfterSeconds", retryAfterSeconds));
+    }
+
     /** 400 VALIDATION_ERROR avec un détail pour un champ : details = {field: message}. */
     public static ApiException validation(String field, String message) {
         return new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",

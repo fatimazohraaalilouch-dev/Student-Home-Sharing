@@ -549,7 +549,12 @@ components:
       properties:
         code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE, INVALID_STATE, LISTING_HAS_UPCOMING_BOOKING, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, ALREADY_REPORTED, SERVER_ERROR]}
         message: {type: string}
-        details: {type: object, additionalProperties: true, description: 'Par champ pour VALIDATION_ERROR ; retryAfterSeconds pour COPILOT_RATE_LIMIT'}
+        details:
+          type: object
+          additionalProperties: true
+          description: Par champ pour VALIDATION_ERROR ; délai numérique pour COPILOT_RATE_LIMIT
+          properties:
+            retryAfterSeconds: {type: integer, minimum: 1, description: Secondes jusqu'au prochain minuit UTC}
     Space: {type: string, enum: [TENANT, OWNER]}
     ListingType: {type: string, enum: [ROOM, STUDIO, APARTMENT, SHARED_ROOM]}
     ListingStatus: {type: string, enum: [DRAFT, UNDER_REVIEW, PUBLISHED, ON_HOLD, SUSPENDED]}
