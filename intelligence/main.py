@@ -1,10 +1,16 @@
-"""Service d'intelligence SHS. /internal/proof/verify (S3-A1), /internal/rank (S3-B1) et /internal/trust
-(S3-A3) sont RÉELLES ; copilot/run reste SIMULÉE (les vraies règles arrivent plus tard)."""
+"""Service d'intelligence SHS : /internal/proof/verify, /internal/rank et /internal/trust sont actifs;
+le protocole Copilot v1 est authentifié mais l'inférence reste désactivée."""
+import hmac
 import logging
-from typing import Literal
+import os
+from typing import Annotated, Any, Literal
+from uuid import UUID
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
+from pydantic import BeforeValidator, BaseModel, ConfigDict, Field
 
 import proof_verify
 import ranking
@@ -13,6 +19,151 @@ import trust as trust_rules
 logger = logging.getLogger("shs.intelligence")
 
 app = FastAPI(title="SHS intelligence (simulé)")
+
+MIN_COPILOT_MAX_PAYLOAD_BYTES = 1
+MAX_COPILOT_MAX_PAYLOAD_BYTES = 16 * 1024 * 1024
+
+
+def _parse_copilot_max_payload_bytes(value: str) -> int:
+    try:
+        max_payload_bytes = int(value)
+    except ValueError as exception:
+        raise RuntimeError("SHS_COPILOT_MAX_PAYLOAD_BYTES must be an integer") from exception
+    if not MIN_COPILOT_MAX_PAYLOAD_BYTES <= max_payload_bytes <= MAX_COPILOT_MAX_PAYLOAD_BYTES:
+        raise RuntimeError("SHS_COPILOT_MAX_PAYLOAD_BYTES must be between 1 and 16777216")
+    return max_payload_bytes
+
+
+COPILOT_MAX_PAYLOAD_BYTES = _parse_copilot_max_payload_bytes(
+    os.environ.get("SHS_COPILOT_MAX_PAYLOAD_BYTES", "524288")
+)
+
+
+def _parse_json_uuid(value: Any) -> Any:
+    if isinstance(value, UUID):
+        return value
+    if isinstance(value, str):
+        try:
+            return UUID(value)
+        except ValueError:
+            return value
+    return value
+
+
+JsonUUID = Annotated[UUID, BeforeValidator(_parse_json_uuid)]
+
+
+class CopilotPayloadLimitMiddleware:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if (scope["type"] != "http" or scope.get("method") != "POST"
+                or scope.get("path", "").rstrip("/") != "/internal/v1/copilot/run"):
+            await self.app(scope, receive, send)
+            return
+
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            if message["type"] != "http.request":
+                continue
+            body.extend(message.get("body", b""))
+            if len(body) > COPILOT_MAX_PAYLOAD_BYTES:
+                response_body = b'{"detail":"Copilot protocol payload too large"}'
+                await send({
+                    "type": "http.response.start",
+                    "status": 413,
+                    "headers": [(b"content-type", b"application/json"),
+                                (b"content-length", str(len(response_body)).encode())],
+                })
+                await send({"type": "http.response.body", "body": response_body})
+                return
+            if not message.get("more_body", False):
+                break
+
+        body_sent = False
+
+        async def replay_body():
+            nonlocal body_sent
+            if not body_sent:
+                body_sent = True
+                return {"type": "http.request", "body": bytes(body), "more_body": False}
+            return {"type": "http.disconnect"}
+
+        await self.app(scope, replay_body, send)
+
+
+app.add_middleware(CopilotPayloadLimitMiddleware)
+
+
+@app.middleware("http")
+async def authenticate_copilot_service(request, call_next):
+    if request.method == "POST" and request.url.path.rstrip("/") == "/internal/v1/copilot/run":
+        expected_token = os.environ.get("SHS_INTELLIGENCE_SERVICE_TOKEN", "")
+        authorization = request.headers.get("authorization", "")
+        scheme, separator, supplied_token = authorization.partition(" ")
+        supplied_token = supplied_token.strip()
+        if (not expected_token or not separator or scheme.lower() != "bearer" or not supplied_token
+                or not hmac.compare_digest(supplied_token.encode(), expected_token.encode())):
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Invalid service credentials"},
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+    return await call_next(request)
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class CopilotToolResult(StrictModel):
+    callId: JsonUUID
+    result: dict[str, Any]
+
+
+class CopilotRunRequest(StrictModel):
+    requestId: JsonUUID
+    operation: Literal["CHAT", "ADVICE", "COMPARE", "RELIABILITY"]
+    turn: int = Field(ge=1, le=3)
+    input: dict[str, Any]
+    toolResults: list[CopilotToolResult]
+
+
+class CopilotToolCall(StrictModel):
+    callId: JsonUUID
+    name: Literal["search_listings", "get_listing", "get_reliability", "compare_listings"]
+    arguments: dict[str, Any]
+
+
+class CopilotToolCallResponse(StrictModel):
+    requestId: JsonUUID
+    turn: int = Field(ge=1, le=3)
+    type: Literal["tool_call"]
+    toolCall: CopilotToolCall
+
+
+class CopilotFinalResponse(StrictModel):
+    requestId: JsonUUID
+    turn: int = Field(ge=1, le=3)
+    type: Literal["final"]
+    result: dict[str, Any]
+
+
+CopilotRunResponse = Annotated[
+    CopilotToolCallResponse | CopilotFinalResponse,
+    Field(discriminator="type"),
+]
+
+
+@app.exception_handler(RequestValidationError)
+async def handle_request_validation_error(request, exception):
+    if request.url.path.rstrip("/") == "/internal/v1/copilot/run":
+        return JSONResponse(status_code=422, content={"detail": "Invalid Copilot protocol request"})
+    return await request_validation_exception_handler(request, exception)
 
 
 class RankIn(BaseModel):
@@ -62,12 +213,6 @@ class ProofOut(BaseModel):
     reason: str
 
 
-class CopilotIn(BaseModel):
-    user_id: str
-    task: str
-    payload: dict = {}
-
-
 @app.get("/health")
 def health():
     return {"status": "ok", "simulated": True}
@@ -109,10 +254,6 @@ def proof_verify_route(body: ProofIn):
     return out
 
 
-@app.post("/internal/copilot/run")
-def copilot_run(body: CopilotIn):
-    return {
-        "text": "Réponse simulée. Copilot peut se tromper. Vérifiez les informations avant de vous engager.",
-        "certainty": "LOW",
-        "listings": [],
-    }
+@app.post("/internal/v1/copilot/run")
+def copilot_run(body: CopilotRunRequest):
+    raise HTTPException(status_code=501, detail="Copilot inference is not implemented")
