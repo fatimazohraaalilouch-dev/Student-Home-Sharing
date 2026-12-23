@@ -5,7 +5,7 @@ info:
   description: >
     Généré à partir du document 02 (v2). Préfixe /api/v1, JSON en camelCase, JWT Bearer
     sauf routes d'authentification, pagination page (dès 0) et size. Dates en UTC, montants en MAD.
-    Routes /internal/* non publiques (voir section en fin de fichier).
+    Routes /internal/* non publiques (voir section en fin de fichier); le protocole Copilot interne est POST /internal/v1/copilot/run, version v1.
 servers:
   - url: http://localhost:8080/api/v1
 security:
@@ -485,6 +485,7 @@ paths:
     post:
       tags: [copilot]
       summary: Conversation de découverte
+      description: Réponse générée par IA : texte, niveau de certitude et avertissement explicite. Le disclaimer est garanti par l'API.
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CopilotChatRequest'}}}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CopilotReply'}}}}
@@ -493,6 +494,7 @@ paths:
     post:
       tags: [copilot]
       summary: Conseil privé sur une conversation (consentement requis)
+      description: CONVERSATION_ANALYSIS est vérifié avant toute lecture de l'historique. La réponse cible comprend un résumé, des suggestions modifiables et un avertissement explicite sur la génération par IA; aucune suggestion n'est envoyée automatiquement.
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Advice'}}}}
@@ -502,6 +504,7 @@ paths:
     post:
       tags: [copilot]
       summary: Comparer 3 logements
+      description: Réponse cible avec comparaison structurée des trois annonces PUBLISHED et avertissement explicite sur la génération par IA. Le schéma détaillé reste à valider avec les consommateurs Android avant toute modification DTO/API; le schéma commun actuel est provisoire pour cette opération.
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [listingIds], properties: {listingIds: {type: array, minItems: 3, maxItems: 3, items: {type: string, format: uuid}}}}}}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CopilotReply'}}}}
@@ -510,6 +513,7 @@ paths:
     post:
       tags: [copilot]
       summary: Fiabilité d'une annonce
+      description: Réponse cible avec résultat, explication et avertissement explicite sur la génération par IA; seule une annonce PUBLISHED est accessible. La forme détaillée est à valider avec Android avant toute évolution DTO/API.
       requestBody: {required: true, content: {application/json: {schema: {type: object, required: [listingId], properties: {listingId: {type: string, format: uuid}}}}}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CopilotReply'}}}}
@@ -812,23 +816,28 @@ components:
       properties: {message: {type: string}}
     CopilotReply:
       type: object
+      required: [text, certainty, disclaimer]
       properties:
         text: {type: string}
         listings: {type: array, items: {$ref: '#/components/schemas/ListingCard'}}
         certainty: {type: string, enum: [LOW, MEDIUM, HIGH]}
-        disclaimer: {type: string, example: Copilot peut se tromper. Vérifiez les informations avant de vous engager.}
+        disclaimer: {type: string, description: 'Avertissement explicite de génération par IA, exemple fourni par l''API.', example: 'Réponse générée par IA : Copilot peut se tromper. Vérifiez les informations avant de vous engager.'}
     Advice:
       type: object
+      required: [summary, certainty, suggestedReply, disclaimer]
       properties:
         summary: {type: string}
         attentionPoints: {type: array, items: {type: string}}
         certainty: {type: string, enum: [LOW, MEDIUM, HIGH]}
         suggestedReply: {type: string, description: Modifiable ; jamais envoyée automatiquement}
         options: {type: array, items: {type: string}, description: 'poursuivre, demander des précisions, arrêter l''échange'}
+        disclaimer: {type: string, description: 'Avertissement explicite de génération par IA, produit par l''API.', example: 'Réponse générée par IA : Copilot peut se tromper. Vérifiez les informations avant de vous engager.'}
 # Services internes non publics (hors de ce contrat client) :
 #   POST /internal/rank (candidates[id, price_monthly, distance_km, amenities, rating_avg, review_count],
 #        importances{budget,distance,amenities,rating}, criteria{budget_max,max_distance_km,amenities}
 #        -> items[listingId, compatibilityPercent, strengths, cautions]),
 #   POST /internal/trust (listing_id, description, price_monthly, photo_count, photo_hashes,
 #        others[id, description, photo_hashes], zone_prices -> riskScore, level, reasons[code, passed, text]),
-#   /internal/proof/verify, /internal/copilot/run
+#   /internal/proof/verify,
+#   POST /internal/v1/copilot/run : protocole v1 conservé; réponse {type: "tool_call", toolCall: {...}} ou {type: "final", ...}.
+#   Chaque dispatch compte comme une invocation; quota réservé côté Spring avant chaque dispatch (3 maximum par requête publique).
