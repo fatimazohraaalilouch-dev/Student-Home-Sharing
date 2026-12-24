@@ -332,7 +332,7 @@ paths:
         '400': {$ref: '#/components/responses/ValidationError'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
-        '409': {description: INVALID_STATE (annonce encore en brouillon : la soumettre d'abord), content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+        '409': {description: 'INVALID_STATE (annonce encore en brouillon : la soumettre d''abord)', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     get:
       tags: [owner]
       summary: Statut de vérification du dernier dépôt (ne contient jamais le fichier, son hash ni son emplacement)
@@ -485,39 +485,84 @@ paths:
     post:
       tags: [copilot]
       summary: Conversation de découverte
-      description: Réponse générée par IA : texte, niveau de certitude et avertissement explicite. Le disclaimer est garanti par l'API.
+      description: >-
+        Réponse générée par IA : texte, niveau de certitude et avertissement explicite. Le disclaimer est garanti par l'API.
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/CopilotChatRequest'}}}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CopilotReply'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimit'}
+        '500': {$ref: '#/components/responses/ServerError'}
   /copilot/conversations/{id}/advice:
     post:
       tags: [copilot]
       summary: Conseil privé sur une conversation (consentement requis)
-      description: CONVERSATION_ANALYSIS est vérifié avant toute lecture de l'historique. La réponse cible comprend un résumé, des suggestions modifiables et un avertissement explicite sur la génération par IA; aucune suggestion n'est envoyée automatiquement.
+      description: CONVERSATION_ANALYSIS est vérifié avant toute lecture de l'historique. La réponse cible comprend un résumé, des suggestions modifiables et un avertissement explicite sur la génération par IA; aucune suggestion n'est envoyée automatiquement. attentionPoints et options sont facultatifs.
       parameters: [{$ref: '#/components/parameters/Id'}]
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Advice'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
         '422': {description: CONSENT_REQUIRED, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '429': {$ref: '#/components/responses/RateLimit'}
+        '500': {$ref: '#/components/responses/ServerError'}
   /copilot/compare:
     post:
       tags: [copilot]
       summary: Comparer 3 logements
-      description: Réponse cible avec comparaison structurée des trois annonces PUBLISHED et avertissement explicite sur la génération par IA. Le schéma détaillé reste à valider avec les consommateurs Android avant toute modification DTO/API; le schéma commun actuel est provisoire pour cette opération.
-      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [listingIds], properties: {listingIds: {type: array, minItems: 3, maxItems: 3, items: {type: string, format: uuid}}}}}}}
+      description: >-
+        CompareToolResult est le résultat factuel interne au dispatcher, pas une réponse publique. La réponse publique reste CopilotReply : text contient la synthèse, certainty et disclaimer sont requis. Les annonces sont comparées selon l'ordre des IDs fournis; la forme publique détaillée reste soumise à vérification de compatibilité Android avant tout changement DTO/API.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [listingIds]
+              properties:
+                listingIds:
+                  type: array
+                  minItems: 3
+                  maxItems: 3
+                  uniqueItems: true
+                  items: {type: string, format: uuid}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CopilotReply'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimit'}
+        '500': {$ref: '#/components/responses/ServerError'}
   /copilot/reliability:
     post:
       tags: [copilot]
       summary: Fiabilité d'une annonce
-      description: Réponse cible avec résultat, explication et avertissement explicite sur la génération par IA; seule une annonce PUBLISHED est accessible. La forme détaillée est à valider avec Android avant toute évolution DTO/API.
-      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [listingId], properties: {listingId: {type: string, format: uuid}}}}}}
+      description: Réponse cible avec résultat, explication et avertissement explicite sur la génération par IA; seule une annonce PUBLISHED est accessible. La forme détaillée de RELIABILITY reste provisoire et doit être validée avec Android avant toute évolution DTO/API.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [listingId]
+              properties:
+                listingId: {type: string, format: uuid}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CopilotReply'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimit'}
+        '500': {$ref: '#/components/responses/ServerError'}
   /copilot/quota:
     get:
       tags: [copilot]
@@ -542,7 +587,7 @@ components:
     Scope: {name: scope, in: path, required: true, schema: {$ref: '#/components/schemas/ConsentScope'}}
   responses:
     ValidationError: {description: VALIDATION_ERROR, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
-    Unauthorized: {description: INVALID_CREDENTIALS ou SESSION_EXPIRED, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Unauthorized: {description: 'INVALID_CREDENTIALS, UNAUTHORIZED ou SESSION_EXPIRED selon le mécanisme d''authentification', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     Forbidden: {description: FORBIDDEN, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     NotFound: {description: NOT_FOUND, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     DatesConflict: {description: BOOKING_DATES_CONFLICT, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
@@ -553,12 +598,13 @@ components:
           description: Nombre de secondes avant la remise à zéro du quota
           schema: {type: integer, minimum: 1}
       content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    ServerError: {description: SERVER_ERROR, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
   schemas:
     Error:
       type: object
       required: [code, message]
       properties:
-        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE, INVALID_STATE, LISTING_HAS_UPCOMING_BOOKING, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, ALREADY_REPORTED, SERVER_ERROR]}
+        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, UNAUTHORIZED, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE, INVALID_STATE, LISTING_HAS_UPCOMING_BOOKING, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, ALREADY_REPORTED, SERVER_ERROR]}
         message: {type: string}
         details:
           type: object
