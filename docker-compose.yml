@@ -17,10 +17,9 @@ services:
     environment:
       SHS_INTELLIGENCE_SERVICE_TOKEN: ${SHS_INTELLIGENCE_SERVICE_TOKEN:-}
       SHS_COPILOT_MAX_PAYLOAD_BYTES: ${SHS_COPILOT_MAX_PAYLOAD_BYTES:-524288}
-      # Facultatives : le service simulé ne les lit pas encore (Copilot réel : S3-C2, MockLlmClient sans clé)
+      # Configuration lue par l'inférence Copilot Python; sans clé ou modèle valide, l'appel échoue de façon contrôlée.
       SHS_LLM_API_KEY: ${SHS_LLM_API_KEY:-}
-      SHS_LLM_MODEL: ${SHS_LLM_MODEL:-gemini-3.5-flash-lite}
-      SHS_LLM_FALLBACK_MODEL: ${SHS_LLM_FALLBACK_MODEL:-gemini-flash-lite-latest}
+      SHS_LLM_MODEL: ${SHS_LLM_MODEL:-openai/gpt-oss-20b}
   api:
     build: ./backend
     depends_on:
