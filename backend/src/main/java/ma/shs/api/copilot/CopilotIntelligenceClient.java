@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -29,6 +30,11 @@ public class CopilotIntelligenceClient {
     static final int MIN_CONFIGURED_PAYLOAD_BYTES = 1;
     static final int MAX_CONFIGURED_PAYLOAD_BYTES = 16 * 1024 * 1024;
     private static final String RUN_PATH = "/internal/v1/copilot/run";
+    private static final String UNKNOWN_TOOL_SIGNAL = "{\"code\":\"UNKNOWN_TOOL\"}";
+    private static final String PROVIDER_AUTHENTICATION_SIGNAL = "{\"code\":\"PROVIDER_AUTHENTICATION\"}";
+    private static final String PROVIDER_RATE_LIMIT_SIGNAL = "{\"code\":\"PROVIDER_RATE_LIMIT\"}";
+    private static final String PROVIDER_HTTP_ERROR_SIGNAL = "{\"code\":\"PROVIDER_HTTP_ERROR\"}";
+    private static final String PROVIDER_INVALID_RESPONSE_SIGNAL = "{\"code\":\"PROVIDER_INVALID_RESPONSE\"}";
 
     private final RestClient http;
     private final ObjectMapper strictMapper;
@@ -126,6 +132,17 @@ public class CopilotIntelligenceClient {
                     .exchange((request, remoteResponse) -> {
                         int status = remoteResponse.getStatusCode().value();
                         if (status != 200) {
+                            if (status == 422 && isUnknownToolSignal(remoteResponse)) {
+                                throw new CopilotIntelligenceException(
+                                        CopilotIntelligenceException.Failure.UNKNOWN_TOOL);
+                            }
+                            if (status == 502) {
+                                CopilotIntelligenceException.Failure providerFailure =
+                                        providerFailureForSignal(remoteResponse);
+                                if (providerFailure != null) {
+                                    throw new CopilotIntelligenceException(providerFailure);
+                                }
+                            }
                             throw failureForStatus(status);
                         }
                         MediaType contentType = remoteResponse.getHeaders().getContentType();
@@ -171,6 +188,45 @@ public class CopilotIntelligenceClient {
             default -> CopilotIntelligenceException.Failure.REMOTE_HTTP_ERROR;
         };
         return new CopilotIntelligenceException(failure);
+    }
+
+    private static boolean isUnknownToolSignal(ClientHttpResponse response) {
+        MediaType contentType = response.getHeaders().getContentType();
+        if (contentType == null || !MediaType.APPLICATION_JSON.isCompatibleWith(contentType)) {
+            return false;
+        }
+        try {
+            byte[] body = response.getBody().readNBytes(UNKNOWN_TOOL_SIGNAL.length() + 1);
+            return UNKNOWN_TOOL_SIGNAL.equals(new String(body, StandardCharsets.UTF_8));
+        } catch (IOException exception) {
+            return false;
+        }
+    }
+
+    private static CopilotIntelligenceException.Failure providerFailureForSignal(ClientHttpResponse response) {
+        MediaType contentType = response.getHeaders().getContentType();
+        if (contentType == null || !MediaType.APPLICATION_JSON.isCompatibleWith(contentType)) {
+            return null;
+        }
+        try {
+            byte[] body = response.getBody().readNBytes(PROVIDER_INVALID_RESPONSE_SIGNAL.length() + 1);
+            String signal = new String(body, StandardCharsets.UTF_8);
+            if (PROVIDER_AUTHENTICATION_SIGNAL.equals(signal)) {
+                return CopilotIntelligenceException.Failure.PROVIDER_AUTHENTICATION;
+            }
+            if (PROVIDER_RATE_LIMIT_SIGNAL.equals(signal)) {
+                return CopilotIntelligenceException.Failure.PROVIDER_RATE_LIMIT;
+            }
+            if (PROVIDER_HTTP_ERROR_SIGNAL.equals(signal)) {
+                return CopilotIntelligenceException.Failure.PROVIDER_HTTP_ERROR;
+            }
+            if (PROVIDER_INVALID_RESPONSE_SIGNAL.equals(signal)) {
+                return CopilotIntelligenceException.Failure.PROVIDER_INVALID_RESPONSE;
+            }
+            return null;
+        } catch (IOException exception) {
+            return null;
+        }
     }
 
     private static boolean isTimeout(Throwable exception) {

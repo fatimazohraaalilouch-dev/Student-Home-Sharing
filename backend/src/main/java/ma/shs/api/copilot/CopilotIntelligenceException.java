@@ -7,6 +7,11 @@ public final class CopilotIntelligenceException extends RestClientException {
     public enum Failure {
         SERVICE_UNAUTHORIZED,
         REQUEST_REJECTED,
+        UNKNOWN_TOOL,
+        PROVIDER_AUTHENTICATION,
+        PROVIDER_RATE_LIMIT,
+        PROVIDER_HTTP_ERROR,
+        PROVIDER_INVALID_RESPONSE,
         NOT_IMPLEMENTED,
         REMOTE_HTTP_ERROR,
         TIMEOUT,
