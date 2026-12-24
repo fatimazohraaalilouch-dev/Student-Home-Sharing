@@ -25,6 +25,12 @@ management:
         include: health
 shs:
   intelligence-url: ${SHS_INTELLIGENCE_URL:http://localhost:8000}
+  intelligence-service-token: ${SHS_INTELLIGENCE_SERVICE_TOKEN:}
+  intelligence-copilot:
+    connect-timeout: ${SHS_INTELLIGENCE_COPILOT_CONNECT_TIMEOUT:5s}
+    read-timeout: ${SHS_INTELLIGENCE_COPILOT_READ_TIMEOUT:25s}
+    # Limite de transport : 512 KiB par défaut, configuration autorisée de 1 octet à 16 MiB (16 777 216 octets).
+    max-payload-bytes: ${SHS_COPILOT_MAX_PAYLOAD_BYTES:524288}
   jwt-secret: ${SHS_JWT_SECRET:}
   # Dossier des photos : volume Docker en conteneur, dossier temporaire par défaut (tests, poste de dev).
   media-dir: ${SHS_MEDIA_DIR:${java.io.tmpdir}/shs-media}

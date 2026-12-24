@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleApi(ApiException ex) {
         if (ex.status().is5xxServerError()) {
             log.error("ApiException (status={}, code={})", ex.status().value(), ex.code());
+        }
+        Object retryAfterSeconds = ex.details().get("retryAfterSeconds");
+        if (ex.status() == HttpStatus.TOO_MANY_REQUESTS
+                && "COPILOT_RATE_LIMIT".equals(ex.code())
+                && retryAfterSeconds instanceof Number seconds) {
+            return ResponseEntity.status(ex.status())
+                    .header(HttpHeaders.RETRY_AFTER, Long.toString(seconds.longValue()))
+                    .body(new ApiError(ex.code(), ex.getMessage(), ex.details()));
         }
         return build(ex.status(), ex.code(), ex.getMessage(), ex.details());
     }

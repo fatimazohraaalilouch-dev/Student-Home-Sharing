@@ -347,7 +347,7 @@ Le total des 52 issues représente environ **120 jours-personne** pour 3 personn
 Point honnête à la fin de S1 : si le retard dépasse 2 jours, décidez ensemble ce que vous coupez (par exemple un Copilot réduit au conseil privé, un justificatif vérifié par règles simples sans OCR).
 
 ## 13. Points ouverts
-Fournisseur LLM (S1-14, avant le 20/11) · conservation des justificatifs et seuil de suspension (S2-D1) · quota Copilot et consentement présélectionné au regard de la loi 09-08 (S2-D2) · couleurs de badges en sombre et ombre (S2-D3) · cibles du graphe de navigation (S1-15) · conformité CNDP à vérifier · arrondi du total estimé d'une réservation (S2-C1) · architecture du Copilot : l'API exécute les fonctions autorisées au lieu d'un rappel du service Python (S3-C2, écart avec le diagramme 14, à valider).
+Fournisseur LLM (S1-14, avant le 20/11) · conservation des justificatifs et seuil de suspension (S2-D1) · couleurs de badges en sombre et ombre (S2-D3) · cibles du graphe de navigation (S1-15) · conformité CNDP à vérifier · arrondi du total estimé d'une réservation (S2-C1) · rétention et purge du journal Copilot à définir avant mise en production. Le quota et les consentements ont été décidés en S2-D2 ; l'architecture d'exécution Copilot a été validée en S3-C1 (Spring Boot contrôle/exécute, Python adapte au LLM et propose les fonctions).
 
 ## 14. Commandes et dépannage
 

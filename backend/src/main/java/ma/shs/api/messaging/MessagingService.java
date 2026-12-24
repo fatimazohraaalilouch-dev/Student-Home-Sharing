@@ -116,6 +116,10 @@ public class MessagingService {
                 Map.of("userId", userId), CONVERSATION_MAPPER);
     }
 
+    public void requireParticipantAccess(UUID userId, UUID conversationId) {
+        requireParticipant(userId, conversationId);
+    }
+
     /** GET /conversations/{id}/messages : page stable, du plus récent au plus ancien. */
     public MessagePageDto messages(UUID userId, UUID conversationId, String cursor, int requestedSize) {
         ConversationParticipants participants = requireParticipant(userId, conversationId);

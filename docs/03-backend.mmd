@@ -2,8 +2,8 @@ flowchart TB
   CL[App Android] -->|Bearer JWT| SEC[Filtre sécurité<br/>JWT, autorisations]
   subgraph SB[Spring Boot]
     SEC --> CTRL[Contrôleurs /api/v1<br/>auth, me, listings, bookings,<br/>conversations, copilot]
-    CTRL --> SVC[Services métier<br/>statuts, réservation transactionnelle,<br/>avis, signaux d'alerte]
-    SVC --> REPO[Repositories JPA]
+    CTRL --> SVC[Services métier<br/>statuts, réservation transactionnelle,<br/>consentement/quota, données, outils et journal Copilot]
+    SVC --> REPO[Repositories SQL<br/>JdbcTemplate et NamedParameterJdbcTemplate]
     SVC --> STORE[Stockage fichiers chiffré]
     SVC --> JOB[Tâches planifiées<br/>réservation Terminée, purge comptes]
     SVC --> IC[Client service intelligence]
@@ -14,5 +14,5 @@ flowchart TB
     RANK[Classement multicritère]
     TRUST[Indice de risque<br/>TF-IDF, phash, prix, règles]
     PROOF[Justificatif: OCR + cohérence]
-    COP[Copilot: appels de fonctions,<br/>garde-fous, journal]
+    COP[Copilot: adaptateur LLM,<br/>propositions de fonctions uniquement]
   end
