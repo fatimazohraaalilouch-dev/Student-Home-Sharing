@@ -19,29 +19,48 @@ sequenceDiagram
     A->>API: nouvelle demande de conseil
   end
   API->>API: lire le contexte minimal autorisé (au plus 30 messages)
-  API->>API: revalider le consentement et réserver atomiquement le quota avant dispatch
-  alt quota épuisé
-    API-->>A: 429 COPILOT_RATE_LIMIT (retryAfterSeconds, Retry-After)
-  else quota réservé
-    API->>P: POST /internal/copilot/run (messages = données non fiables)
-    P->>LLM: prompt et contexte ; fonctions déclarées
-    LLM-->>P: réponse ou proposition structurée de fonction
-    P-->>API: réponse ou propositions (sans exécuter de fonctions)
-    loop Au plus 3 tours
-      API->>API: valider chaque fonction : liste blanche et autorisation
-      alt proposition autorisée
-        API->>API: exécuter la fonction et journaliser tool_name/status
-        API->>P: transmettre le résultat utile, sans identifiant de compte
-        P->>LLM: poursuivre avec le résultat validé
-        LLM-->>P: réponse ou proposition suivante
-        P-->>API: réponse structurée
-      else proposition inconnue ou interdite
-        API->>API: rejeter ; journaliser uniquement tool_name contrôlé/status
+  loop Chaque invocation (1 à 3 maximum par requête publique)
+    API->>API: revalider le consentement et réserver atomiquement 1 unité C1 (20 par utilisateur/jour UTC) avant ce dispatch
+    alt quota C1 quotidien épuisé
+      API-->>A: 429 COPILOT_RATE_LIMIT (retryAfterSeconds, Retry-After) ; aucun dispatch
+    else unité réservée
+      API->>P: POST /internal/v1/copilot/run (v1, turn 1..3, données nécessaires seulement)
+      P->>P: vérifier si le quota gratuit Gemini est déjà connu comme épuisé
+      alt quota gratuit déjà connu comme épuisé
+        P-->>API: erreur contrôlée ; aucun appel Gemini effectué
+        API-->>A: erreur contrôlée
+      else quota gratuit non connu comme épuisé
+        P->>LLM: requête Gemini (timeout cible 20 s)
+        alt erreur fournisseur après tentative, y compris quota épuisé signalé par le fournisseur
+          LLM-->>P: erreur fournisseur
+          P-->>API: erreur contrôlée, sans retry ni fallback
+          API-->>A: erreur contrôlée
+        else réponse fournisseur
+          LLM-->>P: réponse ou proposition d'outil
+          P-->>API: tool_call avec toolCall singulier ou final (protocole v1)
+          alt réponse final
+            API->>API: valider la réponse et ajouter l'avertissement IA
+            API-->>A: réponse finale avec avertissement explicite
+          else tool_call avant le troisième tour
+            API->>API: valider outil, arguments, autorisation et annonce PUBLISHED
+            alt outil autorisé
+              API->>API: exécuter côté Spring via le service métier existant
+              API->>API: journal minimal (outil, statut contrôlé, date UTC)
+              API->>P: résultat minimal sans identifiant inutile
+            else outil/arguments/accès refusés
+              API->>API: refuser sans exécuter ; journal sans contenu
+            end
+          else tool_call au troisième tour
+            API->>API: refuser sans exécuter l'outil
+            API-->>A: réponse contrôlée sans nouvel appel LLM
+          end
+        end
       end
     end
-    API->>API: écrire dans copilot_log uniquement id opaque, tool_name contrôlé, status et created_at UTC
-    API-->>A: conseil privé
-    A-->>L: Conseil privé (signal de risque, pas une conclusion)
-    L->>A: Utiliser ce brouillon
-    A->>A: remplit le champ, aucun envoi automatique
   end
+  Note over API,LLM: Aucun retry automatique ni fallback. Maximum 512 tokens si le modèle le permet; limite d'entrée configurable côté application.
+  Note over API: Journal sans contenu; purge automatique cible après 30 jours. Lien avec suppression du compte à définir avant migration.
+  Note over L,LLM: Validation juridique/CNDP, transferts et conditions fournisseur requise avant toute donnée réelle; tests avec données fictives uniquement.
+  A-->>L: Conseil privé avec avertissement IA
+  L->>A: Utiliser ou modifier le brouillon
+  A->>A: Aucun envoi automatique

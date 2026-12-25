@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
@@ -181,6 +183,130 @@ class CopilotIntelligenceClientTest {
     @Test
     void mappeLe422SansExposerLeCorpsErreur() throws IOException {
         assertHttpFailure(HttpStatus.UNPROCESSABLE_ENTITY, Failure.REQUEST_REJECTED);
+    }
+
+    @Test
+    void reconnaitUniquementLeSignalOutilInconnuFixeSurUn422() throws IOException {
+        server.expect(requestTo("http://intelligence:8000/internal/v1/copilot/run"))
+                .andRespond(withStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"code\":\"UNKNOWN_TOOL\"}"));
+
+        CopilotIntelligenceException exception = assertThrows(CopilotIntelligenceException.class,
+                () -> client.run(requestFromFixture()));
+
+        assertEquals(Failure.UNKNOWN_TOOL, exception.failure());
+        assertNull(exception.getCause());
+        server.verify();
+    }
+
+    @Test
+    void leSignalPythonInconnuTraverseLeClientEtJournaliseUnknownRejected() throws IOException {
+        server.expect(requestTo("http://intelligence:8000/internal/v1/copilot/run"))
+                .andRespond(withStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"code\":\"UNKNOWN_TOOL\"}"));
+        CopilotQuotaService quotaService = mock(CopilotQuotaService.class);
+        CopilotLogService logService = mock(CopilotLogService.class);
+        CopilotOrchestrator orchestrator = new CopilotOrchestrator(quotaService, client, logService);
+        UUID userId = UUID.randomUUID();
+
+        CopilotIntelligenceException exception = assertThrows(CopilotIntelligenceException.class,
+                () -> orchestrator.run(userId, requestFromFixture(), toolCall -> {
+                    throw new AssertionError("Unknown tool signal must not dispatch a business tool");
+                }));
+
+        assertEquals(Failure.UNKNOWN_TOOL, exception.failure());
+        verify(quotaService).reserve(userId);
+        verify(logService).log(userId, CopilotLogService.Tool.UNKNOWN, CopilotLogService.Status.REJECTED);
+        server.verify();
+    }
+
+    @Test
+    void preserveLesCategoriesInternesDesErreursFournisseurSansLeursDetails() throws IOException {
+        Map<String, Failure> signals = Map.of(
+                "PROVIDER_AUTHENTICATION", Failure.PROVIDER_AUTHENTICATION,
+                "PROVIDER_RATE_LIMIT", Failure.PROVIDER_RATE_LIMIT,
+                "PROVIDER_HTTP_ERROR", Failure.PROVIDER_HTTP_ERROR,
+                "PROVIDER_INVALID_RESPONSE", Failure.PROVIDER_INVALID_RESPONSE);
+
+        for (String code : signals.keySet()) {
+            server.expect(requestTo("http://intelligence:8000/internal/v1/copilot/run"))
+                    .andRespond(withStatus(HttpStatus.BAD_GATEWAY)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .body("{\"code\":\"" + code + "\"}"));
+        }
+
+        for (Map.Entry<String, Failure> signal : signals.entrySet()) {
+            CopilotIntelligenceException exception = assertThrows(CopilotIntelligenceException.class,
+                    () -> client.run(requestFromFixture()));
+
+            assertEquals(signal.getValue(), exception.failure());
+            assertNull(exception.getCause());
+            org.junit.jupiter.api.Assertions.assertFalse(exception.getMessage().contains("private provider detail"));
+        }
+        server.verify();
+    }
+
+    @Test
+    void neReconnaîtPasLesCodesInternesFournisseurSiLeStatutOuLeCorpsNeCorrespondPas() throws IOException {
+        server.expect(requestTo("http://intelligence:8000/internal/v1/copilot/run"))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"code\":\"PROVIDER_RATE_LIMIT\"}"));
+        server.expect(requestTo("http://intelligence:8000/internal/v1/copilot/run"))
+                .andRespond(withStatus(HttpStatus.BAD_GATEWAY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"code\":\"PROVIDER_RATE_LIMIT\",\"detail\":\"private\"}"));
+        server.expect(requestTo("http://intelligence:8000/internal/v1/copilot/run"))
+                .andRespond(withStatus(HttpStatus.BAD_GATEWAY)
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .body("{\"code\":\"PROVIDER_RATE_LIMIT\"}"));
+
+        CopilotIntelligenceException wrongStatus = assertThrows(CopilotIntelligenceException.class,
+                () -> client.run(requestFromFixture()));
+        assertEquals(Failure.REMOTE_HTTP_ERROR, wrongStatus.failure());
+
+        CopilotIntelligenceException wrongBody = assertThrows(CopilotIntelligenceException.class,
+                () -> client.run(requestFromFixture()));
+        assertEquals(Failure.REMOTE_HTTP_ERROR, wrongBody.failure());
+        org.junit.jupiter.api.Assertions.assertFalse(wrongBody.getMessage().contains("private"));
+
+        CopilotIntelligenceException wrongContentType = assertThrows(CopilotIntelligenceException.class,
+                () -> client.run(requestFromFixture()));
+        assertEquals(Failure.REMOTE_HTTP_ERROR, wrongContentType.failure());
+        server.verify();
+    }
+
+    @Test
+    void neReconnaitPasUn422DontLeCorpsContientUnAutreCodeOuUnNomBrut() throws IOException {
+        server.expect(requestTo("http://intelligence:8000/internal/v1/copilot/run"))
+                .andRespond(withStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"code\":\"UNKNOWN_TOOL\",\"name\":\"secret_tool_name\"}"));
+
+        CopilotIntelligenceException exception = assertThrows(CopilotIntelligenceException.class,
+                () -> client.run(requestFromFixture()));
+
+        assertEquals(Failure.REQUEST_REJECTED, exception.failure());
+        org.junit.jupiter.api.Assertions.assertFalse(exception.getMessage().contains("secret_tool_name"));
+        assertNull(exception.getCause());
+        server.verify();
+    }
+
+    @Test
+    void neReconnaitPasLeSignalFixeSurUnStatutAutreQue422() throws IOException {
+        server.expect(requestTo("http://intelligence:8000/internal/v1/copilot/run"))
+                .andRespond(withStatus(HttpStatus.BAD_GATEWAY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"code\":\"UNKNOWN_TOOL\"}"));
+
+        CopilotIntelligenceException exception = assertThrows(CopilotIntelligenceException.class,
+                () -> client.run(requestFromFixture()));
+
+        assertEquals(Failure.REMOTE_HTTP_ERROR, exception.failure());
+        assertNull(exception.getCause());
+        server.verify();
     }
 
     @Test

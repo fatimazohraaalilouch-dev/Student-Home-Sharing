@@ -1,5 +1,4 @@
-"""Service d'intelligence SHS : /internal/proof/verify, /internal/rank et /internal/trust sont actifs;
-le protocole Copilot v1 est authentifié mais l'inférence reste désactivée."""
+"""Service d'intelligence SHS avec un adaptateur Groq pour le protocole Copilot v1."""
 import hmac
 import logging
 import os
@@ -10,8 +9,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.responses import JSONResponse
-from pydantic import BeforeValidator, BaseModel, ConfigDict, Field
+from pydantic import BeforeValidator, BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
+from groq_adapter import GroqAdapter, GroqAdapterError
+from llm_config import load_groq_config
 import proof_verify
 import ranking
 import trust as trust_rules
@@ -37,6 +38,12 @@ def _parse_copilot_max_payload_bytes(value: str) -> int:
 COPILOT_MAX_PAYLOAD_BYTES = _parse_copilot_max_payload_bytes(
     os.environ.get("SHS_COPILOT_MAX_PAYLOAD_BYTES", "524288")
 )
+COPILOT_PROVIDER_FAILURE_CODES = {
+    "authentication": "PROVIDER_AUTHENTICATION",
+    "rate_limit": "PROVIDER_RATE_LIMIT",
+    "provider_http_error": "PROVIDER_HTTP_ERROR",
+    "invalid_response": "PROVIDER_INVALID_RESPONSE",
+}
 
 
 def _parse_json_uuid(value: Any) -> Any:
@@ -157,6 +164,7 @@ CopilotRunResponse = Annotated[
     CopilotToolCallResponse | CopilotFinalResponse,
     Field(discriminator="type"),
 ]
+copilot_response_adapter = TypeAdapter(CopilotRunResponse)
 
 
 @app.exception_handler(RequestValidationError)
@@ -256,4 +264,32 @@ def proof_verify_route(body: ProofIn):
 
 @app.post("/internal/v1/copilot/run")
 def copilot_run(body: CopilotRunRequest):
-    raise HTTPException(status_code=501, detail="Copilot inference is not implemented")
+    try:
+        response = create_groq_adapter().run(body.model_dump(mode="json"))
+        return copilot_response_adapter.validate_python(response)
+    except RuntimeError:
+        raise HTTPException(status_code=503, detail="Copilot inference unavailable") from None
+    except GroqAdapterError as exception:
+        if exception.kind == "unknown_tool":
+            return JSONResponse(status_code=422, content={"code": "UNKNOWN_TOOL"})
+        provider_failure_code = COPILOT_PROVIDER_FAILURE_CODES.get(exception.kind)
+        if provider_failure_code is not None:
+            return JSONResponse(status_code=502, content={"code": provider_failure_code})
+        status_code = 502 if exception.kind in {
+            "invalid_response",
+            "invalid_tool_arguments",
+            "multiple_tool_calls",
+            "tool_call_on_final_turn",
+        } else 503
+        if exception.kind == "timeout":
+            status_code = 504
+        raise HTTPException(status_code=status_code, detail="Copilot inference unavailable") from None
+    except ValidationError:
+        raise HTTPException(status_code=502, detail="Copilot inference unavailable") from None
+
+
+def create_groq_adapter() -> GroqAdapter:
+    return GroqAdapter(
+        load_groq_config(),
+        max_payload_bytes=COPILOT_MAX_PAYLOAD_BYTES,
+    )

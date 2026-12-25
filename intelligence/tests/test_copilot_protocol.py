@@ -1,4 +1,5 @@
 import json
+import logging
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,8 @@ from main import (
     _parse_copilot_max_payload_bytes,
     app,
 )
+from groq_adapter import GroqAdapter
+from llm_config import GroqConfig
 
 client = TestClient(app)
 ENDPOINT = "/internal/v1/copilot/run"
@@ -149,8 +152,10 @@ def test_authentification_absente_incorrecte_ou_secret_non_configure_est_refusee
     assert "expected-secret" not in missing.text + wrong.text + unconfigured.text
 
 
-def test_authentification_valide_ne_declenche_pas_de_fausse_inference(monkeypatch):
+def test_authentification_valide_avec_configuration_absente_retourne_une_erreur_controlee(monkeypatch):
     monkeypatch.setenv("SHS_INTELLIGENCE_SERVICE_TOKEN", "expected-secret")
+    monkeypatch.delenv("SHS_LLM_API_KEY", raising=False)
+    monkeypatch.delenv("SHS_LLM_MODEL", raising=False)
 
     response = client.post(
         ENDPOINT,
@@ -158,9 +163,190 @@ def test_authentification_valide_ne_declenche_pas_de_fausse_inference(monkeypatc
         content=fixture("request.json"),
     )
 
-    assert response.status_code == 501
-    assert response.json() == {"detail": "Copilot inference is not implemented"}
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Copilot inference unavailable"}
     assert "expected-secret" not in response.text
+
+
+def test_route_authentifiee_utilise_un_fournisseur_http_simule(monkeypatch):
+    import main
+
+    monkeypatch.setenv("SHS_INTELLIGENCE_SERVICE_TOKEN", "expected-secret")
+
+    class FakeTransport:
+        def __call__(self, url, headers, body, timeout, max_response_bytes):
+            import json
+
+            assert url == "https://api.groq.com/openai/v1/chat/completions"
+            assert headers["Authorization"] == "Bearer fake-groq-api-key"
+            assert timeout == 20
+            provider_response = {
+                "choices": [{
+                    "finish_reason": "stop",
+                    "message": {
+                        "role": "assistant",
+                        "content": json.dumps({"text": "Réponse fictive", "certainty": "HIGH"}),
+                    },
+                }]
+            }
+            return 200, json.dumps(provider_response).encode(), "application/json"
+
+    fake_adapter = GroqAdapter(GroqConfig("fake-groq-api-key", "openai/gpt-oss-20b"), transport=FakeTransport())
+    monkeypatch.setattr(main, "create_groq_adapter", lambda: fake_adapter)
+
+    response = client.post(
+        ENDPOINT,
+        headers={"Authorization": "Bearer expected-secret"},
+        content=fixture("request.json"),
+    )
+
+    assert response.status_code == 200
+    assert response.json()["requestId"] == "11111111-1111-4111-8111-111111111111"
+    assert response.json()["turn"] == 1
+    assert response.json()["type"] == "final"
+    assert response.json()["result"]["text"] == "Réponse fictive"
+    assert "fake-groq-api-key" not in response.text
+
+
+def test_route_groq_inconnu_retourne_le_signal_fixe_sans_nom_brut(monkeypatch, caplog):
+    import main
+
+    monkeypatch.setenv("SHS_INTELLIGENCE_SERVICE_TOKEN", "expected-secret")
+    unknown_name = "delete_listing_private_name"
+    provider_response = {
+        "choices": [{
+            "finish_reason": "tool_calls",
+            "message": {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [{
+                    "id": "provider-call-1",
+                    "type": "function",
+                    "function": {"name": unknown_name, "arguments": "{}"},
+                }],
+            },
+        }]
+    }
+
+    class FakeTransport:
+        def __call__(self, url, headers, body, timeout, max_response_bytes):
+            return 200, json.dumps(provider_response).encode(), "application/json"
+
+    fake_adapter = GroqAdapter(
+        GroqConfig("fake-groq-api-key", "openai/gpt-oss-20b"), transport=FakeTransport())
+    monkeypatch.setattr(main, "create_groq_adapter", lambda: fake_adapter)
+
+    with caplog.at_level(logging.DEBUG):
+        response = client.post(
+            ENDPOINT,
+            headers={"Authorization": "Bearer expected-secret"},
+            content=fixture("request.json"),
+        )
+
+    assert response.status_code == 422
+    assert response.content == b'{"code":"UNKNOWN_TOOL"}'
+    assert unknown_name not in response.text
+    assert unknown_name not in caplog.text
+    assert "fake-groq-api-key" not in response.text + caplog.text
+
+
+def test_route_groq_inconnu_au_tour_trois_retourne_le_signal_fixe(monkeypatch, caplog):
+    import main
+
+    monkeypatch.setenv("SHS_INTELLIGENCE_SERVICE_TOKEN", "expected-secret")
+    unknown_name = "delete_listing_private_name"
+    provider_response = {
+        "choices": [{
+            "finish_reason": "tool_calls",
+            "message": {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [{
+                    "id": "provider-call-final-turn",
+                    "type": "function",
+                    "function": {"name": unknown_name, "arguments": "{}"},
+                }],
+            },
+        }]
+    }
+
+    class FakeTransport:
+        def __call__(self, url, headers, body, timeout, max_response_bytes):
+            return 200, json.dumps(provider_response).encode(), "application/json"
+
+    fake_adapter = GroqAdapter(
+        GroqConfig("fake-groq-api-key", "openai/gpt-oss-20b"), transport=FakeTransport())
+    monkeypatch.setattr(main, "create_groq_adapter", lambda: fake_adapter)
+    request = json.loads(fixture("request.json"))
+    request["turn"] = 3
+
+    with caplog.at_level(logging.DEBUG):
+        response = client.post(
+            ENDPOINT,
+            headers={"Authorization": "Bearer expected-secret"},
+            json=request,
+        )
+
+    assert response.status_code == 422
+    assert response.content == b'{"code":"UNKNOWN_TOOL"}'
+    assert unknown_name not in response.text + caplog.text
+    assert "fake-groq-api-key" not in response.text + caplog.text
+
+
+@pytest.mark.parametrize(("provider_status", "expected_code"), [
+    (401, "PROVIDER_AUTHENTICATION"),
+    (403, "PROVIDER_AUTHENTICATION"),
+    (429, "PROVIDER_RATE_LIMIT"),
+    (500, "PROVIDER_HTTP_ERROR"),
+])
+def test_route_transporte_une_categorie_fournisseur_interne_fixe(
+        monkeypatch, provider_status, expected_code):
+    import main
+
+    monkeypatch.setenv("SHS_INTELLIGENCE_SERVICE_TOKEN", "expected-secret")
+
+    class FakeTransport:
+        def __call__(self, url, headers, body, timeout, max_response_bytes):
+            return provider_status, b'{"error":"private provider detail"}', "application/json"
+
+    fake_adapter = GroqAdapter(
+        GroqConfig("fake-groq-api-key", "openai/gpt-oss-20b"), transport=FakeTransport())
+    monkeypatch.setattr(main, "create_groq_adapter", lambda: fake_adapter)
+
+    response = client.post(
+        ENDPOINT,
+        headers={"Authorization": "Bearer expected-secret"},
+        content=fixture("request.json"),
+    )
+
+    assert response.status_code == 502
+    assert response.content == json.dumps({"code": expected_code}, separators=(",", ":")).encode()
+    assert "private provider detail" not in response.text
+    assert "fake-groq-api-key" not in response.text
+
+
+def test_route_transporte_une_reponse_fournisseur_invalide_sous_code_interne_fixe(monkeypatch):
+    import main
+
+    monkeypatch.setenv("SHS_INTELLIGENCE_SERVICE_TOKEN", "expected-secret")
+
+    class FakeTransport:
+        def __call__(self, url, headers, body, timeout, max_response_bytes):
+            return 200, b"not-json", "application/json"
+
+    fake_adapter = GroqAdapter(
+        GroqConfig("fake-groq-api-key", "openai/gpt-oss-20b"), transport=FakeTransport())
+    monkeypatch.setattr(main, "create_groq_adapter", lambda: fake_adapter)
+
+    response = client.post(
+        ENDPOINT,
+        headers={"Authorization": "Bearer expected-secret"},
+        content=fixture("request.json"),
+    )
+
+    assert response.status_code == 502
+    assert response.content == b'{"code":"PROVIDER_INVALID_RESPONSE"}'
+    assert "fake-groq-api-key" not in response.text
 
 
 def test_requete_authentifiee_mal_formee_est_rejetee_sans_fuite(monkeypatch):
