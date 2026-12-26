@@ -1,6 +1,5 @@
 package ma.shs.api.copilot;
 
-import java.util.UUID;
 import ma.shs.api.copilot.CopilotProtocol.ToolName;
 import org.springframework.stereotype.Service;
 
@@ -13,9 +12,9 @@ public class CopilotLogService {
         this.writer = writer;
     }
 
-    public void log(UUID userId, Tool tool, Status status) {
+    public void log(Tool tool, Status status) {
         try {
-            writer.write(userId, tool, status);
+            writer.write(tool, status);
         } catch (RuntimeException ignored) {
             // Une panne de journalisation ne doit pas affecter la réponse Copilot.
         }

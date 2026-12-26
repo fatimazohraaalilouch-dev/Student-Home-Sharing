@@ -2020,9 +2020,9 @@ Garde-fous obligatoires du Copilot.
 - [ ] Aucun troisième scope sans décision fonctionnelle distincte ; Réglages alignés sur les deux finalités
 - [ ] 422 `CONSENT_REQUIRED` si analyse sans consentement
 - [ ] `GET /copilot/quota`, 20 appels par utilisateur et par jour UTC, 429 `COPILOT_RATE_LIMIT` avec `details.retryAfterSeconds` et `Retry-After`
-- [ ] `copilot_log` : `id` opaque, `tool_name` contrôlé, statut d'exécution contrôlé et `created_at` UTC ; aucun contenu, argument/résultat d'outil ou donnée personnelle inutile. Les valeurs autorisées de `status` restent à formaliser avant implémentation
-- [ ] Rétention cible de 30 jours et purge automatique ; définir avant migration le mécanisme de purge lors de la suppression du compte, le modèle cible excluant `user_id`
-- [ ] Ne pas modifier V2 ; toute évolution de schéma passe par une migration Flyway distincte
+- [ ] `copilot_log` contient seulement `id`, `tool_name`, `status`, `created_at` UTC ; outils autorisés `search_listings`, `get_listing`, `get_reliability`, `compare_listings`, `UNKNOWN` (inconnu normalisé en `UNKNOWN`) et statuts `SUCCESS`, `NOT_FOUND`, `REJECTED`, `ERROR`, contraints dans le code et en SQL. Aucun contenu, identifiant de conversation ou lien avec un compte (aucun `user_id`, FK ou table de correspondance).
+- [ ] Purge automatique quotidienne des entrées dont `created_at` est strictement antérieur à l'instant de purge UTC moins 30 jours ; la suppression d'un compte ne supprime ni ne modifie les entrées du journal.
+- [ ] V2 reste inchangée ; la migration Flyway V12 applique le nouveau schéma du journal.
 
 ### Guide pas à pas
 #### Contexte
@@ -2030,7 +2030,7 @@ Garde-fous obligatoires du Copilot : **consentement**, **quota**, **journal sans
 
 #### Étapes
 1. **Consentements** : `GET /copilot/consents` retourne les consentements actifs du compte (tableau vide si aucun) ; `PUT /copilot/consents/{scope}` (`CONVERSATION_ANALYSIS` ou `AUTO_SUGGESTIONS`) n'enregistre qu'après action affirmative et crée un accord au niveau du compte (`conversation_id` nul) ; `DELETE /copilot/consents/{scope}` → 204 renseigne `revoked_at` sans supprimer la preuve antérieure. Les deux portées sont distinctes et non cochées par défaut.
-2. **Vérification** : méthode `ConsentService.require(userId, scope)` → 422 `CONSENT_REQUIRED` si aucun consentement actif. Utilisée par `/copilot/conversations/{id}/advice`.
+2. **Vérification** : `CopilotAdviceGuard.withAllowed(...)` vérifie la participation et utilise `CopilotConsentService.withGranted(userId, scope, ...)` pour coordonner le consentement actif avec les révocations; le contrôle ponctuel `requireGranted(userId, scope)` renvoie 422 `CONSENT_REQUIRED` si aucun accord actif. Utilisée par `/copilot/conversations/{id}/advice`.
 3. **Quota** (décision S2-D2 : 20 appels par utilisateur et par jour UTC, tous appareils et conversations confondus) : réserver atomiquement une unité par appel d'inférence, après validation/consentement et avant le dispatch. Fenêtre fixe de minuit UTC à minuit UTC. Par exemple :
    ```sql
    INSERT INTO copilot_usage (user_id, window_start, request_count)
@@ -2042,7 +2042,7 @@ Garde-fous obligatoires du Copilot : **consentement**, **quota**, **journal sans
    ```
    Si aucune ligne n'est retournée (limite atteinte) → 429 `COPILOT_RATE_LIMIT`, `details.retryAfterSeconds` et en-tête `Retry-After` indiquant le délai jusqu'au prochain minuit UTC.
 4. `GET /copilot/quota` renvoie `{remaining, windowResetAt}` ; `remaining = max(0, 20 - request_count)` et `windowResetAt` est le prochain minuit UTC (contrat dans `docs/openapi.yaml`).
-5. **Journal cible** : `copilot_log(id, tool_name, status, created_at)` ; `id` opaque, nom d'outil contrôlé, statut d'exécution et instant UTC. Aucun texte de message, prompt, réponse LLM, argument/résultat d'outil, identifiant de conversation ou donnée personnelle inutile. Les valeurs autorisées de `status` ne sont pas encore décidées : ne pas inventer d'énumération dans le code. Rétention cible : 30 jours, puis purge automatique. La suppression de compte doit aussi déclencher la purge de ses lignes, mais le mécanisme doit être validé avant la migration, puisque le modèle cible exclut `user_id` alors que V2 le contient. V2 ne sera pas modifié; aucune migration n'est créée dans cette mise à jour documentaire.
+5. **Journal cible** : `copilot_log(id, tool_name, status, created_at)` ; outils admis `search_listings`, `get_listing`, `get_reliability`, `compare_listings`, `UNKNOWN` (tout outil inconnu est normalisé en `UNKNOWN`), statuts admis `SUCCESS`, `NOT_FOUND`, `REJECTED`, `ERROR`. Code et SQL contrôlent ces valeurs. Aucun `user_id`, FK ou table de correspondance avec un compte, contenu de message, prompt, réponse LLM, argument/résultat d'outil, identifiant de conversation ou texte d'exception. Purge quotidienne des lignes dont `created_at` est strictement antérieur à l'instant de purge UTC moins 30 jours. Le journal est indépendant des comptes; leur suppression ne modifie pas ses lignes. V2 reste inchangée; la migration Flyway V12 applique le schéma cible.
 6. **Tests** : advice sans consentement → 422 avant toute lecture/transmission de messages ; accord explicite puis révocation ; 20 réservations quotidiennes acceptées puis la 21e refusée ; appels concurrents n'accordant jamais plus de 20 unités ; sentinelle absente de la base et des journaux.
 
 #### Pièges

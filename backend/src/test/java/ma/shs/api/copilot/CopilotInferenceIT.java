@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
@@ -18,10 +20,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.classic.spi.IThrowableProxy;
+import ch.qos.logback.classic.spi.StackTraceElementProxy;
+import ch.qos.logback.core.read.ListAppender;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,12 +53,14 @@ import ma.shs.api.user.TestUsers;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -81,12 +91,16 @@ class CopilotInferenceIT extends IntegrationTestBase {
     @SpyBean
     NamedParameterJdbcTemplate namedJdbc;
 
+    @SpyBean
+    CopilotAdviceContextService adviceContextService;
+
     private final List<UUID> userIds = new ArrayList<>();
     private final List<UUID> listingIds = new ArrayList<>();
     private final List<UUID> conversationIds = new ArrayList<>();
 
     @BeforeEach
     void setUpFictionalClients() {
+        jdbc.update("DELETE FROM copilot_log");
         reset(copilotIntelligence, businessIntelligence);
         when(copilotIntelligence.run(any(Request.class))).thenAnswer(invocation ->
                 finalResponse(invocation.getArgument(0)));
@@ -100,6 +114,7 @@ class CopilotInferenceIT extends IntegrationTestBase {
 
     @AfterEach
     void cleanUpFictionalData() {
+        jdbc.update("DELETE FROM copilot_log");
         conversationIds.forEach(id -> jdbc.update("DELETE FROM conversation WHERE id = ?", id));
         listingIds.forEach(id -> jdbc.update("DELETE FROM listing WHERE id = ?", id));
         userIds.forEach(id -> jdbc.update("DELETE FROM app_user WHERE id = ?", id));
@@ -166,7 +181,7 @@ class CopilotInferenceIT extends IntegrationTestBase {
         verify(copilotIntelligence, times(6)).run(any(Request.class));
         assertEquals(6, quotaCount(userId));
         assertEquals(0, quotaCount(createUser()));
-        assertEquals(2, journalCount(userId));
+        assertEquals(2, journalCount());
     }
 
     @Test
@@ -284,6 +299,31 @@ class CopilotInferenceIT extends IntegrationTestBase {
     }
 
     @Test
+    void consentementRevoqueApresChargementDuContexteBloqueLePremierDispatchAvantReservation()
+            throws Exception {
+        UUID tenant = createUser();
+        ConversationFixture conversation = createConversation(tenant);
+        consentService.grant(tenant, CopilotScope.CONVERSATION_ANALYSIS);
+        insertMessage(conversation, conversation.ownerId(), "contenu-fictif", null);
+        doAnswer(invocation -> {
+            Object messages = invocation.callRealMethod();
+            consentService.revoke(tenant, CopilotScope.CONVERSATION_ANALYSIS);
+            return messages;
+        }).when(adviceContextService).load(any(Authentication.class), eq(conversation.conversationId()));
+        clearInvocations(namedJdbc);
+
+        mockMvc.perform(authenticatedPost(tenant, "USER", "/copilot/conversations/"
+                        + conversation.conversationId() + "/advice"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("CONSENT_REQUIRED"));
+
+        verify(namedJdbc, times(1)).query(
+                contains("SELECT sender_role"), anyMap(), any(RowMapper.class));
+        verifyNoInteractions(copilotIntelligence);
+        assertEquals(0, quotaCount(tenant));
+    }
+
+    @Test
     void adviceAutoriseEnvoieAuPlusTrenteMessagesOrdonnEsSansIdentifiantDeConversation()
             throws Exception {
         UUID tenant = createUser();
@@ -316,7 +356,7 @@ class CopilotInferenceIT extends IntegrationTestBase {
         assertEquals(Set.of("senderRole", "content", "sentAt"), ((Map<?, ?>) messages.getFirst()).keySet());
         verify(namedJdbc, times(1)).query(
                 contains("SELECT sender_role"), anyMap(), any(RowMapper.class));
-        assertEquals(0, journalCount(tenant));
+        assertEquals(0, journalCount());
         assertEquals(1, quotaCount(tenant));
     }
 
@@ -375,9 +415,131 @@ class CopilotInferenceIT extends IntegrationTestBase {
         assertFalse(serializedDetail.contains("description-sensible-factice"));
         assertFalse(serializedDetail.contains("private-photo.jpg"));
         assertEquals(3, quotaCount(tenant));
-        assertEquals(2, journalCount(tenant));
-        assertEquals(1, journalCount(tenant, Tool.SEARCH_LISTINGS, Status.SUCCESS));
-        assertEquals(1, journalCount(tenant, Tool.GET_LISTING, Status.SUCCESS));
+        assertEquals(2, journalCount());
+        assertEquals(1, journalCount(Tool.SEARCH_LISTINGS, Status.SUCCESS));
+        assertEquals(1, journalCount(Tool.GET_LISTING, Status.SUCCESS));
+    }
+
+    @Test
+    void logsApplicatifsCopilotNeContiennentAucunContenuDeRequeteOutilOuErreur() throws Exception {
+        String messageSentinel = "SENSITIVE_MESSAGE_SENTINEL_456";
+        String responseSentinel = "SENSITIVE_PROMPT_SENTINEL_123";
+        String listingSentinel = "SENSITIVE_LISTING_SENTINEL_789";
+        String toolArgumentSentinel = "SENSITIVE_TOOL_SENTINEL_321";
+        String exceptionSentinel = "SENSITIVE_EXCEPTION_SENTINEL_654";
+
+        UUID userId = createUser();
+        UUID ownerId = createOwner();
+        UUID listingId = createPublishedListing(ownerId, listingSentinel, "description-" + listingSentinel);
+        String userToken = jwtService.createAccessToken(userId.toString(), "USER");
+        ConversationFixture conversation = createConversation(userId);
+        consentService.grant(userId, CopilotScope.CONVERSATION_ANALYSIS);
+        insertMessage(conversation, conversation.ownerId(), messageSentinel, OffsetDateTime.now(ZoneOffset.UTC));
+        UUID invalidToolUser = createUser();
+        String invalidToolToken = jwtService.createAccessToken(invalidToolUser.toString(), "USER");
+        UUID controlledFailureUser = createUser();
+        String controlledFailureToken = jwtService.createAccessToken(controlledFailureUser.toString(), "USER");
+        UUID failedRequestUser = createUser();
+        String failedRequestToken = jwtService.createAccessToken(failedRequestUser.toString(), "USER");
+
+        Logger rootLogger = (Logger) LoggerFactory.getLogger("ROOT");
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.setContext(rootLogger.getLoggerContext());
+        appender.start();
+        rootLogger.addAppender(appender);
+        try {
+            when(copilotIntelligence.run(any(Request.class))).thenAnswer(invocation -> {
+                Request request = invocation.getArgument(0);
+                if (request.operation() == Operation.ADVICE) {
+                    return new FinalResponse(request.requestId(), request.turn(), Map.of(
+                            "summary", "Résumé fictif",
+                            "certainty", "LOW",
+                            "suggestedReply", responseSentinel,
+                            "disclaimer", "Avertissement IA fictif"));
+                }
+                if (request.turn() == 1) {
+                    return new ToolCallResponse(request.requestId(), request.turn(), new ToolCall(
+                            UUID.randomUUID(), ToolName.GET_LISTING,
+                            Map.of("listingId", listingId.toString())));
+                }
+                return new FinalResponse(request.requestId(), request.turn(), Map.of(
+                        "text", responseSentinel,
+                        "certainty", "MEDIUM",
+                        "disclaimer", "Avertissement IA fictif"));
+            });
+
+            mockMvc.perform(post("/copilot/chat")
+                            .header("Authorization", "Bearer " + userToken)
+                            .contentType("application/json")
+                            .content("{\"message\":\"" + messageSentinel + "\"}"))
+                    .andExpect(status().isOk());
+            mockMvc.perform(post("/copilot/conversations/" + conversation.conversationId() + "/advice")
+                            .header("Authorization", "Bearer " + userToken))
+                    .andExpect(status().isOk());
+
+            var requests = org.mockito.ArgumentCaptor.forClass(Request.class);
+            verify(copilotIntelligence, times(3)).run(requests.capture());
+            Map<?, ?> listingResult = requests.getAllValues().get(1).toolResults().getFirst().result();
+            assertEquals(listingSentinel, listingResult.get("title"));
+            Map<?, ?> adviceInput = (Map<?, ?>) requests.getAllValues().get(2).input();
+            List<?> adviceMessages = (List<?>) adviceInput.get("messages");
+            assertEquals(messageSentinel, ((Map<?, ?>) adviceMessages.getFirst()).get("content"));
+
+            when(copilotIntelligence.run(any(Request.class))).thenAnswer(invocation -> {
+                Request request = invocation.getArgument(0);
+                return new ToolCallResponse(request.requestId(), request.turn(), new ToolCall(
+                        UUID.randomUUID(), ToolName.SEARCH_LISTINGS,
+                        Map.of("unapprovedFilter", toolArgumentSentinel)));
+            });
+            mockMvc.perform(post("/copilot/chat")
+                            .header("Authorization", "Bearer " + invalidToolToken)
+                            .contentType("application/json")
+                            .content("{\"message\":\"requête fictive\"}"))
+                    .andExpect(status().isBadRequest());
+
+            when(copilotIntelligence.run(any(Request.class)))
+                    .thenThrow(new CopilotIntelligenceException(
+                            CopilotIntelligenceException.Failure.PROVIDER_HTTP_ERROR));
+            mockMvc.perform(post("/copilot/chat")
+                            .header("Authorization", "Bearer " + controlledFailureToken)
+                            .contentType("application/json")
+                            .content("{\"message\":\"échec fournisseur contrôlé\"}"))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.code").value("SERVER_ERROR"));
+
+            when(copilotIntelligence.run(any(Request.class)))
+                    .thenThrow(new IllegalStateException(exceptionSentinel));
+            mockMvc.perform(post("/copilot/chat")
+                            .header("Authorization", "Bearer " + failedRequestToken)
+                            .contentType("application/json")
+                            .content("{\"message\":\"message avant erreur\"}"))
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(jsonPath("$.code").value("SERVER_ERROR"));
+
+            assertTrue(appender.list.stream().anyMatch(event -> event.getLoggerName()
+                    .equals("ma.shs.api.common.GlobalExceptionHandler")));
+            assertNoSensitiveLogValues(appender.list, List.of(
+                    messageSentinel,
+                    responseSentinel,
+                    listingSentinel,
+                    toolArgumentSentinel,
+                    exceptionSentinel,
+                    userId.toString(),
+                    ownerId.toString(),
+                    conversation.ownerId().toString(),
+                    invalidToolUser.toString(),
+                    controlledFailureUser.toString(),
+                    failedRequestUser.toString(),
+                    listingId.toString(),
+                    conversation.conversationId().toString(),
+                    userToken,
+                    invalidToolToken,
+                    controlledFailureToken,
+                    failedRequestToken));
+        } finally {
+            rootLogger.detachAppender(appender);
+            appender.stop();
+        }
     }
 
     @Test
@@ -411,7 +573,7 @@ class CopilotInferenceIT extends IntegrationTestBase {
                 "depositAmount", "surfaceM2", "bedrooms", "furnished", "amenities"), values.keySet());
         assertFalse(values.containsKey("description"));
         assertFalse(values.containsKey("coverUrl"));
-        assertEquals(1, journalCount(tenant, Tool.COMPARE_LISTINGS, Status.SUCCESS));
+        assertEquals(1, journalCount(Tool.COMPARE_LISTINGS, Status.SUCCESS));
     }
 
     @Test
@@ -434,7 +596,7 @@ class CopilotInferenceIT extends IntegrationTestBase {
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
 
         verify(copilotIntelligence).run(any(Request.class));
-        assertEquals(1, journalCount(tenant, Tool.COMPARE_LISTINGS, Status.NOT_FOUND));
+        assertEquals(1, journalCount(Tool.COMPARE_LISTINGS, Status.NOT_FOUND));
         assertEquals(1, quotaCount(tenant));
     }
 
@@ -457,8 +619,7 @@ class CopilotInferenceIT extends IntegrationTestBase {
         verify(copilotIntelligence, times(2)).run(any(Request.class));
         assertEquals(1, quotaCount(compareUser));
         assertEquals(1, quotaCount(reliabilityUser));
-        assertEquals(0, journalCount(compareUser));
-        assertEquals(0, journalCount(reliabilityUser));
+        assertEquals(0, journalCount());
     }
 
     @Test
@@ -487,7 +648,7 @@ class CopilotInferenceIT extends IntegrationTestBase {
         Map<?, ?> result = captor.getAllValues().get(1).toolResults().getFirst().result();
         assertEquals(Set.of("riskScore", "level", "passedChecks", "attentionPoints"), result.keySet());
         assertFalse(result.containsKey("computedAt"));
-        assertEquals(1, journalCount(userId, Tool.GET_RELIABILITY, Status.SUCCESS));
+        assertEquals(1, journalCount(Tool.GET_RELIABILITY, Status.SUCCESS));
     }
 
     @Test
@@ -508,7 +669,7 @@ class CopilotInferenceIT extends IntegrationTestBase {
 
         verify(copilotIntelligence).run(any(Request.class));
         verify(businessIntelligence, never()).rank(any(RankRequest.class));
-        assertEquals(1, journalCount(tenant, Tool.SEARCH_LISTINGS, Status.REJECTED));
+        assertEquals(1, journalCount(Tool.SEARCH_LISTINGS, Status.REJECTED));
         assertEquals(1, quotaCount(tenant));
     }
 
@@ -637,14 +798,13 @@ class CopilotInferenceIT extends IntegrationTestBase {
         return counts.isEmpty() ? 0 : counts.getFirst();
     }
 
-    private int journalCount(UUID userId) {
-        return jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ?", Integer.class, userId);
+    private int journalCount() {
+        return jdbc.queryForObject("SELECT count(*) FROM copilot_log", Integer.class);
     }
 
-    private int journalCount(UUID userId, Tool tool, Status status) {
-        return jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ? "
-                        + "AND tool_name = ? AND status = ?", Integer.class,
-                userId, tool.databaseValue(), status.name());
+    private int journalCount(Tool tool, Status status) {
+        return jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE tool_name = ? AND status = ?",
+                Integer.class, tool.databaseValue(), status.name());
     }
 
     private static FinalResponse finalResponse(Request request) {
@@ -670,6 +830,41 @@ class CopilotInferenceIT extends IntegrationTestBase {
             throw new AssertionError("Expected a map result");
         }
         return map;
+    }
+
+    private static void assertNoSensitiveLogValues(
+            List<ILoggingEvent> events, List<String> sensitiveValues) {
+        StringBuilder captured = new StringBuilder();
+        for (ILoggingEvent event : events) {
+            captured.append(event.getLoggerName()).append(event.getThreadName())
+                    .append(event.getMessage()).append(event.getFormattedMessage())
+                    .append(event.getMDCPropertyMap()).append(Arrays.deepToString(event.getArgumentArray()));
+            appendThrowable(captured, event.getThrowableProxy());
+        }
+        for (String sensitiveValue : sensitiveValues) {
+            assertFalse(captured.toString().contains(sensitiveValue),
+                    "Sensitive test data appeared in captured application logs");
+        }
+    }
+
+    private static void appendThrowable(StringBuilder text, IThrowableProxy throwable) {
+        if (throwable == null) {
+            return;
+        }
+        text.append(throwable.getClassName()).append(throwable.getMessage());
+        StackTraceElementProxy[] stackTrace = throwable.getStackTraceElementProxyArray();
+        if (stackTrace != null) {
+            for (StackTraceElementProxy element : stackTrace) {
+                text.append(element.getSTEAsString());
+            }
+        }
+        appendThrowable(text, throwable.getCause());
+        IThrowableProxy[] suppressed = throwable.getSuppressed();
+        if (suppressed != null) {
+            for (IThrowableProxy item : suppressed) {
+                appendThrowable(text, item);
+            }
+        }
     }
 
     private record RequestSpec(String path, String body) {

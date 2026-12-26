@@ -71,6 +71,7 @@ class CopilotPythonIntegrationIT extends IntegrationTestBase {
 
     @BeforeEach
     void prepareFakesAndFixtures() throws Exception {
+        jdbc.update("DELETE FROM copilot_log");
         pythonRequest("POST", "/__test/reset", null);
         userId = TestUsers.create(jdbc);
         listingId = UUID.randomUUID();
@@ -84,6 +85,7 @@ class CopilotPythonIntegrationIT extends IntegrationTestBase {
 
     @AfterEach
     void cleanFixturesAndAssertNoRealProviderTransport() throws Exception {
+        jdbc.update("DELETE FROM copilot_log");
         if (userId != null) {
             jdbc.update("DELETE FROM listing WHERE id = ?", listingId);
             jdbc.update("DELETE FROM app_user WHERE id = ?", userId);
@@ -120,8 +122,8 @@ class CopilotPythonIntegrationIT extends IntegrationTestBase {
         assertTrue(calls.get(0).path("toolResults").isEmpty());
         assertEquals(1, calls.get(1).path("toolResults").size());
         assertTrue(calls.get(1).path("toolResults").get(0).path("result").has("title"));
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ? "
-                + "AND tool_name = 'get_listing' AND status = 'SUCCESS'", Integer.class, userId));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM copilot_log "
+                + "WHERE tool_name = 'get_listing' AND status = 'SUCCESS'", Integer.class));
     }
 
     @Test
@@ -133,10 +135,9 @@ class CopilotPythonIntegrationIT extends IntegrationTestBase {
         assertTrue(response.getBody().has("message"));
         assertTrue(response.getBody().has("details"));
         assertFalse(response.getBody().toString().contains("unapproved_private_tool"));
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ? "
-                + "AND tool_name = 'UNKNOWN' AND status = 'REJECTED'", Integer.class, userId));
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ?",
-                Integer.class, userId));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM copilot_log "
+                + "WHERE tool_name = 'UNKNOWN' AND status = 'REJECTED'", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM copilot_log", Integer.class));
         assertEquals(1, pythonState().path("calls").size());
     }
 
@@ -152,12 +153,11 @@ class CopilotPythonIntegrationIT extends IntegrationTestBase {
         assertEquals("auto", calls.get(0).path("toolChoice").asText());
         assertEquals("auto", calls.get(1).path("toolChoice").asText());
         assertEquals("none", calls.get(2).path("toolChoice").asText());
-        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ? "
-                + "AND tool_name = 'get_listing' AND status = 'SUCCESS'", Integer.class, userId));
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ? "
-                + "AND tool_name = 'UNKNOWN' AND status = 'REJECTED'", Integer.class, userId));
-        assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ?",
-                Integer.class, userId));
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM copilot_log "
+                + "WHERE tool_name = 'get_listing' AND status = 'SUCCESS'", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM copilot_log "
+                + "WHERE tool_name = 'UNKNOWN' AND status = 'REJECTED'", Integer.class));
+        assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM copilot_log", Integer.class));
     }
 
     @Test

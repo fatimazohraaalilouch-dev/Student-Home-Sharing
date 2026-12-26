@@ -66,7 +66,7 @@ public class CopilotController {
                         "sentAt", message.sentAt().toString()))
                 .toList();
         FinalResponse finalResponse = run(userId, authentication, Operation.ADVICE,
-                Map.of("messages", messages), null, null);
+                Map.of("messages", messages), null, null, CopilotScope.CONVERSATION_ANALYSIS);
         Object result = validateFinalResult(Operation.ADVICE, finalResponse);
         if (result instanceof CopilotAdviceDto advice) {
             return advice;
@@ -119,7 +119,7 @@ public class CopilotController {
             List<UUID> compareListingIds,
             ToolName requiredTool) {
         Object result = validateFinalResult(operation,
-                run(userId, authentication, operation, input, compareListingIds, requiredTool));
+                run(userId, authentication, operation, input, compareListingIds, requiredTool, null));
         if (result instanceof CopilotReplyDto reply) {
             if (reply.listings() != null && !reply.listings().isEmpty()) {
                 throw invalidFinalResponse();
@@ -135,7 +135,8 @@ public class CopilotController {
             Operation operation,
             Map<String, Object> input,
             List<UUID> compareListingIds,
-            ToolName requiredTool) {
+            ToolName requiredTool,
+            CopilotScope requiredScope) {
         CopilotOrchestrator.ToolCallHandler handler =
                 toolDispatcher.handlerFor(authentication, operation, compareListingIds);
         AtomicBoolean requiredToolExecuted = new AtomicBoolean(requiredTool == null);
@@ -147,7 +148,7 @@ public class CopilotController {
             return result;
         };
         FinalResponse response = orchestrator.run(userId,
-                new Request(UUID.randomUUID(), operation, 1, input, List.of()), guardedHandler);
+                requiredScope, new Request(UUID.randomUUID(), operation, 1, input, List.of()), guardedHandler);
         if (!requiredToolExecuted.get()) {
             throw invalidFinalResponse();
         }

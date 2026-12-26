@@ -208,17 +208,18 @@ class CopilotIntelligenceClientTest {
                         .body("{\"code\":\"UNKNOWN_TOOL\"}"));
         CopilotQuotaService quotaService = mock(CopilotQuotaService.class);
         CopilotLogService logService = mock(CopilotLogService.class);
-        CopilotOrchestrator orchestrator = new CopilotOrchestrator(quotaService, client, logService);
+        CopilotOrchestrator orchestrator = new CopilotOrchestrator(
+                quotaService, client, logService, mock(CopilotConsentService.class));
         UUID userId = UUID.randomUUID();
 
         CopilotIntelligenceException exception = assertThrows(CopilotIntelligenceException.class,
-                () -> orchestrator.run(userId, requestFromFixture(), toolCall -> {
+                () -> orchestrator.run(userId, null, requestFromFixture(), toolCall -> {
                     throw new AssertionError("Unknown tool signal must not dispatch a business tool");
                 }));
 
         assertEquals(Failure.UNKNOWN_TOOL, exception.failure());
         verify(quotaService).reserve(userId);
-        verify(logService).log(userId, CopilotLogService.Tool.UNKNOWN, CopilotLogService.Status.REJECTED);
+        verify(logService).log(CopilotLogService.Tool.UNKNOWN, CopilotLogService.Status.REJECTED);
         server.verify();
     }
 

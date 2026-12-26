@@ -59,11 +59,13 @@ class CopilotLogIT extends IntegrationTestBase {
 
     @BeforeEach
     void createUser() {
+        jdbc.update("DELETE FROM copilot_log");
         userId = TestUsers.create(jdbc);
     }
 
     @AfterEach
     void deleteUser() {
+        jdbc.update("DELETE FROM copilot_log");
         if (userId != null) {
             jdbc.update("DELETE FROM app_user WHERE id = ?", userId);
         }
@@ -71,19 +73,23 @@ class CopilotLogIT extends IntegrationTestBase {
 
     @Test
     void enregistreLesQuatreStatutsSansArgumentsNiResultats() {
-        logService.log(userId, Tool.SEARCH_LISTINGS, Status.SUCCESS);
-        logService.log(userId, Tool.GET_LISTING, Status.NOT_FOUND);
-        logService.log(userId, Tool.COMPARE_LISTINGS, Status.REJECTED);
-        logService.log(userId, Tool.GET_RELIABILITY, Status.ERROR);
+        logService.log(Tool.SEARCH_LISTINGS, Status.SUCCESS);
+        logService.log(Tool.GET_LISTING, Status.NOT_FOUND);
+        logService.log(Tool.COMPARE_LISTINGS, Status.REJECTED);
+        logService.log(Tool.GET_RELIABILITY, Status.ERROR);
 
         List<String> storedEntries = jdbc.queryForList(
-                "SELECT tool_name || ':' || status FROM copilot_log WHERE user_id = ?",
-                String.class, userId);
+                "SELECT tool_name || ':' || status FROM copilot_log", String.class);
         List<String> columns = jdbc.queryForList(
                 "SELECT column_name FROM information_schema.columns "
                         + "WHERE table_schema = current_schema() AND table_name = 'copilot_log' "
                         + "ORDER BY ordinal_position",
                 String.class);
+        Integer foreignKeys = jdbc.queryForObject(
+                "SELECT count(*) FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid "
+                        + "WHERE t.relnamespace = current_schema()::regnamespace "
+                        + "AND t.relname = 'copilot_log' AND c.contype = 'f'",
+                Integer.class);
 
         assertEquals(4, storedEntries.size());
         assertEquals(Set.of(
@@ -91,17 +97,28 @@ class CopilotLogIT extends IntegrationTestBase {
                 "get_listing:NOT_FOUND",
                 "compare_listings:REJECTED",
                 "get_reliability:ERROR"), new HashSet<>(storedEntries));
-        assertEquals(List.of("id", "user_id", "tool_name", "status", "created_at"), columns);
+        assertEquals(List.of("id", "tool_name", "status", "created_at"), columns);
+        assertEquals(0, foreignKeys);
     }
 
     @Test
     void stockeUniquementLaValeurCanoniquePourUnOutilInconnu() {
-        logService.log(userId, Tool.UNKNOWN, Status.REJECTED);
+        logService.log(Tool.UNKNOWN, Status.REJECTED);
 
         assertEquals("UNKNOWN", jdbc.queryForObject(
-                "SELECT tool_name FROM copilot_log WHERE user_id = ?", String.class, userId));
+                "SELECT tool_name FROM copilot_log", String.class));
         assertEquals("REJECTED", jdbc.queryForObject(
-                "SELECT status FROM copilot_log WHERE user_id = ?", String.class, userId));
+                "SELECT status FROM copilot_log", String.class));
+    }
+
+    @Test
+    void lesContraintesSqlRefusentLesOutilsEtStatutsNonAutorises() {
+        assertThrows(DataAccessException.class, () -> jdbc.update(
+                "INSERT INTO copilot_log (tool_name, status) VALUES (?, ?)",
+                "outil_inconnu_brut", Status.SUCCESS.name()));
+        assertThrows(DataAccessException.class, () -> jdbc.update(
+                "INSERT INTO copilot_log (tool_name, status) VALUES (?, ?)",
+                Tool.SEARCH_LISTINGS.databaseValue(), "INVALID_STATUS"));
     }
 
     @Test
@@ -116,27 +133,33 @@ class CopilotLogIT extends IntegrationTestBase {
 
         assertEquals(1, deleted);
         List<Timestamp> remaining = jdbc.queryForList(
-                "SELECT created_at FROM copilot_log WHERE user_id = ? ORDER BY created_at",
-                Timestamp.class, userId);
+                "SELECT created_at FROM copilot_log ORDER BY created_at", Timestamp.class);
         assertEquals(2, remaining.size());
         assertEquals(threshold, remaining.get(0).toInstant());
         assertEquals(threshold.plus(Duration.ofDays(1)), remaining.get(1).toInstant());
     }
 
     @Test
-    void softDeleteSupprimeLesJournauxDansLaMemeOperation() {
-        logService.log(userId, Tool.SEARCH_LISTINGS, Status.SUCCESS);
+    void suppressionDuCompteNeModifiePasLeJournalSansLienCompte() {
+        logService.log(Tool.SEARCH_LISTINGS, Status.SUCCESS);
+        List<String> entriesBeforeDelete = jdbc.queryForList(
+                "SELECT id::text || ':' || tool_name || ':' || status || ':' || created_at::text "
+                        + "FROM copilot_log ORDER BY id",
+                String.class);
 
         userService.delete(userId);
 
         assertNotNull(jdbc.queryForObject(
                 "SELECT deleted_at FROM app_user WHERE id = ?", Timestamp.class, userId));
-        assertEquals(0, logCount());
+        assertEquals(entriesBeforeDelete, jdbc.queryForList(
+                "SELECT id::text || ':' || tool_name || ':' || status || ':' || created_at::text "
+                        + "FROM copilot_log ORDER BY id",
+                String.class));
     }
 
     @Test
-    void erreurSqlPendantSoftDeleteRestaureCompteJournauxEtJetons() {
-        logService.log(userId, Tool.SEARCH_LISTINGS, Status.SUCCESS);
+    void erreurSqlPendantSoftDeleteRestaureCompteEtJetonsSansToucherAuJournal() {
+        logService.log(Tool.SEARCH_LISTINGS, Status.SUCCESS);
         jdbc.update("INSERT INTO refresh_token (user_id, token_hash, expires_at) "
                         + "VALUES (?, 'rollback-hash-factice', now() + interval '1 day')",
                 userId);
@@ -152,9 +175,7 @@ class CopilotLogIT extends IntegrationTestBase {
                         IF OLD.user_id = '%s'::uuid AND OLD.revoked_at IS NULL THEN
                             IF NOT EXISTS (
                                     SELECT 1 FROM app_user
-                                    WHERE id = '%s'::uuid AND deleted_at IS NOT NULL)
-                                    OR EXISTS (
-                                    SELECT 1 FROM copilot_log WHERE user_id = '%s'::uuid) THEN
+                                    WHERE id = '%s'::uuid AND deleted_at IS NOT NULL) THEN
                                 RAISE EXCEPTION 'soft delete side effects missing before token update';
                             END IF;
                             RAISE EXCEPTION 'synthetic soft delete SQL failure';
@@ -162,7 +183,7 @@ class CopilotLogIT extends IntegrationTestBase {
                         RETURN NEW;
                     END;
                     $$ LANGUAGE plpgsql
-                    """.formatted(functionName, userId, userId, userId));
+                    """.formatted(functionName, userId, userId));
             jdbc.execute("CREATE TRIGGER " + triggerName + " BEFORE UPDATE ON refresh_token "
                     + "FOR EACH ROW EXECUTE FUNCTION " + functionName + "()");
 
@@ -178,9 +199,8 @@ class CopilotLogIT extends IntegrationTestBase {
                     "SELECT is_active FROM app_user WHERE id = ?", Boolean.class, userId));
             assertEquals(1, logCount());
             assertEquals(1, jdbc.queryForObject(
-                    "SELECT count(*) FROM copilot_log WHERE user_id = ? "
-                            + "AND tool_name = 'search_listings' AND status = 'SUCCESS'",
-                    Integer.class, userId));
+                    "SELECT count(*) FROM copilot_log WHERE tool_name = 'search_listings' "
+                            + "AND status = 'SUCCESS'", Integer.class));
             assertEquals(1, jdbc.queryForObject(
                     "SELECT count(*) FROM refresh_token WHERE user_id = ? "
                             + "AND token_hash = 'rollback-hash-factice' AND revoked_at IS NULL",
@@ -189,6 +209,47 @@ class CopilotLogIT extends IntegrationTestBase {
             jdbc.execute("DROP TRIGGER IF EXISTS " + triggerName + " ON refresh_token");
             jdbc.execute("DROP FUNCTION IF EXISTS " + functionName + "()");
         }
+    }
+
+    @Test
+    void ecritureDuJournalEstIndependanteDuRollbackDeLaTransactionAppelante() {
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+
+        transaction.execute(status -> {
+            logService.log(Tool.SEARCH_LISTINGS, Status.SUCCESS);
+            status.setRollbackOnly();
+            return null;
+        });
+
+        assertEquals(1, logCount());
+    }
+
+    @Test
+    void leJournalNeStockeAucunContenuDeRequeteOutilOuResultat() {
+        String sentinel = "private-content-sentinel";
+        CopilotQuotaService quotaService = mock(CopilotQuotaService.class);
+        CopilotIntelligenceClient intelligenceClient = mock(CopilotIntelligenceClient.class);
+        CopilotOrchestrator orchestrator = new CopilotOrchestrator(
+                quotaService, intelligenceClient, logService, mock(CopilotConsentService.class));
+        when(intelligenceClient.run(any(Request.class))).thenAnswer(invocation -> {
+            Request request = invocation.getArgument(0);
+            if (request.turn() == 1) {
+                return new ToolCallResponse(request.requestId(), request.turn(),
+                        new ToolCall(UUID.randomUUID(), ToolName.SEARCH_LISTINGS, Map.of("filter", sentinel)));
+            }
+            return new FinalResponse(request.requestId(), request.turn(), Map.of("text", sentinel));
+        });
+
+        orchestrator.run(userId, null,
+                new Request(UUID.randomUUID(), Operation.CHAT, 1, Map.of("message", sentinel), List.of()),
+                toolCall -> Map.of("result", sentinel));
+
+        List<String> storedFields = jdbc.queryForList(
+                "SELECT id::text || ':' || tool_name || ':' || status || ':' || created_at::text "
+                        + "FROM copilot_log",
+                String.class);
+        assertEquals(1, storedFields.size());
+        assertFalse(storedFields.getFirst().contains(sentinel));
     }
 
     @Test
@@ -209,7 +270,7 @@ class CopilotLogIT extends IntegrationTestBase {
             CopilotQuotaService quotaService = mock(CopilotQuotaService.class);
             CopilotIntelligenceClient intelligenceClient = mock(CopilotIntelligenceClient.class);
             CopilotOrchestrator orchestrator = new CopilotOrchestrator(
-                    quotaService, intelligenceClient, logService);
+                    quotaService, intelligenceClient, logService, mock(CopilotConsentService.class));
             when(intelligenceClient.run(any(Request.class))).thenAnswer(invocation -> {
                 Request request = invocation.getArgument(0);
                 if (request.turn() == 1) {
@@ -221,7 +282,7 @@ class CopilotLogIT extends IntegrationTestBase {
             TransactionTemplate transaction = new TransactionTemplate(transactionManager);
 
             FinalResponse response = transaction.execute(status -> {
-                FinalResponse result = orchestrator.run(userId,
+                FinalResponse result = orchestrator.run(userId, null,
                         new Request(UUID.randomUUID(), Operation.CHAT, 1, Map.of("message", "fictif"), List.of()),
                         toolCall -> Map.of("fact", "fictif"));
                 assertFalse(status.isRollbackOnly());
@@ -238,12 +299,11 @@ class CopilotLogIT extends IntegrationTestBase {
     }
 
     private void insertLog(Instant createdAt) {
-        jdbc.update("INSERT INTO copilot_log (user_id, tool_name, status, created_at) "
-                        + "VALUES (?, 'search_listings', 'SUCCESS', ?)",
-                userId, Timestamp.from(createdAt));
+        jdbc.update("INSERT INTO copilot_log (tool_name, status, created_at) "
+                        + "VALUES ('search_listings', 'SUCCESS', ?)", Timestamp.from(createdAt));
     }
 
     private int logCount() {
-        return jdbc.queryForObject("SELECT count(*) FROM copilot_log WHERE user_id = ?", Integer.class, userId);
+        return jdbc.queryForObject("SELECT count(*) FROM copilot_log", Integer.class);
     }
 }

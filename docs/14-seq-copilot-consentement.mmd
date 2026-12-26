@@ -59,7 +59,7 @@ sequenceDiagram
     end
   end
   Note over API,LLM: Aucun retry automatique ni fallback. Maximum 512 tokens si le modèle le permet; limite d'entrée configurable côté application.
-  Note over API: Journal sans contenu; purge automatique cible après 30 jours. Lien avec suppression du compte à définir avant migration.
+  Note over API: Journal sans contenu ni lien vers un compte; purge quotidienne si created_at est strictement antérieur à l'instant de purge UTC moins 30 jours. La suppression d'un compte ne modifie pas le journal.
   Note over L,LLM: Validation juridique/CNDP, transferts et conditions fournisseur requise avant toute donnée réelle; tests avec données fictives uniquement.
   A-->>L: Conseil privé avec avertissement IA
   L->>A: Utiliser ou modifier le brouillon

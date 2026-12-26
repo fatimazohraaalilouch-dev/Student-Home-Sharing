@@ -1,5 +1,5 @@
-%% Modèle cible après S3-C1 : V2 contient encore user_id et n'est pas modifiée ici; toute évolution requiert une migration Flyway distincte.
-%% Rétention cible du journal : purge automatique 30 jours après created_at. La suppression de compte doit aussi purger les lignes associées, mais le mécanisme doit être validé avant migration puisque le modèle cible exclut user_id.
+%% Modèle cible après V12 : V2 reste inchangée et contient encore user_id dans son schéma historique; V12 applique la cible sans lien de compte.
+%% Journal Copilot sans lien vers un compte : la suppression de compte ne modifie pas ses lignes; purge quotidienne si created_at est strictement antérieur à l'instant de purge UTC moins 30 jours.
 erDiagram
   USER ||--o{ USER_SPACE : possede
   USER ||--o{ REFRESH_TOKEN : a
@@ -66,7 +66,7 @@ erDiagram
   }
   COPILOT_LOG {
     uuid id PK "opaque"
-    string tool_name "liste blanche"
-    string status "valeurs à formaliser avant implémentation"
+    string tool_name "search_listings|get_listing|get_reliability|compare_listings|UNKNOWN"
+    string status "SUCCESS|NOT_FOUND|REJECTED|ERROR"
     timestamptz created_at "UTC; purge après 30 jours"
   }
