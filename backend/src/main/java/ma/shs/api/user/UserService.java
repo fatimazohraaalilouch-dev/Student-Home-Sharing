@@ -78,7 +78,6 @@ public class UserService {
         if (n == 0) {
             throw ApiException.notFound("Utilisateur introuvable");
         }
-        jdbc.update("DELETE FROM copilot_log WHERE user_id = :id", Map.of("id", userId));
         jdbc.update("UPDATE refresh_token SET revoked_at = now() "
                 + "WHERE user_id = :id AND revoked_at IS NULL", Map.of("id", userId));
     }

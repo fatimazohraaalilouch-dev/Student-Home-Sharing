@@ -29,8 +29,7 @@ public class CopilotAdviceContextService {
     }
 
     public List<CopilotAdviceMessage> load(Authentication authentication, UUID conversationId) {
-        adviceGuard.requireAllowed(authentication, conversationId);
-        return List.copyOf(jdbc.query(
+        return adviceGuard.withAllowed(authentication, conversationId, () -> List.copyOf(jdbc.query(
                 "SELECT sender_role, content, sent_at FROM ("
                         + "SELECT CASE WHEN m.sender_id = c.tenant_id THEN 'TENANT' ELSE 'OWNER' END AS sender_role, "
                         + "m.content, m.sent_at, m.id "
@@ -38,6 +37,6 @@ public class CopilotAdviceContextService {
                         + "WHERE c.id = :conversationId AND (m.sender_id = c.tenant_id OR m.sender_id = c.owner_id) "
                         + "ORDER BY m.sent_at DESC, m.id DESC LIMIT " + MAX_MESSAGES
                         + ") recent_messages ORDER BY sent_at ASC, id ASC",
-                Map.of("conversationId", conversationId), MESSAGE_MAPPER));
+                Map.of("conversationId", conversationId), MESSAGE_MAPPER)));
     }
 }

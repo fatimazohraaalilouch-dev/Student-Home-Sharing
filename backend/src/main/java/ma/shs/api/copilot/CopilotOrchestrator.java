@@ -23,17 +23,21 @@ public class CopilotOrchestrator {
     private final CopilotQuotaService quotaService;
     private final CopilotIntelligenceClient intelligenceClient;
     private final CopilotLogService logService;
+    private final CopilotConsentService consentService;
 
     public CopilotOrchestrator(
             CopilotQuotaService quotaService,
             CopilotIntelligenceClient intelligenceClient,
-            CopilotLogService logService) {
+            CopilotLogService logService,
+            CopilotConsentService consentService) {
         this.quotaService = quotaService;
         this.intelligenceClient = intelligenceClient;
         this.logService = logService;
+        this.consentService = consentService;
     }
 
-    public FinalResponse run(UUID userId, Request initialRequest, ToolCallHandler toolCallHandler) {
+    public FinalResponse run(
+            UUID userId, CopilotScope requiredScope, Request initialRequest, ToolCallHandler toolCallHandler) {
         Objects.requireNonNull(userId);
         Objects.requireNonNull(initialRequest);
         Objects.requireNonNull(toolCallHandler);
@@ -45,6 +49,10 @@ public class CopilotOrchestrator {
                 || !initialRequest.toolResults().isEmpty()) {
             throw new IllegalArgumentException("Copilot orchestration must start with an empty turn 1 request");
         }
+        if (initialRequest.operation() == CopilotProtocol.Operation.ADVICE
+                && requiredScope != CopilotScope.CONVERSATION_ANALYSIS) {
+            throw new IllegalArgumentException("Advice requires CONVERSATION_ANALYSIS consent");
+        }
 
         List<ToolResult> toolResults = new ArrayList<>();
         for (int turn = 1; turn <= MAX_INVOCATIONS; turn++) {
@@ -55,16 +63,17 @@ public class CopilotOrchestrator {
                     initialRequest.input(),
                     List.copyOf(toolResults));
 
-            quotaService.reserve(userId);
-            Response response;
-            try {
-                response = intelligenceClient.run(request);
-            } catch (CopilotIntelligenceException exception) {
-                if (exception.failure() == Failure.UNKNOWN_TOOL) {
-                    logService.log(userId, CopilotLogService.Tool.UNKNOWN, CopilotLogService.Status.REJECTED);
+            Response response = withRequiredConsent(userId, requiredScope, () -> {
+                quotaService.reserve(userId);
+                try {
+                    return intelligenceClient.run(request);
+                } catch (CopilotIntelligenceException exception) {
+                    if (exception.failure() == Failure.UNKNOWN_TOOL) {
+                        logService.log(CopilotLogService.Tool.UNKNOWN, CopilotLogService.Status.REJECTED);
+                    }
+                    throw exception;
                 }
-                throw exception;
-            }
+            });
             if (response == null
                     || !request.requestId().equals(response.requestId())
                     || response.turn() != turn) {
@@ -78,7 +87,7 @@ public class CopilotOrchestrator {
             ToolCall toolCall = toolCallResponse.toolCall();
             if (turn == MAX_INVOCATIONS) {
                 if (toolCall != null && toolCall.name() != null) {
-                    logService.log(userId, CopilotLogService.fromProtocol(toolCall.name()),
+                    logService.log(CopilotLogService.fromProtocol(toolCall.name()),
                             CopilotLogService.Status.REJECTED);
                 }
                 throw invalidResponse();
@@ -90,7 +99,8 @@ public class CopilotOrchestrator {
                 throw invalidResponse();
             }
 
-            Map<String, Object> result = executeToolCall(userId, toolCallHandler, toolCall);
+            Map<String, Object> result = withRequiredConsent(userId, requiredScope,
+                    () -> executeToolCall(toolCallHandler, toolCall));
             toolResults.add(new ToolResult(toolCall.callId(), result));
         }
 
@@ -101,21 +111,24 @@ public class CopilotOrchestrator {
         return new CopilotIntelligenceException(Failure.INVALID_RESPONSE);
     }
 
-    private Map<String, Object> executeToolCall(
-            UUID userId, ToolCallHandler toolCallHandler, ToolCall toolCall) {
+    private <T> T withRequiredConsent(UUID userId, CopilotScope scope, java.util.function.Supplier<T> action) {
+        return scope == null ? action.get() : consentService.withGranted(userId, scope, action);
+    }
+
+    private Map<String, Object> executeToolCall(ToolCallHandler toolCallHandler, ToolCall toolCall) {
         CopilotLogService.Tool tool = CopilotLogService.fromProtocol(toolCall.name());
         try {
             Map<String, Object> result = toolCallHandler.execute(toolCall);
             if (result == null) {
                 throw invalidResponse();
             }
-            logService.log(userId, tool, CopilotLogService.Status.SUCCESS);
+            logService.log(tool, CopilotLogService.Status.SUCCESS);
             return result;
         } catch (ApiException exception) {
-            logService.log(userId, tool, statusFor(exception));
+            logService.log(tool, statusFor(exception));
             throw exception;
         } catch (RuntimeException exception) {
-            logService.log(userId, tool, CopilotLogService.Status.ERROR);
+            logService.log(tool, CopilotLogService.Status.ERROR);
             throw exception;
         }
     }
