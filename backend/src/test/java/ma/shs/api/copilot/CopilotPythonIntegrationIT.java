@@ -43,6 +43,8 @@ import org.springframework.test.context.DynamicPropertySource;
 class CopilotPythonIntegrationIT extends IntegrationTestBase {
 
     private static final String SERVICE_TOKEN = "integration-service-token-factice";
+    private static final String DISCLAIMER =
+            "Réponse générée par IA : Copilot peut se tromper. Vérifiez les informations avant de vous engager.";
     private static final PythonService PYTHON = PythonService.start();
 
     @DynamicPropertySource
@@ -107,7 +109,7 @@ class CopilotPythonIntegrationIT extends IntegrationTestBase {
         assertTrue(response.getStatusCode().is2xxSuccessful());
         assertEquals("Réponse finale fictive", response.getBody().path("text").asText());
         assertTrue(response.getBody().hasNonNull("certainty"));
-        assertTrue(response.getBody().hasNonNull("disclaimer"));
+        assertEquals(DISCLAIMER, response.getBody().path("disclaimer").asText());
         assertEquals(1, pythonState().path("calls").size());
     }
 
@@ -180,14 +182,17 @@ class CopilotPythonIntegrationIT extends IntegrationTestBase {
 
     @Test
     void erreurFournisseurResteUneApiErrorPubliqueGenerique() throws Exception {
-        ResponseEntity<JsonNode> response = postChat("fake-integration:error:authentication");
+        for (String category : List.of("authentication", "rate_limit", "provider_http_error", "invalid_response")) {
+            ResponseEntity<JsonNode> response = postChat("fake-integration:error:" + category);
 
-        assertEquals(500, response.getStatusCode().value());
-        assertEquals("SERVER_ERROR", response.getBody().path("code").asText());
-        assertTrue(response.getBody().has("message"));
-        assertTrue(response.getBody().has("details"));
-        assertFalse(response.getBody().toString().contains("PROVIDER_AUTHENTICATION"));
-        assertFalse(response.getBody().toString().contains("private provider detail"));
+            assertEquals(503, response.getStatusCode().value());
+            assertEquals("COPILOT_UNAVAILABLE", response.getBody().path("code").asText());
+            assertTrue(response.getBody().has("message"));
+            assertTrue(response.getBody().has("details"));
+            assertFalse(response.getBody().toString().contains(category));
+            assertFalse(response.getBody().toString().contains("private provider detail"));
+            assertFalse(response.getBody().has("text"));
+        }
     }
 
     private ResponseEntity<JsonNode> postChat(String message) throws Exception {

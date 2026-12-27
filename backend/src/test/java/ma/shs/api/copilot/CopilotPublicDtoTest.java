@@ -27,6 +27,8 @@ import org.junit.jupiter.api.Test;
 
 class CopilotPublicDtoTest {
 
+    private static final String DISCLAIMER =
+            "Réponse générée par IA : Copilot peut se tromper. Vérifiez les informations avant de vous engager.";
     private static ValidatorFactory validatorFactory;
     private static Validator beanValidator;
     private static CopilotPublicResponseValidator responseValidator;
@@ -52,7 +54,7 @@ class CopilotPublicDtoTest {
                     CopilotReplyDto.class, responseValidator.validateFinalResult(operation, result));
             assertEquals("Conseil fictif", reply.text());
             assertEquals("MEDIUM", reply.certainty());
-            assertEquals("Avertissement IA fictif", reply.disclaimer());
+            assertEquals(DISCLAIMER, reply.disclaimer());
             assertNull(reply.listings());
         }
     }
@@ -104,6 +106,23 @@ class CopilotPublicDtoTest {
         Map<String, Object> invalidCertainty = new HashMap<>(replyResult());
         invalidCertainty.put("certainty", "CERTAIN");
         assertInvalid(Operation.RELIABILITY, invalidCertainty);
+
+        Map<String, Object> highCertainty = new HashMap<>(replyResult());
+        highCertainty.put("certainty", "HIGH");
+        CopilotReplyDto acceptedHigh = assertInstanceOf(CopilotReplyDto.class,
+                responseValidator.validateFinalResult(Operation.CHAT, highCertainty));
+        assertEquals("HIGH", acceptedHigh.certainty());
+    }
+
+    @Test
+    void disclaimerDoitContenirLeLibelleExactPourLesDeuxContratsPublics() {
+        Map<String, Object> invalidReply = new HashMap<>(replyResult());
+        invalidReply.put("disclaimer", "Avertissement fictif sans le libellé requis");
+        assertInvalid(Operation.CHAT, invalidReply);
+
+        Map<String, Object> invalidAdvice = new HashMap<>(adviceResult());
+        invalidAdvice.put("disclaimer", "Avertissement fictif sans le libellé requis");
+        assertInvalid(Operation.ADVICE, invalidAdvice);
     }
 
     @Test
@@ -212,11 +231,11 @@ class CopilotPublicDtoTest {
     }
 
     private static Map<String, Object> replyResult() {
-        return Map.of("text", "Conseil fictif", "certainty", "MEDIUM", "disclaimer", "Avertissement IA fictif");
+        return Map.of("text", "Conseil fictif", "certainty", "MEDIUM", "disclaimer", DISCLAIMER);
     }
 
     private static Map<String, Object> adviceResult() {
         return Map.of("summary", "Résumé fictif", "certainty", "LOW", "suggestedReply", "Brouillon fictif",
-                "disclaimer", "Avertissement IA fictif");
+                "disclaimer", DISCLAIMER);
     }
 }
