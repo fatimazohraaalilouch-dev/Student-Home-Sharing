@@ -17,7 +17,10 @@
     <string name="error_already_reported">You have already reported this listing.</string>
     <string name="error_consent_required">Your permission is required to use this feature.</string>
     <string name="error_proof_required">A supporting document is required to submit this listing.</string>
-    <string name="error_copilot_rate_limit">Copilot limit reached. Try again in %1$d seconds.</string>
+    <plurals name="error_copilot_rate_limit">
+        <item quantity="one">Copilot limit reached. Try again in %1$d second.</item>
+        <item quantity="other">Copilot limit reached. Try again in %1$d seconds.</item>
+    </plurals>
     <string name="error_copilot_rate_limit_generic">Copilot limit reached. Try again later.</string>
     <string name="error_server">A server error occurred. Try again later.</string>
     <string name="error_unknown">An unexpected error occurred.</string>

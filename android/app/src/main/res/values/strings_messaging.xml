@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lot messaging : préfixe messaging_ -->
 <resources>
+    <string name="messaging_title">Messages</string>
+    <string name="messaging_loading">Chargement des messages</string>
+    <string name="messaging_empty_title">Aucune conversation</string>
+    <string name="messaging_empty_hint">Vos conversations apparaîtront ici.</string>
+    <string name="messaging_conversation_title">Conversation</string>
+    <string name="messaging_no_messages">Aucun message pour le moment.</string>
+    <string name="messaging_listing_title_unavailable">Titre de l’annonce indisponible</string>
+    <string name="messaging_listing_city_unavailable">Lieu non précisé</string>
+    <string name="messaging_last_activity">Dernière activité : %1$s</string>
+    <string name="messaging_unread_none">Aucun message non lu</string>
+    <string name="messaging_unread_count">Messages non lus : %1$d</string>
+    <string name="messaging_reply_hours">Délai habituel de réponse : environ %1$d h</string>
+    <string name="messaging_reply_time_unavailable">Délai habituel de réponse non disponible</string>
+    <string name="messaging_load_older">Charger les messages précédents</string>
+    <string name="messaging_loading_older">Chargement…</string>
+    <string name="messaging_input_hint">Votre message</string>
+    <string name="messaging_send">Envoyer</string>
+    <string name="messaging_sending">Envoi…</string>
+    <string name="messaging_risk_notice">Signal de vigilance : %1$s. Il s’agit d’un signal issu de règles, pas d’une preuve de fraude ni d’une conclusion définitive.</string>
+    <string name="messaging_risk_deposit_before_visit">Demande de dépôt avant la visite</string>
+    <string name="messaging_risk_payment_off_platform">Demande de paiement hors plateforme</string>
+    <string name="messaging_risk_pressure">Pression ou urgence inhabituelle</string>
+    <string name="messaging_risk_price_change">Changement de prix évoqué</string>
+    <string name="messaging_message_sent_accessibility">Message envoyé par vous : %1$s</string>
+    <string name="messaging_message_received_accessibility">Message reçu : %1$s</string>
+    <string name="messaging_message_author_unknown_accessibility">Auteur non déterminé : %1$s</string>
 </resources>

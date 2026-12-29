@@ -18,7 +18,10 @@
     <string name="error_already_reported">Vous avez déjà signalé cette annonce.</string>
     <string name="error_consent_required">Votre autorisation est nécessaire pour utiliser cette fonction.</string>
     <string name="error_proof_required">Un justificatif est requis pour soumettre cette annonce.</string>
-    <string name="error_copilot_rate_limit">Limite Copilot atteinte. Réessayez dans %1$d secondes.</string>
+    <plurals name="error_copilot_rate_limit">
+        <item quantity="one">Limite Copilot atteinte. Réessayez dans %1$d seconde.</item>
+        <item quantity="other">Limite Copilot atteinte. Réessayez dans %1$d secondes.</item>
+    </plurals>
     <string name="error_copilot_rate_limit_generic">Limite Copilot atteinte. Réessayez plus tard.</string>
     <string name="error_server">Une erreur est survenue côté serveur. Réessayez plus tard.</string>
     <string name="error_unknown">Une erreur inattendue est survenue.</string>

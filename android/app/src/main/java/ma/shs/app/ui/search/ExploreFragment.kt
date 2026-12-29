@@ -45,7 +45,7 @@ class ExploreFragment : Fragment(R.layout.fragment_explore) {
         binding.rvRecommended.layoutManager = LinearLayoutManager(requireContext())
         binding.rvRecommended.adapter = adapter
 
-        binding.cardCopilot.setOnClickListener { findNavController().navigate(R.id.action_explore_to_copilot) }
+        binding.cardCopilot.setOnClickListener { findNavController().navigate(R.id.action_explore_to_messages) }
 
         binding.errorBox.btnRetry.setOnClickListener { viewModel.refresh() }
 

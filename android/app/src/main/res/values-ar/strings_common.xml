@@ -13,7 +13,14 @@
     <string name="error_booking_dates_conflict">هذه التواريخ لم تعد متاحة. اختر تواريخ أخرى.</string>
     <string name="error_booking_invalid_state">تم تحديث هذا الحجز بالفعل أو لم يعد قابلاً للتعديل. حدّث القائمة.</string>    <string name="error_invalid_state">هذا الإجراء غير ممكن في الحالة الحالية.</string>    <string name="error_already_reported">لقد أبلغت عن هذا الإعلان من قبل.</string>    <string name="error_consent_required">إذنك مطلوب لاستخدام هذه الميزة.</string>
     <string name="error_proof_required">يلزم تقديم وثيقة إثبات لإرسال هذا الإعلان.</string>
-    <string name="error_copilot_rate_limit">تم بلوغ حد Copilot. حاول مجدداً بعد %1$d ثانية.</string>
+    <plurals name="error_copilot_rate_limit">
+        <item quantity="zero">تم بلوغ حد Copilot. حاول مجدداً بعد %1$d ثوانٍ.</item>
+        <item quantity="one">تم بلوغ حد Copilot. حاول مجدداً بعد %1$d ثانية.</item>
+        <item quantity="two">تم بلوغ حد Copilot. حاول مجدداً بعد ثانيتين.</item>
+        <item quantity="few">تم بلوغ حد Copilot. حاول مجدداً بعد %1$d ثوانٍ.</item>
+        <item quantity="many">تم بلوغ حد Copilot. حاول مجدداً بعد %1$d ثانية.</item>
+        <item quantity="other">تم بلوغ حد Copilot. حاول مجدداً بعد %1$d ثانية.</item>
+    </plurals>
     <string name="error_copilot_rate_limit_generic">تم بلوغ حد Copilot. حاول مجدداً لاحقاً.</string>
     <string name="error_server">حدث خطأ في الخادم. حاول مجدداً لاحقاً.</string>
     <string name="error_unknown">حدث خطأ غير متوقع.</string>

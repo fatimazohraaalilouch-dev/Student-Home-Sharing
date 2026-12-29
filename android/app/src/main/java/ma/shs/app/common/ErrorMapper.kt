@@ -16,6 +16,7 @@ object ErrorMapper {
     private val gson = Gson()
 
     fun map(t: Throwable): AppError = when (t) {
+        is AppErrorException -> t.appError
         is HttpException -> fromHttp(t)
         is IOException -> AppError(ApiErrorCode.NETWORK)
         else -> AppError(ApiErrorCode.UNKNOWN, t.message)

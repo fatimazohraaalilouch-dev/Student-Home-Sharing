@@ -49,6 +49,7 @@
     <string name="booking_sent_dates_label">Your dates</string>
     <string name="booking_sent_status">Status: Requested · Waiting for the owner</string>
     <string name="booking_sent_view_bookings">View my bookings</string>
+    <string name="booking_sent_my_bookings">@string/booking_sent_view_bookings</string>
     <string name="booking_sent_open_chat">Open the conversation</string>
     <string name="booking_owner_fallback">The owner</string>
     <string name="booking_card_requested_neutral">Waiting for the owner\'s reply</string>

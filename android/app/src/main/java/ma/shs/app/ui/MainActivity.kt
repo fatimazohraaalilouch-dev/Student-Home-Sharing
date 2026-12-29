@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var sessionManager: SessionManager
 
-    /** Barre affichée : menu_tenant (5 onglets) ou menu_owner (4 onglets), selon l'espace actif. */
+    /** Barre affichée : menu_tenant (4 onglets) ou menu_owner (4 onglets), selon l'espace actif. */
     private var ownerBar = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
             }
             bar.isVisible = when {
                 destination.id in OWNER_TABS -> true
-                destination.id == R.id.messagingPlaceholder -> ownerBar || nav.isInTenantSpace()
+                destination.hierarchy.any { it.id == R.id.nav_messaging } -> ownerBar || nav.isInTenantSpace()
                 else -> destination.id in TENANT_SCREENS && nav.isInTenantSpace()
             }
             // Coche l'onglet courant sans relancer une navigation (retour arrière compris)
@@ -140,18 +140,17 @@ class MainActivity : AppCompatActivity() {
         /** Racines des onglets locataire autres qu'Explorer : un Retour y ramène à Explorer. */
         val TENANT_OTHER_TABS = setOf(
             R.id.favoritesFragment,
-            R.id.copilotPlaceholder,
-            R.id.messagingPlaceholder,
+            R.id.conversationListFragment,
             R.id.profileHomeFragment
         )
 
         /** Onglets de l'espace propriétaire ; Messages (partagé) est traité à part. */
         val OWNER_TABS = setOf(R.id.ownerListingsFragment, R.id.ownerRequestsPlaceholder, R.id.ownerProfileFragment)
-        val OWNER_OTHER_TABS = setOf(R.id.ownerRequestsPlaceholder, R.id.messagingPlaceholder, R.id.ownerProfileFragment)
+        val OWNER_OTHER_TABS = setOf(R.id.ownerRequestsPlaceholder, R.id.conversationListFragment, R.id.ownerProfileFragment)
 
         /** Écrans qui n'existent que dans l'espace locataire (fixent la barre locataire). */
-        val TENANT_ONLY_SCREENS = EXPLORE_FLOW + setOf(R.id.exploreFragment, R.id.favoritesFragment, R.id.copilotPlaceholder, R.id.profileHomeFragment)
+        val TENANT_ONLY_SCREENS = EXPLORE_FLOW + setOf(R.id.exploreFragment, R.id.favoritesFragment, R.id.profileHomeFragment)
 
-        val TENANT_SCREENS = TENANT_ONLY_SCREENS + setOf(R.id.messagingPlaceholder)
+        val TENANT_SCREENS = TENANT_ONLY_SCREENS + setOf(R.id.conversationListFragment, R.id.conversationFragment)
     }
 }

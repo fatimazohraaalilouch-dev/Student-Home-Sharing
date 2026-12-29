@@ -27,7 +27,7 @@ fun AppError.messageRes(): Int = when (code) {
 fun AppError.toText(context: Context): String {
     val retry = retryAfterSeconds
     return if (code == ApiErrorCode.COPILOT_RATE_LIMIT && retry != null)
-        context.getString(R.string.error_copilot_rate_limit, retry)
+        context.resources.getQuantityString(R.plurals.error_copilot_rate_limit, retry.toInt(), retry)
     else
         context.getString(messageRes())
 }

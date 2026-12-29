@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="copilot_private_advice">Request private advice</string>
+    <string name="copilot_manage_consents">Manage Copilot permissions</string>
+    <string name="copilot_advice_loading">Loading private advice</string>
+    <string name="copilot_advice_summary_title">Advice summary</string>
+    <string name="copilot_certainty_label">Certainty level: %1$s</string>
+    <string name="copilot_certainty_low">Low</string>
+    <string name="copilot_certainty_medium">Medium</string>
+    <string name="copilot_certainty_high">High</string>
+    <string name="copilot_attention_points">Points to check:\n%1$s</string>
+    <string name="copilot_options">Possible options:\n%1$s</string>
+    <string name="copilot_suggested_reply_title">Editable proposal</string>
+    <string name="copilot_use_suggestion">Use this proposal</string>
+    <string name="copilot_save_suggestion">Save as draft</string>
+    <string name="copilot_suggestion_saved">Proposal saved to the local draft.</string>
+    <string name="copilot_consent_dialog_title">Private Advice permissions</string>
+    <string name="copilot_consent_disclosure">When you manually request advice, processing uses at most the 30 most recent relevant messages in this conversation and listing context, only to identify signals and offer private advice. The intended provider is the Google Gemini API. Processing location, any transfers, data retention and reuse, and information for other participants must be validated before real user data is used. AI-generated advice may be inaccurate, does not decide for you, and never sends a message. The two permissions are independent and unchecked by default.</string>
+    <string name="copilot_scope_analysis_title">Analysis of this conversation</string>
+    <string name="copilot_scope_analysis_detail">Allows only private advice that you manually request for this conversation. The server checks this permission before processing its context.</string>
+    <string name="copilot_scope_analysis_allow">I allow analysis for private advice</string>
+    <string name="copilot_scope_auto_title">Future proactive suggestions</string>
+    <string name="copilot_scope_auto_detail">This separate permission would cover future advice triggered without a manual request. No proactive trigger is currently implemented.</string>
+    <string name="copilot_scope_auto_allow">I allow this future purpose</string>
+    <string name="copilot_consent_active">Permission active for this account.</string>
+    <string name="copilot_consent_inactive">No active permission.</string>
+    <string name="copilot_revoke">Revoke</string>
+    <string name="copilot_revoke_analysis">Revoke conversation analysis</string>
+    <string name="copilot_revoke_auto_suggestions">Revoke proactive suggestions</string>
+    <string name="copilot_allow_selected">Allow selected permissions</string>
+    <string name="copilot_not_now">Not now</string>
+    <string name="copilot_consent_saved">Selected permissions have been saved.</string>
+</resources>
