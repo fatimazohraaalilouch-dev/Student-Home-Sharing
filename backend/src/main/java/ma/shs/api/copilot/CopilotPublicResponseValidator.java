@@ -22,6 +22,7 @@ public class CopilotPublicResponseValidator {
     private static final Set<String> ADVICE_ALLOWED =
             Set.of("summary", "attentionPoints", "certainty", "suggestedReply", "options", "disclaimer");
     private static final Set<String> CERTAINTIES = Set.of("LOW", "MEDIUM", "HIGH");
+    private static final String REQUIRED_DISCLAIMER_TEXT = "Copilot peut se tromper";
     private static final Set<String> LISTING_TYPES = Set.of("ROOM", "STUDIO", "APARTMENT", "SHARED_ROOM");
     private static final Set<String> LISTING_STATUSES = Set.of(
             "DRAFT", "UNDER_REVIEW", "PUBLISHED", "ON_HOLD", "SUSPENDED");
@@ -53,7 +54,7 @@ public class CopilotPublicResponseValidator {
                 requiredString(result, "text"),
                 result.containsKey("listings") ? listingCards(result.get("listings")) : null,
                 certainty(result),
-                requiredString(result, "disclaimer"));
+                requiredDisclaimer(result));
         validateBean(response);
         return response;
     }
@@ -66,7 +67,7 @@ public class CopilotPublicResponseValidator {
                 certainty(result),
                 requiredString(result, "suggestedReply"),
                 result.containsKey("options") ? stringList(result.get("options")) : null,
-                requiredString(result, "disclaimer"));
+                requiredDisclaimer(result));
         validateBean(response);
         return response;
     }
@@ -93,6 +94,14 @@ public class CopilotPublicResponseValidator {
             throw invalidResponse();
         }
         return certainty;
+    }
+
+    private static String requiredDisclaimer(Map<String, Object> result) {
+        String disclaimer = requiredString(result, "disclaimer");
+        if (!disclaimer.contains(REQUIRED_DISCLAIMER_TEXT)) {
+            throw invalidResponse();
+        }
+        return disclaimer;
     }
 
     private static List<String> stringList(Object value) {
