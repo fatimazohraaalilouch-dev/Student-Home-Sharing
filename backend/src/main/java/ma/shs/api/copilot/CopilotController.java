@@ -147,8 +147,17 @@ public class CopilotController {
             }
             return result;
         };
-        FinalResponse response = orchestrator.run(userId,
-                requiredScope, new Request(UUID.randomUUID(), operation, 1, input, List.of()), guardedHandler);
+        FinalResponse response;
+        try {
+            response = orchestrator.run(userId,
+                    requiredScope, new Request(UUID.randomUUID(), operation, 1, input, List.of()), guardedHandler);
+        } catch (CopilotIntelligenceException exception) {
+            if (isAvailabilityFailure(exception.failure())) {
+                throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "COPILOT_UNAVAILABLE",
+                        "Le service Copilot est temporairement indisponible");
+            }
+            throw exception;
+        }
         if (!requiredToolExecuted.get()) {
             throw invalidFinalResponse();
         }
@@ -165,5 +174,20 @@ public class CopilotController {
 
     private static CopilotIntelligenceException invalidFinalResponse() {
         return new CopilotIntelligenceException(Failure.INVALID_RESPONSE);
+    }
+
+    private static boolean isAvailabilityFailure(Failure failure) {
+        return switch (failure) {
+            case SERVICE_UNAUTHORIZED,
+                    PROVIDER_AUTHENTICATION,
+                    PROVIDER_RATE_LIMIT,
+                    PROVIDER_HTTP_ERROR,
+                    PROVIDER_INVALID_RESPONSE,
+                    NOT_IMPLEMENTED,
+                    REMOTE_HTTP_ERROR,
+                    TIMEOUT,
+                    UNAVAILABLE -> true;
+            default -> false;
+        };
     }
 }

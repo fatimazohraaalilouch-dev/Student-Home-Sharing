@@ -496,6 +496,7 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimit'}
         '500': {$ref: '#/components/responses/ServerError'}
+        '503': {$ref: '#/components/responses/CopilotUnavailable'}
   /copilot/conversations/{id}/advice:
     post:
       tags: [copilot]
@@ -511,12 +512,13 @@ paths:
         '422': {description: CONSENT_REQUIRED, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
         '429': {$ref: '#/components/responses/RateLimit'}
         '500': {$ref: '#/components/responses/ServerError'}
+        '503': {$ref: '#/components/responses/CopilotUnavailable'}
   /copilot/compare:
     post:
       tags: [copilot]
       summary: Comparer 3 logements
       description: >-
-        CompareToolResult est le résultat factuel interne au dispatcher, pas une réponse publique. La réponse publique reste CopilotReply : text contient la synthèse, certainty et disclaimer sont requis. Les annonces sont comparées selon l'ordre des IDs fournis; la forme publique détaillée reste soumise à vérification de compatibilité Android avant tout changement DTO/API.
+        Spring construit un résultat factuel interne CompareToolResult pour exactement trois annonces PUBLISHED, distinctes et dans l'ordre des listingIds fournis; aucun résultat partiel n'est renvoyé. Ce résultat n'est pas exposé dans la réponse publique : CopilotReply.text contient la synthèse, et certainty et disclaimer sont requis.
       requestBody:
         required: true
         content:
@@ -540,6 +542,7 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimit'}
         '500': {$ref: '#/components/responses/ServerError'}
+        '503': {$ref: '#/components/responses/CopilotUnavailable'}
   /copilot/reliability:
     post:
       tags: [copilot]
@@ -563,6 +566,7 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '429': {$ref: '#/components/responses/RateLimit'}
         '500': {$ref: '#/components/responses/ServerError'}
+        '503': {$ref: '#/components/responses/CopilotUnavailable'}
   /copilot/quota:
     get:
       tags: [copilot]
@@ -590,6 +594,11 @@ components:
     Unauthorized: {description: 'INVALID_CREDENTIALS, UNAUTHORIZED ou SESSION_EXPIRED selon le mécanisme d''authentification', content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     Forbidden: {description: FORBIDDEN, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     NotFound: {description: NOT_FOUND, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    CopilotUnavailable:
+      description: >-
+        COPILOT_UNAVAILABLE : le fournisseur ou le service d'intelligence est temporairement indisponible.
+        Aucune réponse IA de remplacement n'est produite.
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
     DatesConflict: {description: BOOKING_DATES_CONFLICT, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     RateLimit:
       description: 'COPILOT_RATE_LIMIT ; les routes POST /copilot/chat, /copilot/conversations/{id}/advice, /copilot/compare et /copilot/reliability partagent un quota de 20 appels par utilisateur et par jour UTC. Les réservations sont atomiques, y compris en cas de concurrence. details.retryAfterSeconds et Retry-After indiquent le nombre de secondes arrondi au supérieur jusqu''au prochain minuit UTC.'
@@ -604,7 +613,7 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, UNAUTHORIZED, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE, INVALID_STATE, LISTING_HAS_UPCOMING_BOOKING, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, ALREADY_REPORTED, SERVER_ERROR]}
+        code: {type: string, enum: [VALIDATION_ERROR, INVALID_CREDENTIALS, UNAUTHORIZED, SESSION_EXPIRED, FORBIDDEN, NOT_FOUND, BOOKING_DATES_CONFLICT, BOOKING_INVALID_STATE, INVALID_STATE, LISTING_HAS_UPCOMING_BOOKING, CONSENT_REQUIRED, PROOF_REQUIRED, COPILOT_RATE_LIMIT, COPILOT_UNAVAILABLE, ALREADY_REPORTED, SERVER_ERROR]}
         message: {type: string}
         details:
           type: object
@@ -867,7 +876,7 @@ components:
         text: {type: string}
         listings: {type: array, items: {$ref: '#/components/schemas/ListingCard'}}
         certainty: {type: string, enum: [LOW, MEDIUM, HIGH]}
-        disclaimer: {type: string, description: 'Avertissement explicite de génération par IA, exemple fourni par l''API.', example: 'Réponse générée par IA : Copilot peut se tromper. Vérifiez les informations avant de vous engager.'}
+        disclaimer: {type: string, pattern: '.*Copilot peut se tromper.*', description: 'Avertissement explicite de génération par IA contenant le libellé obligatoire « Copilot peut se tromper ».', example: 'Réponse générée par IA : Copilot peut se tromper. Vérifiez les informations avant de vous engager.'}
     Advice:
       type: object
       required: [summary, certainty, suggestedReply, disclaimer]
@@ -877,7 +886,7 @@ components:
         certainty: {type: string, enum: [LOW, MEDIUM, HIGH]}
         suggestedReply: {type: string, description: Modifiable ; jamais envoyée automatiquement}
         options: {type: array, items: {type: string}, description: 'poursuivre, demander des précisions, arrêter l''échange'}
-        disclaimer: {type: string, description: 'Avertissement explicite de génération par IA, produit par l''API.', example: 'Réponse générée par IA : Copilot peut se tromper. Vérifiez les informations avant de vous engager.'}
+        disclaimer: {type: string, pattern: '.*Copilot peut se tromper.*', description: 'Avertissement explicite de génération par IA contenant le libellé obligatoire « Copilot peut se tromper ».', example: 'Réponse générée par IA : Copilot peut se tromper. Vérifiez les informations avant de vous engager.'}
 # Services internes non publics (hors de ce contrat client) :
 #   POST /internal/rank (candidates[id, price_monthly, distance_km, amenities, rating_avg, review_count],
 #        importances{budget,distance,amenities,rating}, criteria{budget_max,max_distance_km,amenities}
