@@ -61,7 +61,8 @@
     <string name="booking_sent_body">%1$s peut maintenant accepter ou refuser. Aucun séjour n\'est confirmé pour le moment.</string>
     <string name="booking_sent_dates_label">Vos dates</string>
     <string name="booking_sent_status">Statut : Demandée · En attente du propriétaire</string>
-    <string name="booking_sent_my_bookings">Voir mes réservations</string>
+    <string name="booking_sent_view_bookings">Voir mes réservations</string>
+    <string name="booking_sent_my_bookings">@string/booking_sent_view_bookings</string>
     <string name="booking_sent_open_chat">Ouvrir la conversation</string>
     <string name="booking_owner_fallback">Le propriétaire</string>
     <string name="booking_card_requested_neutral">En attente de réponse du propriétaire</string>    

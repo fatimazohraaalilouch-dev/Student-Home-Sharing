@@ -71,7 +71,6 @@
     <!-- Barre de navigation locataire -->
     <string name="search_nav_explore">Explorer</string>
     <string name="search_nav_favorites">Favoris</string>
-    <string name="search_nav_copilot">Copilot</string>
     <string name="search_nav_messages">Messages</string>
     <string name="search_nav_profile">Profil</string>
 

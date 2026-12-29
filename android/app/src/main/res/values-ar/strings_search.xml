@@ -63,7 +63,6 @@
     <!-- Barre de navigation locataire -->
     <string name="search_nav_explore">استكشاف</string>
     <string name="search_nav_favorites">المفضلة</string>
-    <string name="search_nav_copilot">Copilot</string>
     <string name="search_nav_messages">الرسائل</string>
     <string name="search_nav_profile">الملف الشخصي</string>
 

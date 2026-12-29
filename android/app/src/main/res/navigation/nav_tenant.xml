@@ -18,8 +18,8 @@
             android:id="@+id/action_explore_to_results"
             app:destination="@id/resultsFragment" />
         <action
-            android:id="@+id/action_explore_to_copilot"
-            app:destination="@id/nav_copilot" />
+            android:id="@+id/action_explore_to_messages"
+            app:destination="@id/nav_messaging" />
         <action
             android:id="@+id/action_explore_to_detail"
             app:destination="@id/listingDetailFragment" />
@@ -146,8 +146,8 @@
             app:destination="@id/searchLoadingFragment"
             app:popUpTo="@id/exploreFragment" />
         <action
-            android:id="@+id/action_empty_to_copilot"
-            app:destination="@id/nav_copilot" />
+            android:id="@+id/action_empty_to_messages"
+            app:destination="@id/nav_messaging" />
     </fragment>
 
     <!-- Détail de l'annonce : l'identifiant de l'annonce arrive en argument -->

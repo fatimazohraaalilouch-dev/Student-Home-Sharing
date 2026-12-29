@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/copilot_consent_dialog_height"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_16"
+        android:paddingVertical="@dimen/space_8">
+
+        <TextView
+            android:id="@+id/tv_consent_disclosure"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/copilot_consent_disclosure"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textColor="@color/shs_on_background" />
+
+        <TextView
+            android:id="@+id/tv_analysis_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/copilot_scope_analysis_title"
+            android:textAppearance="@style/TextAppearance.Shs.SectionTitle" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:text="@string/copilot_scope_analysis_detail"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textColor="@color/shs_on_surface_variant" />
+
+        <CheckBox
+            android:id="@+id/cb_allow_analysis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/copilot_scope_analysis_allow" />
+
+        <TextView
+            android:id="@+id/tv_analysis_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/TextAppearance.Shs.Label" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_revoke_analysis"
+            style="@style/Widget.Shs.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/copilot_revoke_analysis"
+            android:text="@string/copilot_revoke"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_auto_suggestions_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_16"
+            android:text="@string/copilot_scope_auto_title"
+            android:textAppearance="@style/TextAppearance.Shs.SectionTitle" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_4"
+            android:text="@string/copilot_scope_auto_detail"
+            android:textAppearance="@style/TextAppearance.Shs.Body"
+            android:textColor="@color/shs_on_surface_variant" />
+
+        <CheckBox
+            android:id="@+id/cb_allow_auto_suggestions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/copilot_scope_auto_allow" />
+
+        <TextView
+            android:id="@+id/tv_auto_suggestions_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/TextAppearance.Shs.Label" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_revoke_auto_suggestions"
+            style="@style/Widget.Shs.Button.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/copilot_revoke_auto_suggestions"
+            android:text="@string/copilot_revoke"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

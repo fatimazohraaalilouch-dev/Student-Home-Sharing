@@ -11,12 +11,21 @@
     <!-- Cibles et composants -->
     <dimen name="touch_target_min">48dp</dimen>
     <dimen name="button_height">52dp</dimen>
+    <dimen name="copilot_panel_height">200dp</dimen>
+    <dimen name="copilot_consent_dialog_height">420dp</dimen>
+    <dimen name="message_bubble_stroke_width">1dp</dimen>
+    <!-- Compatibilité de l'interligne avec les versions Android antérieures à 28 -->
+    <dimen name="text_screen_title_line_spacing">6sp</dimen>
+    <dimen name="text_section_title_line_spacing">8sp</dimen>
+    <dimen name="text_body_line_spacing">7sp</dimen>
+    <dimen name="text_label_line_spacing">6sp</dimen>
     <!-- Formes -->
     <dimen name="radius_card">16dp</dimen>
     <dimen name="radius_field">12dp</dimen>
     <dimen name="radius_pill">26dp</dimen>
     <!-- Ombre douce 0/6/20 : approximée par une élévation, à comparer à la maquette -->
     <dimen name="elevation_card">6dp</dimen>
+    <dimen name="elevation_none">0dp</dimen>
     <!-- Typographie -->
     <dimen name="text_screen_title">28sp</dimen>
     <dimen name="text_screen_title_line">34sp</dimen>

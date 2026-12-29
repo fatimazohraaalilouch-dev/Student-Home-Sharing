@@ -33,7 +33,7 @@ class NoResultsFragment : Fragment(R.layout.fragment_no_results) {
                 findNavController().navigate(R.id.action_empty_to_loading)
             }
         }
-        binding.cardCopilot.setOnClickListener { findNavController().navigate(R.id.action_empty_to_copilot) }
+        binding.cardCopilot.setOnClickListener { findNavController().navigate(R.id.action_empty_to_messages) }
 
         collectWhenStarted(viewModel.filters) { f ->
             val group = binding.cgCriteria

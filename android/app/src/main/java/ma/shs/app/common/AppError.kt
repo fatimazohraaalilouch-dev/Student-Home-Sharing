@@ -18,3 +18,5 @@ data class AppError(
     val fieldErrors: Map<String, String>
         get() = details.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
 }
+
+class AppErrorException(val appError: AppError) : RuntimeException(appError.message)

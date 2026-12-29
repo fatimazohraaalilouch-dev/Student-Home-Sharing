@@ -1,9 +1,48 @@
+import java.net.URI
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
     id("androidx.navigation.safeargs.kotlin")
+}
+
+fun isValidReleaseApiBaseUrl(value: String): Boolean {
+    val uri = runCatching { URI(value) }.getOrNull() ?: return false
+    return uri.scheme.equals("https", ignoreCase = true) &&
+        !uri.host.isNullOrBlank() &&
+        uri.userInfo == null &&
+        uri.query == null &&
+        uri.fragment == null &&
+        uri.path.endsWith("/")
+}
+
+fun String.toBuildConfigStringLiteral(): String =
+    "\"${replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
+val releaseApiBaseUrlProvider = providers.gradleProperty("releaseApiBaseUrl")
+    .orElse(providers.environmentVariable("RELEASE_API_BASE_URL"))
+val configuredReleaseApiBaseUrl = releaseApiBaseUrlProvider.orNull?.trim().orEmpty()
+val releaseApiBaseUrlForBuildConfig = configuredReleaseApiBaseUrl
+    .takeIf(::isValidReleaseApiBaseUrl)
+    .orEmpty()
+
+val validateReleaseApiBaseUrl = tasks.register("validateProductionApiEndpoint") {
+    doLast {
+        if (!isValidReleaseApiBaseUrl(configuredReleaseApiBaseUrl)) {
+            throw GradleException(
+                "Release requires a valid HTTPS API base URL via -PreleaseApiBaseUrl or RELEASE_API_BASE_URL; " +
+                    "the URL must include a host, have no credentials/query/fragment, and end with '/'."
+            )
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name.contains("Release", ignoreCase = true)) {
+        dependsOn(validateReleaseApiBaseUrl)
+    }
 }
 
 android {
@@ -15,8 +54,15 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        // 10.0.2.2 = hôte vu depuis l'émulateur Android
-        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080/api/v1/\"")
+    }
+    buildTypes {
+        getByName("debug") {
+            // 10.0.2.2 = hôte vu depuis l'émulateur Android
+            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8080/api/v1/\"")
+        }
+        getByName("release") {
+            buildConfigField("String", "API_BASE_URL", releaseApiBaseUrlForBuildConfig.toBuildConfigStringLiteral())
+        }
     }
     buildFeatures { viewBinding = true; buildConfig = true }
     compileOptions {
@@ -24,6 +70,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
 dependencies {
@@ -53,5 +100,6 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("io.mockk:mockk:1.13.12")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation("org.robolectric:robolectric:4.14.1")
     implementation("androidx.recyclerview:recyclerview:1.2.1")
 }

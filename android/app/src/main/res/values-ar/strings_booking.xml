@@ -51,13 +51,14 @@
     <string name="booking_error_dates_required">Choose your check-in and check-out dates.</string>
     <string name="booking_error_dates_order">The check-out date must be after the check-in date.</string>
 
-    <string name="booking_sent_title">Request sent</string>
-    <string name="booking_sent_heading">Your request is on its way</string>
-    <string name="booking_sent_body">%1$s can now accept or decline. No stay is confirmed yet.</string>
-    <string name="booking_sent_dates_label">Your dates</string>
-    <string name="booking_sent_status">Status: Requested · Waiting for the owner</string>
-    <string name="booking_sent_my_bookings">View my bookings</string>
-    <string name="booking_sent_open_chat">Open the conversation</string>
+    <string name="booking_sent_title">تم إرسال الطلب</string>
+    <string name="booking_sent_heading">تم إرسال طلبك</string>
+    <string name="booking_sent_body">يمكن لـ%1$s الآن قبول الطلب أو رفضه. لم تتم تأكيد الإقامة بعد.</string>
+    <string name="booking_sent_dates_label">تواريخ الإقامة</string>
+    <string name="booking_sent_status">الحالة: قيد الانتظار · بانتظار رد المالك</string>
+    <string name="booking_sent_view_bookings">عرض حجوزاتي</string>
+    <string name="booking_sent_my_bookings">@string/booking_sent_view_bookings</string>
+    <string name="booking_sent_open_chat">فتح المحادثة</string>
     <string name="booking_owner_fallback">المالك</string>
     <string name="booking_card_requested_neutral">في انتظار رد المالك</string>
 

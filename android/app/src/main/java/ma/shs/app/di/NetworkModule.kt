@@ -1,5 +1,6 @@
 package ma.shs.app.di
 
+import android.util.Log
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -37,7 +38,17 @@ object NetworkModule {
         OkHttpClient.Builder()
             .addInterceptor(bearer)
             .authenticator(authenticator)
-            .addInterceptor(HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC })
+            .addInterceptor(
+                HttpLoggingInterceptor { message ->
+                    Log.d("Network", message.replace(Regex("https?://\\S+", RegexOption.IGNORE_CASE), "[URL REDACTED]"))
+                }.apply {
+                    level = if (BuildConfig.DEBUG) {
+                        HttpLoggingInterceptor.Level.BASIC
+                    } else {
+                        HttpLoggingInterceptor.Level.NONE
+                    }
+                }
+            )
             .build()
 
     @Provides @Singleton

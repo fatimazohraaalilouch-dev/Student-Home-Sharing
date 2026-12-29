@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="copilot_private_advice">طلب نصيحة خاصة</string>
+    <string name="copilot_manage_consents">إدارة أذونات Copilot</string>
+    <string name="copilot_advice_loading">جارٍ تحميل النصيحة الخاصة</string>
+    <string name="copilot_advice_summary_title">ملخص النصيحة</string>
+    <string name="copilot_certainty_label">مستوى اليقين: %1$s</string>
+    <string name="copilot_certainty_low">منخفض</string>
+    <string name="copilot_certainty_medium">متوسط</string>
+    <string name="copilot_certainty_high">مرتفع</string>
+    <string name="copilot_attention_points">نقاط للتحقق منها:\n%1$s</string>
+    <string name="copilot_options">خيارات ممكنة:\n%1$s</string>
+    <string name="copilot_suggested_reply_title">اقتراح قابل للتعديل</string>
+    <string name="copilot_use_suggestion">استخدام هذا الاقتراح</string>
+    <string name="copilot_save_suggestion">حفظ كمسودة</string>
+    <string name="copilot_suggestion_saved">تم حفظ الاقتراح في المسودة المحلية.</string>
+    <string name="copilot_consent_dialog_title">أذونات النصيحة الخاصة</string>
+    <string name="copilot_consent_disclosure">عند طلب النصيحة يدوياً، تستخدم المعالجة ما لا يزيد عن أحدث 30 رسالة ذات صلة في هذه المحادثة وسياق الإعلان، وذلك فقط لتحديد مؤشرات وتقديم نصيحة خاصة. المزوّد المخطط له هو واجهة Google Gemini API. يجب التحقق من موقع المعالجة وأي عمليات نقل ومدة الاحتفاظ وإعادة استخدام البيانات، وكذلك إعلام المشاركين الآخرين، قبل استخدام بيانات حقيقية. قد تكون النصيحة المُنشأة بالذكاء الاصطناعي غير دقيقة، ولا تتخذ القرار نيابةً عنك ولا ترسل أي رسالة. الإذنان مستقلان وغير محددين افتراضياً.</string>
+    <string name="copilot_scope_analysis_title">تحليل هذه المحادثة</string>
+    <string name="copilot_scope_analysis_detail">يسمح فقط بطلب النصيحة الخاصة يدوياً لهذه المحادثة. يتحقق الخادم من هذا الإذن قبل معالجة سياقها.</string>
+    <string name="copilot_scope_analysis_allow">أسمح بالتحليل للحصول على نصيحة خاصة</string>
+    <string name="copilot_scope_auto_title">اقتراحات استباقية مستقبلية</string>
+    <string name="copilot_scope_auto_detail">سيغطي هذا الإذن المستقل نصائح مستقبلية تُفعّل دون طلب يدوي. لا يوجد حالياً أي مُشغّل استباقي.</string>
+    <string name="copilot_scope_auto_allow">أسمح بهذا الغرض المستقبلي</string>
+    <string name="copilot_consent_active">الإذن نشط لهذا الحساب.</string>
+    <string name="copilot_consent_inactive">لا يوجد إذن نشط.</string>
+    <string name="copilot_revoke">إلغاء الإذن</string>
+    <string name="copilot_revoke_analysis">إلغاء إذن تحليل المحادثة</string>
+    <string name="copilot_revoke_auto_suggestions">إلغاء إذن الاقتراحات الاستباقية</string>
+    <string name="copilot_allow_selected">السماح بالأذونات المحددة</string>
+    <string name="copilot_not_now">ليس الآن</string>
+    <string name="copilot_consent_saved">تم حفظ الأذونات المحددة.</string>
+</resources>

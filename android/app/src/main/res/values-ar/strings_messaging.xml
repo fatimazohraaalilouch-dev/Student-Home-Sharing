@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messaging_title">الرسائل</string>
+    <string name="messaging_loading">جارٍ تحميل الرسائل</string>
+    <string name="messaging_empty_title">لا توجد محادثات</string>
+    <string name="messaging_empty_hint">ستظهر محادثاتك هنا.</string>
+    <string name="messaging_conversation_title">محادثة</string>
+    <string name="messaging_no_messages">لا توجد رسائل بعد.</string>
+    <string name="messaging_listing_title_unavailable">عنوان الإعلان غير متاح</string>
+    <string name="messaging_listing_city_unavailable">الموقع غير محدد</string>
+    <string name="messaging_last_activity">آخر نشاط: %1$s</string>
+    <string name="messaging_unread_none">لا توجد رسائل غير مقروءة</string>
+    <string name="messaging_unread_count">الرسائل غير المقروءة: %1$d</string>
+    <string name="messaging_reply_hours">مدة الرد المعتادة: حوالي %1$d ساعة</string>
+    <string name="messaging_reply_time_unavailable">مدة الرد المعتادة غير متاحة</string>
+    <string name="messaging_load_older">تحميل الرسائل السابقة</string>
+    <string name="messaging_loading_older">جارٍ التحميل…</string>
+    <string name="messaging_input_hint">رسالتك</string>
+    <string name="messaging_send">إرسال</string>
+    <string name="messaging_sending">جارٍ الإرسال…</string>
+    <string name="messaging_risk_notice">إشارة تنبيه: %1$s. هذه إشارة مبنية على قواعد وليست دليلاً على الاحتيال أو حكماً نهائياً.</string>
+    <string name="messaging_risk_deposit_before_visit">طلب عربون قبل الزيارة</string>
+    <string name="messaging_risk_payment_off_platform">طلب الدفع خارج المنصة</string>
+    <string name="messaging_risk_pressure">ضغط أو استعجال غير معتاد</string>
+    <string name="messaging_risk_price_change">ذُكر تغيير في السعر</string>
+    <string name="messaging_message_sent_accessibility">رسالة مرسلة منك: %1$s</string>
+    <string name="messaging_message_received_accessibility">رسالة واردة: %1$s</string>
+    <string name="messaging_message_author_unknown_accessibility">تعذّر تحديد مرسل الرسالة: %1$s</string>
+</resources>

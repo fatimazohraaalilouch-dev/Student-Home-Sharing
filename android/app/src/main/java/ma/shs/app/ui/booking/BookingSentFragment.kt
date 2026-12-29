@@ -5,9 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.core.os.bundleOf
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import ma.shs.app.R
@@ -31,13 +33,32 @@ class BookingSentFragment : Fragment() {
         FragmentBookingSentBinding.inflate(inflater, container, false).also { _binding = it }.root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        ViewCompat.setAccessibilityHeading(binding.tvBookingSentTitle, true)
         // Le nom du propriétaire n'est pas dans l'API Booking : formule neutre.
         binding.tvBody.text = getString(R.string.booking_sent_body, getString(R.string.booking_owner_fallback))
         binding.btnMyBookings.setOnClickListener { findNavController().navigate(R.id.action_sent_to_my_bookings) }
-        // « Ouvrir la conversation » : sera branché avec la messagerie (S2-C5), pas encore de destination.
-        binding.btnOpenChat.isVisible = false
+        binding.btnOpenChat.isEnabled = false
+        binding.btnOpenChat.setOnClickListener { viewModel.openConversation() }
 
         collectWhenStarted(viewModel.booking) { render(it) }
+        collectWhenStarted(viewModel.openConversation) { state ->
+            when (state) {
+                UiState.Loading -> binding.btnOpenChat.isEnabled = false
+                is UiState.Content -> {
+                    viewModel.openConversationConsumed()
+                    findNavController().navigate(
+                        R.id.action_global_conversation,
+                        bundleOf("conversationId" to state.data.id)
+                    )
+                }
+                is UiState.Error -> {
+                    binding.btnOpenChat.isEnabled = true
+                    Snackbar.make(binding.root, state.error.toText(requireContext()), Snackbar.LENGTH_LONG).show()
+                }
+                UiState.Empty -> binding.btnOpenChat.isEnabled = true
+                null -> Unit
+            }
+        }
         viewModel.loadBooking()
     }
 
@@ -46,6 +67,8 @@ class BookingSentFragment : Fragment() {
         when (state) {
             is UiState.Content -> {
                 val booking = state.data
+                binding.btnOpenChat.isVisible = booking.listing?.id != null
+                binding.btnOpenChat.isEnabled = true
                 booking.listing?.let { binding.includeListing.showListing(it, locale) }
                 val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
                 binding.etDates.setText(

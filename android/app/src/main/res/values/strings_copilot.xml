@@ -1,4 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lot copilot : préfixe colipot_ -->
 <resources>
+    <string name="copilot_private_advice">Demander un conseil privé</string>
+    <string name="copilot_manage_consents">Gérer les autorisations Copilot</string>
+    <string name="copilot_advice_loading">Chargement du conseil privé</string>
+    <string name="copilot_advice_summary_title">Résumé du conseil</string>
+    <string name="copilot_certainty_label">Niveau de certitude : %1$s</string>
+    <string name="copilot_certainty_low">Faible</string>
+    <string name="copilot_certainty_medium">Moyen</string>
+    <string name="copilot_certainty_high">Élevé</string>
+    <string name="copilot_attention_points">Points à vérifier :\n%1$s</string>
+    <string name="copilot_options">Pistes possibles :\n%1$s</string>
+    <string name="copilot_suggested_reply_title">Proposition modifiable</string>
+    <string name="copilot_use_suggestion">Utiliser cette proposition</string>
+    <string name="copilot_save_suggestion">Enregistrer comme brouillon</string>
+    <string name="copilot_suggestion_saved">Proposition enregistrée dans le brouillon local.</string>
+    <string name="copilot_consent_dialog_title">Autorisations du Conseil privé</string>
+    <string name="copilot_consent_disclosure">Lorsque vous demandez un conseil manuel, le traitement utilise au plus les 30 derniers messages pertinents de cette conversation et le contexte de l’annonce, uniquement pour repérer des signaux et proposer un conseil privé. Le fournisseur prévu est l’API Google Gemini. L’emplacement de traitement, les transferts éventuels, la conservation et la réutilisation des données, ainsi que l’information des autres participants, doivent être validés avant tout usage avec des données réelles. La réponse générée par IA peut être inexacte, ne décide pas à votre place et n’envoie aucun message. Les deux autorisations sont indépendantes et non cochées par défaut.</string>
+    <string name="copilot_scope_analysis_title">Analyse de cette conversation</string>
+    <string name="copilot_scope_analysis_detail">Autorise uniquement le conseil privé demandé manuellement pour cette conversation. Le serveur vérifie cette autorisation avant de traiter son contexte.</string>
+    <string name="copilot_scope_analysis_allow">J’autorise l’analyse pour le conseil privé</string>
+    <string name="copilot_scope_auto_title">Suggestions proactives futures</string>
+    <string name="copilot_scope_auto_detail">Cette autorisation distincte concernerait de futurs conseils déclenchés sans demande manuelle. Aucun déclencheur proactif n’est actuellement implémenté.</string>
+    <string name="copilot_scope_auto_allow">J’autorise cette finalité future</string>
+    <string name="copilot_consent_active">Autorisation active pour ce compte.</string>
+    <string name="copilot_consent_inactive">Aucune autorisation active.</string>
+    <string name="copilot_revoke">Révoquer</string>
+    <string name="copilot_revoke_analysis">Révoquer l’analyse de conversation</string>
+    <string name="copilot_revoke_auto_suggestions">Révoquer les suggestions proactives</string>
+    <string name="copilot_allow_selected">Autoriser les choix sélectionnés</string>
+    <string name="copilot_not_now">Pas maintenant</string>
+    <string name="copilot_consent_saved">Les choix sélectionnés ont été enregistrés.</string>
 </resources>

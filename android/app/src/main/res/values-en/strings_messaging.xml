@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="messaging_title">Messages</string>
+    <string name="messaging_loading">Loading messages</string>
+    <string name="messaging_empty_title">No conversations</string>
+    <string name="messaging_empty_hint">Your conversations will appear here.</string>
+    <string name="messaging_conversation_title">Conversation</string>
+    <string name="messaging_no_messages">No messages yet.</string>
+    <string name="messaging_listing_title_unavailable">Listing title unavailable</string>
+    <string name="messaging_listing_city_unavailable">Location not specified</string>
+    <string name="messaging_last_activity">Last activity: %1$s</string>
+    <string name="messaging_unread_none">No unread messages</string>
+    <string name="messaging_unread_count">Unread messages: %1$d</string>
+    <string name="messaging_reply_hours">Typical reply time: about %1$d h</string>
+    <string name="messaging_reply_time_unavailable">Typical reply time unavailable</string>
+    <string name="messaging_load_older">Load earlier messages</string>
+    <string name="messaging_loading_older">Loading…</string>
+    <string name="messaging_input_hint">Your message</string>
+    <string name="messaging_send">Send</string>
+    <string name="messaging_sending">Sending…</string>
+    <string name="messaging_risk_notice">Caution signal: %1$s. This is a rule-based signal, not proof of fraud or a definitive conclusion.</string>
+    <string name="messaging_risk_deposit_before_visit">Deposit requested before a visit</string>
+    <string name="messaging_risk_payment_off_platform">Payment requested outside the platform</string>
+    <string name="messaging_risk_pressure">Unusual pressure or urgency</string>
+    <string name="messaging_risk_price_change">Price change mentioned</string>
+    <string name="messaging_message_sent_accessibility">Message sent by you: %1$s</string>
+    <string name="messaging_message_received_accessibility">Received message: %1$s</string>
+    <string name="messaging_message_author_unknown_accessibility">Message sender not determined: %1$s</string>
+</resources>
